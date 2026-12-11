@@ -111,3 +111,8 @@ def test_unknown_route_and_oversized_payload(client):
     assert client.get("/nope").status_code == 404
     big = client.post("/predict", data="x" * (2 * 1024 * 1024), content_type="application/json")
     assert big.status_code == 413
+
+
+def test_every_model_column_maps_to_a_raw_feature():
+    allowed = set(MODEL.numeric) | set(MODEL.categorical)
+    assert set(MODEL.origin) <= allowed and len(MODEL.origin) == len(MODEL.feature_names)

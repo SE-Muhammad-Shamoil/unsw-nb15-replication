@@ -1,0 +1,29 @@
+<a class="skip" href="#main" (click)="$event.preventDefault(); main.focus()">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" routerLink="/">UNSW-NB15 replication</a>
+    <nav class="nav" aria-label="Main">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a routerLink="/try" routerLinkActive="active">Try it</a>
+      <a routerLink="/results" routerLinkActive="active">Results</a>
+      <a routerLink="/method" routerLinkActive="active">Method</a>
+    </nav>
+    <button
+      type="button"
+      class="btn icon-btn"
+      (click)="theme.toggle()"
+      [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+    >
+      <span aria-hidden="true">{{ theme.theme() === 'dark' ? '☀' : '☾' }}</span>
+    </button>
+  </div>
+</header>
+<main id="main" #main tabindex="-1" class="wrap">
+  <router-outlet />
+</main>
+<footer>
+  <div class="wrap">
+    Research demo for coursework. Not a security product: do not rely on it to protect a network.
+    Dataset: UNSW-NB15 (free for academic use).
+  </div>
+</footer>

@@ -1,12 +1,52 @@
 {
   "source": "Mohale & Obagbuwa 2025, Front. Comput. Sci. 7:1520741, Table 4 (verified against PDF text 2026-12-11); FPR/FNR/ROC-AUC from the HTML article via a model-extracted summary and NOT verified verbatim, except the abstract's 'XGBoost and CatBoost 87% accuracy, FPR 0.07, FNR 0.12'",
-  "metrics_verified_in_pdf_text": ["accuracy", "precision", "recall", "f1"],
+  "metrics_verified_in_pdf_text": [
+    "accuracy",
+    "precision",
+    "recall",
+    "f1"
+  ],
   "models": {
-    "decision_tree": {"accuracy": 0.87, "precision": 0.85, "recall": 0.88, "f1": 0.86},
-    "mlp":           {"accuracy": 0.8598, "precision": 0.84, "recall": 0.87, "f1": 0.85},
-    "xgboost":       {"accuracy": 0.8687, "precision": 0.85, "recall": 0.88, "f1": 0.86},
-    "gaussian_nb":   {"accuracy": 0.73, "precision": 0.70, "recall": 0.75, "f1": 0.72},
-    "catboost":      {"accuracy": 0.87, "precision": 0.86, "recall": 0.88, "f1": 0.87}
+    "decision_tree": {
+      "accuracy": 0.87,
+      "precision": 0.85,
+      "recall": 0.88,
+      "f1": 0.86
+    },
+    "mlp": {
+      "accuracy": 0.8598,
+      "precision": 0.84,
+      "recall": 0.87,
+      "f1": 0.85
+    },
+    "xgboost": {
+      "accuracy": 0.8687,
+      "precision": 0.85,
+      "recall": 0.88,
+      "f1": 0.86
+    },
+    "gaussian_nb": {
+      "accuracy": 0.73,
+      "precision": 0.7,
+      "recall": 0.75,
+      "f1": 0.72
+    },
+    "catboost": {
+      "accuracy": 0.87,
+      "precision": 0.86,
+      "recall": 0.88,
+      "f1": 0.87
+    }
   },
-  "tolerance_pp_for_rounded_values": 1.0
+  "tolerance_pp_for_rounded_values": 1.0,
+  "abstract_claims": {
+    "accuracy": 0.87,
+    "fpr": 0.07,
+    "fnr": 0.12,
+    "models": [
+      "xgboost",
+      "catboost"
+    ],
+    "verbatim_source": "abstract: 'XGBoost and CatBoost achieved the highest accuracy of 87%, with a false positive rate of 0.07 and a false negative rate of 0.12'"
+  }
 }
