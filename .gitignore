@@ -17,3 +17,4 @@ models/*.cbm
 DevOps_Full_Stack_Lab13_Manual.pdf
 logs/
 results/gap_smoke/
+.claude/

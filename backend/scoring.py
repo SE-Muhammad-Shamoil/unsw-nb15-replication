@@ -31,14 +31,20 @@ class LightModel:
             self.trees.append(dict(left=t["left"], right=t["right"], feature=t["feature"],
                                    value=[f32(v) for v in t["value"]], weight=t["weight"]))
         # original (raw) feature each column of the model matrix comes from, for explanations
-        self.origin = [n.split("__", 1)[1] if n.startswith("num__") else n.split("__", 1)[1].rsplit("_", 1)[0]
-                       for n in self.feature_names]
+        self.origin = [self._origin(n) for n in self.feature_names]
         self._cat_offset = {}
         off = 0
         for c in self.categorical:
             self._cat_offset[c] = off
             off += len(self.categories[c])
         self._n_cat = off
+
+    def _origin(self, name: str) -> str:
+        """Raw feature a model-matrix column came from ("num__sttl" -> sttl, "cat__proto_tcp" -> proto)."""
+        rest = name.split("__", 1)[1]
+        if name.startswith("num__"):
+            return rest
+        return next(c for c in self.categorical if rest.startswith(c + "_"))
 
     @classmethod
     def load(cls, path: str | Path) -> "LightModel":
