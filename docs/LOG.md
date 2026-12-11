@@ -25,3 +25,5 @@
 - Downloaded and read in full (pdftotext, untrusted-file handling): arXiv:2108.12732 (Sarhan et al., 3.4 MB) and arXiv:2611.36399 (Campos, 265 KB). Findings in docs/literature.md.
 - Consequence for gap choice: G3 (TTL shortcut) is already published by Sarhan et al.; only a narrower test of the target paper's sttl conclusion remains. G1 is partly covered by Campos (full 2.5M set, campaign-level splits) but not on the official partition with multi-seed paired differences.
 - User decision 2026-12-11: narrow G3 to a test of the target paper's sttl conclusion (TTL shortcut already published by Sarhan et al.). PLAN.md G3 row updated.
+- User: cannot obtain the Computers & Security paper (stays SNIPPET level). User authorised enabling GitHub Pages: enabled via API (build_type=workflow) for SE-Muhammad-Shamoil/unsw-nb15-replication; no deploy workflow exists yet.
+- User supplied notes on driving Colab from the browser (git clone of a public repo; Monaco setValue for pasted code; curl for data; files.download for results). Recorded in PLAN.md step 4.3.
