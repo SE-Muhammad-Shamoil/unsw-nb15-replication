@@ -94,6 +94,15 @@ docker stop ids-backend-test && docker rm ids-backend-test
  
 ## 3. If something goes wrong
 
+**This machine has two Docker setups:** the system Docker (context `default`) and Docker Desktop (context `desktop-linux`).
+Commands and the Docker Desktop app only see the **active** context. Check it with `docker context show` (it should print `desktop-linux`).
+If port 5000 or 4200 is "already allocated" while the Docker Desktop app shows nothing running, an old copy is probably running in the other context:
+```bash
+docker --context default compose down     # removes only this app's containers from the system Docker
+docker compose up -d                      # starts them in the active context
+```
+**Slow network:** the build downloads Python and Node packages. Both Dockerfiles now use long timeouts and retries, but the first build can still take several minutes; later builds reuse the cache. If you never ran a build on this context, do it before the viva: `docker compose build`.
+
 | Problem | Fix |
 |---|---|
 | `Cannot connect to the Docker daemon` | `sudo systemctl start docker` (then retry) |
