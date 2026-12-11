@@ -145,6 +145,40 @@ import { RevealDirective } from '../core/motion';
           </p>
         }
       </section>
+      @if (r.monitor; as mon) {
+        <section appReveal>
+          <h2>Live monitor on mock traffic</h2>
+          <p>
+            20 seeded streams of 800 flows each, with attack bursts. "Benign hosts blocked" counts normal hosts that a single
+            misclassified flow caused the (simulated) policy to block.
+          </p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Live monitor evaluation">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Policy</th>
+                  <th scope="col" class="n">Bursts alerted</th>
+                  <th scope="col" class="n">Flows to first block</th>
+                  <th scope="col" class="n">Benign flows alerted</th>
+                  <th scope="col" class="n">Benign hosts blocked</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (m of mon; track m.variant) {
+                  <tr>
+                    <th scope="row">{{ m.variant }}</th>
+                    <td class="n">{{ m.bursts_alerted.toFixed(1) }} / {{ m.bursts.toFixed(1) }}</td>
+                    <td class="n">{{ m.mean_flows_to_block.toFixed(2) }}</td>
+                    <td class="n">{{ pct(m.normal_flow_alert_rate) }}</td>
+                    <td class="n">{{ m.normal_sources_blocked.toFixed(2) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="small muted">The last row is an exploratory rule designed after seeing the first two; treat it as a hypothesis.</p>
+        </section>
+      }
     } @else if (data.failed()) {
       <p class="notice">The result data could not be loaded. Check your connection and reload.</p>
     } @else {

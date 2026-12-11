@@ -161,6 +161,8 @@ def main():
     ap.add_argument("--study", default="all", choices=["1", "2", "all"])
     ap.add_argument("--tier", default="all", choices=["1", "2", "all"])
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--models", nargs="+", default=None, help="restrict to these models (run order only; design unchanged)")
+    ap.add_argument("--seeds", nargs="+", type=int, default=None, help="restrict/reorder seeds")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if a.smoke:
@@ -172,8 +174,8 @@ def main():
     tiers = [1, 2] if a.tier == "all" else [int(a.tier)]
     for t in tiers:
         cfg = TIERS[t]
-        for seed in cfg["seeds"]:
-            for m in cfg["models"]:
+        for seed in (a.seeds if a.seeds is not None else cfg["seeds"]):
+            for m in (a.models if a.models else cfg["models"]):
                 if a.study in ("1", "all"):
                     for protocol in ("B", "A"):
                         study1(protocol, m, seed, cfg["draws"])

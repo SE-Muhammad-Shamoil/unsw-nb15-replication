@@ -61,6 +61,8 @@ def main() -> None:
         p = gap / f"{name}.csv"
         out["gap"][name] = clean(pd.read_csv(p)) if p.exists() else None
     out["gap_runs_done"] = len(list(gap.glob("s*_*.json"))) if gap.exists() else 0
+    mon = ROOT / "results" / "monitor" / "summary.csv"
+    out["monitor"] = clean(pd.read_csv(mon)) if mon.exists() else None
     (PUB / "data" / "results.json").write_text(json.dumps(out, separators=(",", ":")))
     for f in ("light_model.json", "golden.json"):
         shutil.copy(ROOT / "backend" / "model" / f, PUB / "model" / f)

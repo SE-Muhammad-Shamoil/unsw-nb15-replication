@@ -43,10 +43,13 @@ def study1() -> None:
             rows.append(dict(protocol=d["protocol"], model=d["model"], seed=d["seed"], metric=metric,
                              effect_ttl=eff_ttl, effect_random=eff_rand, diff=eff_ttl - eff_rand,
                              sttl_rank=d["sttl_rank"]))
-    if not rows:
+    colab = ROOT / "results" / "gap_colab" / "study1_runs.csv"   # per-run table printed from the Colab session
+    df = pd.DataFrame(rows)
+    if colab.exists():
+        df = pd.concat([df, pd.read_csv(colab)[["protocol", "model", "seed", "metric", "effect_ttl", "effect_random", "diff", "sttl_rank"]]], ignore_index=True)
+    if df.empty:
         print("study 1: no results yet")
         return
-    df = pd.DataFrame(rows)
     df.to_csv(GAP / "study1_runs.csv", index=False)
     out = []
     for (proto, model, metric), g in df.groupby(["protocol", "model", "metric"]):
@@ -89,8 +92,14 @@ def study2() -> None:
                 rows.append(dict(model=d["model"], seed=d["seed"], kind=f"control:{variant}", rule=rule,
                                  fpr=x[rule]["fpr"], fnr=x[rule]["fnr"], accuracy=x[rule]["accuracy"],
                                  attack_rate=x["attack_rate"]))
-    if not rows:
+    colab2 = ROOT / "results" / "gap_colab" / "study2_summary.csv"
+    if not rows and not colab2.exists():
         print("study 2: no results yet")
+        return
+    if not rows:
+        res = pd.read_csv(colab2)
+        res.to_csv(GAP / "study2_summary.csv", index=False)
+        print(res.round(4).to_string(index=False))
         return
     df = pd.DataFrame(rows)
     df.to_csv(GAP / "study2_runs.csv", index=False)
