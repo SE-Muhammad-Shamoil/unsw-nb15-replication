@@ -1,0 +1,17 @@
+# data stays out of git (download via public URL instead)
+*.csv
+*.parquet
+!results/**/*.csv
+# environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+catboost_info/
+# heavy model weights
+models/*.bin
+models/*.pt
+models/*.cbm
+
+# course material
+DevOps_Full_Stack_Lab13_Manual.pdf

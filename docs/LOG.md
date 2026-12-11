@@ -1,0 +1,16 @@
+# Work log
+
+## 2026-12-11 — setup (Opus session)
+
+- Identified local data as UNSW-NB15 official partition (175,341 train / 82,332 test, 45 cols).
+- Counted duplicates: 67,601 (train), 26,387 (test); 940 test rows identical to a train row incl. label; 1,302 identical on features.
+- Chose target paper: Mohale & Obagbuwa 2025, Front. Comput. Sci. 7:1520741 (CC BY, 181 citations on Semantic Scholar). Table 4 verified against PDF text.
+- Could not read (HTTP 403): Computers & Security 2026 protocol-inflation paper (PII S0167404826003949); IJCDS 2026 RF-vs-XGBoost paper; UNSWorks record.
+- Dataset terms (UNSW research page): free for academic research; commercial use by agreement; 5 citations required. SharePoint download login requirement not verified.
+- Switched `gh` active account to SE-Muhammad-Shamoil (user-approved).
+- Installed `.venv` (Python 3.12.15): numpy, pandas 3.1.2, pyarrow, scipy 1.18.1, scikit-learn 1.10.0, xgboost-cpu 3.4.1, catboost 1.2.10, pytest (user-approved, ~230 MB).
+- Wrote `src/ids/` shared module, `scripts/run_replication.py`, `docs/replication_spec.md`, `docs/PLAN.md`.
+- Smoke test: Protocol A and B splits work; Protocol B dedup 257,673 → 139,280 rows, attack rate 42.6%; seed 0 reproducible, seed 1 differs.
+- Fixed: Protocol B row hashing was too slow (string join) → `pd.util.hash_pandas_object`; read-only array in shuffle → sorted copy.
+- Hypothesis only (1 seed): GaussianNB Protocol A accuracy 0.556 vs paper 73%. Needs 5 seeds + plan step 2.4.
+- Baseline (Phase 2.1+) not run yet — user will run it in a Sonnet session.
