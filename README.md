@@ -5,6 +5,7 @@ seeds, tests one of the paper's explanatory claims against a noise control, and 
 
 - **Live site:** https://se-muhammad-shamoil.github.io/unsw-nb15-replication/
 - **Papers (PDF + LaTeX + Word):** `paper/build/paper1.*` (replication and gap study), `paper/build/paper2.*` (live-monitor policy)
+- **Presenting:** `docs/WALKTHROUGH.md` is a full spoken script with a demo order.
 - **Start here when presenting:** `docs/EXPLAIN_TO_SIR.md` (plain words) and `docs/FINAL_SUMMARY.md` (what is verified and what is not)
 
 ## Run it
