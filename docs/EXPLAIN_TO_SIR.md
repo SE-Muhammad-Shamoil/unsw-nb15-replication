@@ -43,13 +43,13 @@ Three parts:
   and some test rows also appear in the training data.
 - Built one shared piece of code so every model is trained and tested the
   **same way**.
-- Ran the paper's models **5 times each** (different random starts) to see how much
+- Ran the paper's five models **5 times each** (50 runs in total) (different random starts) to see how much
   results change by luck, not just once.
 - Created the public GitHub project and turned on GitHub Pages.
 - Read the closest related papers (see "novelty" below).
 
 **[not yet]**
-- Finish the last model (CatBoost) and the final comparison table.
+- Extra checks on the Naive Bayes gap, and a table-by-table check of why the F1 scores differ.
 - Choose the gap and run the main experiment (the part that makes the paper original).
 - Build the website and the server.
 - Docker and the automatic checks (Lab 13).
@@ -61,10 +61,17 @@ Three parts:
 
 Stay careful when saying this: these are **early results**.
 
-- Some of the paper's numbers we **could reproduce** (Decision Tree and XGBoost
-  came out close to what the paper says, around 86–87% correct).
+- Some of the paper's numbers we **could reproduce**: the overall accuracy of
+  Decision Tree, XGBoost and CatBoost came out close to the paper's (around 86–87%).
 - Some we **could not reproduce**: the Neural Network came out about 3 points lower,
   and Naive Bayes came out much lower (about 56% vs the paper's 73%).
+- The paper's **F1 score** (a second quality measure) did **not** match for the tree
+  models: ours is 2–3 points higher. We do not yet know why. One possibility is that
+  the paper averages it differently, but that is a guess, not a result.
+- On the official test split, all pairs of models differ clearly, **but** that split
+  never changes between our 5 runs, so those differences only reflect the models'
+  own randomness. This is a weak kind of evidence. The repeated-split test (Protocol B)
+  is the stronger one.
 - The paper **does not give enough detail** to copy it exactly (no settings, no
   code, and it says two different things about balancing the data). Where it was
   silent we used standard default settings and wrote them down.
