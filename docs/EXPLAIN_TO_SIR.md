@@ -104,8 +104,18 @@ What is new, in plain words:
 - One related paper (Computers & Security 2026) we **could not read** (paywalled),
   so we do not use its numbers.
 
-**Final answer on the gap:** *[not yet — choose after the quick tests; update this
-section then.]*
+**Final answer on the gap (the part we chose and tested):**
+The paper says one detail of a network connection, called `sttl` (roughly "how many hops it was allowed to travel"), is the most
+important clue. We tested two things. (1) Is it really the top clue? **Yes**, in almost every run. (2) Is the detector worse
+without it than without three random clues? **Slightly, on the official test (about one percentage point or less); on our fairer
+test, not clearly.** So "most used clue" is true, but the detector does not collapse without it, because other clues cover for it.
+We wrote this plan down before running it, and we say plainly that someone else (Sarhan et al.) had already noticed that these
+features dominate. Our contribution is the careful test of this paper's specific claim, with a luck check.
+
+**What did not get finished (say it before sir asks):** the cloud (Colab) session that held our main runs was reset by Google and
+its results were lost, so we re-ran the main test on the laptop with fewer repeats (5-6 instead of 10), the second experiment
+about false alarms was not completed, and two of the five models (CatBoost, the neural network) only have a couple of runs.
+The paper marks those as exploratory.
 
 ---
 
