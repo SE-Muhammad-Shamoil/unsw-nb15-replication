@@ -51,8 +51,6 @@ Three parts:
 **[not yet]**
 - Choose the gap (options in docs/gap_candidates.md), run the main experiment, build the website, Docker and CI, write the paper.
 - Choose the gap and run the main experiment (the part that makes the paper original).
-- Build the website and the server.
-- Docker and the automatic checks (Lab 13).
 - Write the research paper.
 
 ---
@@ -113,7 +111,7 @@ section then.]*
 
 ## 6. What does the project do? (the website)
 
-**[not yet built]** — this is the plan. Describe it as "what it will do".
+**[done]** — live at https://se-muhammad-shamoil.github.io/unsw-nb15-replication/ (tested on desktop and phone width, light and dark).
 
 A clean, simple website with smooth, quiet animations (light and dark mode). Four pages:
 
@@ -143,16 +141,15 @@ it automatically. Write what we did in the paper.
 
 | Lab step | What we do | Status |
 |---|---|---|
-| Frontend + backend | Angular website + Flask server | [not yet] |
-| Connect them | Website sends a request, server replies | [not yet] |
-| Docker | One Dockerfile for the website, one for the server | [not yet] |
-| Docker Compose | One file that starts both together | [not yet] |
-| Git + GitHub | One project, uploaded to GitHub | **[done]** (public repo created) |
-| GitHub Actions | On every push: run tests, build both Docker images | [not yet] |
-| Report | Screenshots and results in the paper | [not yet] |
+| Frontend + backend | Angular website + Flask server | **[done]** |
+| Connect them | Website sends a request, server replies (tested in the browser: same answer as the in-browser model) | **[done]** |
+| Docker | One Dockerfile for the website, one for the server | **[done]** |
+| Docker Compose | One file starts both; `docker compose ps` shows both Up, the server "healthy" | **[done]** |
+| Git + GitHub | One project, uploaded to GitHub | **[done]** |
+| GitHub Actions | On every push: run tests, build both Docker images, then publish the site | **[done]**, run green |
+| Report | `docs/lab13_report.md` with the captured outputs | **[done]**; screenshots still to add for the paper |
 
-Extra beyond the lab: automatic publishing of the website with GitHub Pages
-(**turned on [done]**, publishing workflow not yet written).
+Extra beyond the lab: the website is published automatically with GitHub Pages after the tests pass **[done]**.
 
 **Be careful what you claim.** The lab itself says a green build only proves **the
 images build**. It does **not** prove the model is accurate, or that the project is
