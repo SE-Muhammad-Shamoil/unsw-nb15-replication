@@ -57,4 +57,6 @@ Not our claim: that TTL features are a shortcut (Sarhan et al., arXiv:2108.12732
 
 ## Deviations (append here, dated)
 
-(none yet)
+- **2026-12-11, before any main run (D1):** the Study 2 control matches each variant's test *fraction* (not its absolute sizes), because the deduplicated pool (154,098 rows) is smaller than the official training set (175,341 rows), so identical sizes are impossible.
+- **2026-12-11, before any main run (D2):** in Study 2 every model is trained on 80% of its training data and the decision threshold is tuned on the other 20%; the default (0.5) and tuned thresholds are evaluated on the same fitted model, so the mitigation comparison is paired. Study 2 numbers therefore differ slightly from the replication baseline, which trains on all of the training data.
+- **2026-12-11 (D3):** Study 1 is run for Protocol B first, then Protocol A, per seed. No change to hypotheses, metrics or decision rules.
