@@ -22,3 +22,5 @@
 - Identified the Computers & Security paper via Crossref: doi:10.1016/j.cose.2026.105218 (Berhili, Chaieb, Benabdellah; vol 173, art 105218). Full text still unavailable (403, paywalled); only a secondary summary seen.
 - Semantic Scholar API rate-limited (HTTP 429); used Crossref + web search instead.
 - Wrote draft docs/literature.md; all non-target papers are SNIPPET/NOT READ level.
+- Downloaded and read in full (pdftotext, untrusted-file handling): arXiv:2108.12732 (Sarhan et al., 3.4 MB) and arXiv:2611.36399 (Campos, 265 KB). Findings in docs/literature.md.
+- Consequence for gap choice: G3 (TTL shortcut) is already published by Sarhan et al.; only a narrower test of the target paper's sttl conclusion remains. G1 is partly covered by Campos (full 2.5M set, campaign-level splits) but not on the official partition with multi-seed paired differences.
