@@ -1,0 +1,12 @@
+[
+ "num__sbytes",
+ "num__dbytes",
+ "num__rate",
+ "num__sload",
+ "num__smean",
+ "num__dur",
+ "num__dmean",
+ "num__dinpkt",
+ "num__dpkts",
+ "num__dload"
+]
