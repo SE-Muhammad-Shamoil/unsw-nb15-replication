@@ -2,7 +2,7 @@
 FROM node:26-alpine AS build
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --no-audit --no-fund --fetch-retries=8 --fetch-timeout=180000 --fetch-retry-maxtimeout=180000
 COPY . .
 RUN npx ng build
 
