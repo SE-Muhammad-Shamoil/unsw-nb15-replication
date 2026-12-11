@@ -14,3 +14,11 @@
 - Fixed: Protocol B row hashing was too slow (string join) → `pd.util.hash_pandas_object`; read-only array in shuffle → sorted copy.
 - Hypothesis only (1 seed): GaussianNB Protocol A accuracy 0.556 vs paper 73%. Needs 5 seeds + plan step 2.4.
 - Baseline (Phase 2.1+) not run yet — user will run it in a Sonnet session.
+
+## 2026-12-11 — literature search (Sonnet session)
+
+- Repo created and pushed: SE-Muhammad-Shamoil/unsw-nb15-replication (public), commit 4dc1f60; 4 tests pass.
+- Light-model baseline started in background (log: logs/baseline_light.log).
+- Identified the Computers & Security paper via Crossref: doi:10.1016/j.cose.2026.105218 (Berhili, Chaieb, Benabdellah; vol 173, art 105218). Full text still unavailable (403, paywalled); only a secondary summary seen.
+- Semantic Scholar API rate-limited (HTTP 429); used Crossref + web search instead.
+- Wrote draft docs/literature.md; all non-target papers are SNIPPET/NOT READ level.
