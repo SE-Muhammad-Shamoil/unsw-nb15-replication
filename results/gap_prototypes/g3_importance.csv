@@ -1,0 +1,9 @@
+protocol,model,seed,sttl_rank,top5
+A,decision_tree,0,1,"num__sttl,num__swin,num__sbytes,num__smean,num__ct_dst_sport_ltm"
+A,xgboost,0,1,"num__sttl,num__smean,num__sbytes,num__ct_dst_src_ltm,num__dmean"
+B,decision_tree,0,1,"num__sttl,num__dbytes,num__dload,num__sbytes,num__smean"
+B,xgboost,0,1,"num__sttl,num__ct_dst_src_ltm,num__dbytes,num__dmean,num__sbytes"
+B,decision_tree,1,1,"num__sttl,num__sbytes,num__dbytes,num__ct_dst_src_ltm,num__smean"
+B,xgboost,1,1,"num__sttl,num__ct_dst_src_ltm,num__dmean,num__dbytes,num__smean"
+B,decision_tree,2,1,"num__sttl,num__dbytes,num__dmean,num__ct_dst_src_ltm,num__sbytes"
+B,xgboost,2,1,"num__sttl,num__ct_dst_src_ltm,num__dmean,num__dbytes,num__smean"
