@@ -3,7 +3,7 @@
 \usepackage{booktabs,cite}
 \begin{document}
 \title{A Dry-Run Response Policy for Real-Time Flow Alerts: Design and Evaluation on Mock Traffic}
-\author{\IEEEauthorblockN{Muhammad Shamoil}\IEEEauthorblockA{BSSE, DevOps course project (Semester VII). Code: github.com/SE-Muhammad-Shamoil/unsw-nb15-replication}}
+\author{\IEEEauthorblockN{Muhammad Shamoil}}
 \maketitle
 \begin{abstract}We describe a small live-monitoring feature added to an intrusion-detection demo: incoming network flows are scored, mapped to one of four alert levels, and a data-driven policy decides which precautions are taken and which actions are only suggested to a person. All precautions run in dry-run mode, so nothing touches a real network. On 20 seeded streams of 800 mock flows each, every attack burst raised an alert, but about 5.2 of 40 benign hosts per run were blocked by a single misclassified flow. An exploratory rule that blocks only after a second alert reduces this to 0.20 at the cost of 1.1 extra flows before a block. We state clearly what was not done: no real packet capture, no real enforcement, and no evaluation on live traffic.\end{abstract}
 \begin{IEEEkeywords}network monitoring, response policy, intrusion detection, dry run, mock traffic\end{IEEEkeywords}
@@ -41,7 +41,7 @@ Every burst raised an alert, because most attack flows already score above the c
 The tool records and suggests; it applies nothing. Dual-use risk is low because it contains no exploit code, but the policy, if wired to real enforcement, could cause outages through false blocks; any such use needs staged rollout and human review.
 
 \section{Availability}
-Code, policy file, shared test cases, mock-traffic and evaluation scripts, and the results table are in the public repository named above; the live site has a Live page that runs the simulation in the browser.
+Code, policy file, shared test cases, mock-traffic and evaluation scripts, and the results table are in the public repository at https://github.com/SE-Muhammad-Shamoil/unsw-nb15-replication; the live site has a Live page that runs the simulation in the browser.
 
 \section{What was not done}
 \begin{itemize}\item No evaluation with real packet captures, a flow exporter or a live network.

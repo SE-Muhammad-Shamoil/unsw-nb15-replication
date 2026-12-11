@@ -1,10 +1,10 @@
-# Project briefing — in simple words
+# Briefing — in simple words
 
 *(Last updated 2026-12-11. Things marked **[done]** are finished. Things marked **[not yet]** are still to do. Say "so far" for anything not finished.)*
 
 ---
 
-## 1. What is this project in one minute?
+## 1. What is this research in one minute?
 
 > "We took a public dataset about network attacks. We found a research paper that
 > used it, **re-ran its experiments to check if its results are true**, found
