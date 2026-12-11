@@ -1,0 +1,8 @@
+numpy>=2.0
+pandas>=2.2
+pyarrow>=17
+scipy>=1.13
+scikit-learn>=1.5
+xgboost-cpu>=2.1
+catboost>=1.2
+pytest>=8
