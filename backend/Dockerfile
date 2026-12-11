@@ -2,7 +2,7 @@ FROM python:3.11-slim
 WORKDIR /app
 RUN useradd --create-home appuser
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --default-timeout=180 --retries 10 -r requirements.txt
 COPY . .
 USER appuser
 EXPOSE 5000
