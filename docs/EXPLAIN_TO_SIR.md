@@ -49,7 +49,7 @@ Three parts:
 - Read the closest related papers (see "novelty" below).
 
 **[not yet]**
-- Re-run results, then the extra checks and the final comparison table.
+- Choose the gap (options in docs/gap_candidates.md), run the main experiment, build the website, Docker and CI, write the paper.
 - Choose the gap and run the main experiment (the part that makes the paper original).
 - Build the website and the server.
 - Docker and the automatic checks (Lab 13).
@@ -59,20 +59,23 @@ Three parts:
 
 ## 4. What did we find about the paper? (so far)
 
-**Correction (11 Dec):** our first set of results was run on a reduced copy of the
-data (8 columns missing, including the one the paper says matters most). We found
-this ourselves, fixed it, and are **re-running everything**. The earlier numbers are
-**withdrawn**. This section will be filled in again when the new run finishes.
+**Correction (11 Dec):** our first set of results used a reduced copy of the data (8
+columns missing, including `sttl`). We found it ourselves, fixed it, added an automatic
+check, and re-ran everything. The numbers below are from the corrected run.
 
-What we can already say, because it does not depend on those numbers:
-
-- The paper ran each model **once**. We run each **5 times** and show how much the results move.
-- The paper **does not give enough detail** to copy it exactly (no settings, no
-  code, and it says two different things about balancing the data). Where it was
-  silent we used standard default settings and wrote them down.
-- **Lesson worth telling sir:** a data file that looks the same can be missing
-  columns. We now have an automatic check that stops the code if a file does not
-  have all 45 columns.
+- **Overall accuracy matches the paper** for Decision Tree, Neural Network, XGBoost and
+  CatBoost (about 85–87%). We ran each 5 times.
+- **Naive Bayes does not match** with the standard setting (56% vs the paper's 73%); it
+  gets close only if we drop some features, so the paper must have preprocessed differently.
+- **The F1 score does not match** (ours is 2–4 points higher). We do not know why.
+- **False alarms:** on the official test set our models raise a false alarm on about 25%
+  of normal traffic; the paper reports 7%. The paper's own numbers (accuracy 87%, false
+  alarms 7%, misses 12%) cannot all be true on that test set — the arithmetic does not add up.
+  We report this carefully as "cannot be reconciled", not as an accusation.
+- The paper ran each model **once**; we run each **5 times** and show how much results move.
+- The paper **does not give enough detail** to copy it exactly, so where it was silent we
+  used standard default settings and wrote them down.
+- **Lesson worth telling sir:** a data file that looks the same can be missing columns.
 
 ## 5. What is the novelty? (the question sir will ask)
 

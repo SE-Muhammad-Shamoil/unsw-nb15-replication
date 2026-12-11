@@ -42,3 +42,6 @@
 - **Re-running:** full baseline (logs/baseline_full.log), then NB variants and gap prototypes G1-G4 on the correct data.
 - **Kept on purpose:** the 34-feature runs are a useful labelled "no TTL features" variant for G3, but only as such.
 - **For Colab (plan 4.1):** the public mirror must provide all 45 columns. Verify column count and checksums against the local CSVs after download; the parquet copy here must not be used.
+- Colab data (plan 4.1): public mirror Mireu-Lab/UNSW-NB15 on Hugging Face is not gated; its test.csv/train.csv are byte-identical in size to our official training-set.csv/testing-set.csv (names swapped). scripts/fetch_data.py downloads and verifies SHA-256 (hashes of local copies). Mirror license tag is gpl-3.0 (mirror-level); dataset terms remain UNSW academic-use. Hash match in Colab still to be confirmed when the notebook runs.
+- User asked to use Colab for heavy jobs (CPU too slow).
+- Corrected baseline (50 runs) and NB variants and gap prototypes G1-G4 finished locally on the full 42-feature data. Summary in docs/gap_candidates.md. Colab notebook skeleton written (notebooks/colab_train.ipynb), models.py now honours IDS_XGB_DEVICE for GPU XGBoost. Main gap experiment will run on Colab.

@@ -16,8 +16,11 @@ def build(name: str, seed: int, n_jobs: int = 4):
     if name == "xgboost":
         from xgboost import XGBClassifier
 
+        import os
+
         return XGBClassifier(
-            random_state=seed, n_jobs=n_jobs, tree_method="hist", eval_metric="logloss"
+            random_state=seed, n_jobs=n_jobs, tree_method="hist", eval_metric="logloss",
+            device=os.environ.get("IDS_XGB_DEVICE", "cpu"),  # "cuda" on a Colab GPU runtime
         )
     if name == "catboost":
         from catboost import CatBoostClassifier
