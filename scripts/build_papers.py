@@ -112,11 +112,11 @@ p.p(f"The paper's abstract reports a false-positive rate of {fpr_paper:.2f} and 
     f"{pct(implied_acc, 1)}, not {pct(acc_paper, 0)}: the reported figures cannot all describe that test set. We report this as an inconsistency we could not resolve, not as an accusation. "
     f"Our models flag {pct(bA.loc['xgboost','fpr'], 0)} to {pct(bA.loc['mlp','fpr'], 0)} of normal traffic on Protocol A and far fewer on Protocol B.")
 
-p.h1("Pre-stated study: does the `sttl` conclusion hold?")
+p.h1("Pre-stated study: does the sttl conclusion hold?")
 p.p(f"The design (conditions, models, seeds, decision rule, limits) was committed as `docs/gap_design.md` in commit {git_hash[0]} on {git_hash[1][:10]}, before any main run. "
     f"Conditions: all 42 features; without `sttl`, `dttl` and `ct_state_ttl`; and without three numeric features drawn at random (noise control, 20 draws per seed for Decision Tree and XGBoost, 6 for CatBoost and MLP). "
     "The primary metric is accuracy; for each model, split and seed we take the paired difference (TTL-removal effect minus mean random-removal effect), with a 95% t-interval over seeds and Holm correction over the eight accuracy tests. "
-    "Deviations recorded before the runs: GPU XGBoost on Colab; matching test fractions rather than sizes in Study 2; training on 80% of the data with a validation threshold in Study 2.")
+    "Deviations are recorded in the design file: matching test fractions rather than sizes, and 80% training with a validation threshold, in Study 2; and (D5) the Colab runtime was recycled and its partial results were lost, so the reported Study 1 runs were repeated locally on CPU (the earlier GPU deviation therefore does not apply to the numbers reported here).")
 rows = []
 if len(s1):
     for _, r in s1[s1.metric == "accuracy"].sort_values(["protocol", "model"]).iterrows():
@@ -125,8 +125,8 @@ if len(s1):
                      "–" if pd.isna(r.get("p_holm_primary")) else f"{r.p_holm_primary:.3f}", v])
 p.table("Change in accuracy (percentage points) after removing the TTL features versus three random features.", ["Model", "Split", "Seeds", "TTL", "Random-3", "Difference [95%]", "Holm p", "Verdict"], rows or [["–"] * 8])
 if len(s1):
-    p.p(f"`sttl` ranked first by permutation importance in {pct(rank1, 0)} of all runs, so the ranking claim holds. Whether removing the TTL features costs more than removing random features differs by model and split: "
-        f"{len(differ)} of {len(tested5)} comparisons with at least five seeds have an interval that excludes zero (Table V). Rows with fewer than five seeds are exploratory and carry no interval-based claim. "
+    p.p(f"`sttl` ranked first by permutation importance in {pct(rank1, 0)} of all runs, so the ranking claim largely holds. Whether removing the TTL features costs more than removing random features differs by model and split: "
+        f"{len(differ)} of {len(tested5)} comparisons with at least five seeds have an interval that excludes zero (Table IV). Rows with fewer than five seeds are exploratory and carry no interval-based claim. "
         "Effects are small in absolute terms, so the ranking and the necessity of a feature should not be conflated: other features can compensate.")
 else:
     p.p("The experiment did not complete in time; no results are reported.")
@@ -142,7 +142,12 @@ if len(s2):
             if len(a) and len(t):
                 a, t = a.iloc[0], t.iloc[0]
                 rows.append([NAMES[m], name, pct(a.attack_rate, 0), ci(a.fpr, a.fpr_lo, a.fpr_hi), pct(t.fpr)])
-p.table("False-positive rate at the default threshold and with a threshold tuned on validation data (Study 2).", ["Model", "Test set", "Attack rate", "FPR at 0.5", "FPR tuned"], rows or [["–"] * 5])
+if len(s2):
+    p.table("False-positive rate at the default threshold and with a threshold tuned on validation data (Study 2).", ["Model", "Test set", "Attack rate", "FPR at 0.5", "FPR tuned"], rows)
+else:
+    p.p("Study 2 (does cleaning the official split bring the false-alarm rate down to that of random group splits, and does a validation-chosen threshold help?) was designed and its code is in the repository, "
+        "but its planned runs were lost with the Colab runtime and could not be repeated in the time available. We therefore make no claim about leakage versus shift. "
+        f"The only evidence here is descriptive: the false-alarm rate is {pct(bA.loc['xgboost','fpr'], 0)} on the official split (Table III) and {pct(bB.loc['xgboost','fpr'], 0)} for XGBoost on the resampled, de-duplicated protocol B.")
 if len(s2):
     o = s2[(s2.model == "xgboost") & (s2.kind == "official_train:official") & (s2.rule == "default")].iloc[0]
     c = s2[(s2.model == "xgboost") & (s2.kind == "control:official") & (s2.rule == "default")].iloc[0]
@@ -164,8 +169,8 @@ p.ul(["One dataset, one replicated paper, default hyperparameters, binary labels
       "Protocol A has no data randomness; seeds vary only model initialisation, and some models are deterministic there.",
       "Multiple comparisons: Holm correction covers only the eight primary accuracy tests; secondary metrics are exploratory.",
       "Confounds: cleaned test variants have different attack rates; correlated features can compensate for removed ones; group sizes vary.",
-      "Tier 2 models (CatBoost, MLP) completed fewer seeds than planned because of compute and time limits (see Table V); their rows are exploratory.",
-      "Raw per-run files of the Colab (Tier 1) runs were summarised in the session and are not archived in the repository; rerunning the notebook reproduces them."])
+      "Compute and time limits cut the experiment short: Decision Tree and XGBoost completed fewer seeds than the ten planned, CatBoost fewer than five, and the MLP produced no results (see the seed column of Table IV); rows with fewer than five seeds are exploratory.",
+      "Study 2 (false alarms) is incomplete: it was planned for the Colab runs that were lost, so no interval-based claim is made about leakage versus shift; only the descriptive replication results above support that discussion."])
 p.h1("Ethics")
 p.p("The data are synthetic lab traffic with no personal information. Detection models can be studied by attackers; we publish evaluation methods and a research demo, not a security product, and state that it must not be relied on to protect a network.")
 p.h1("Data and code availability")
@@ -176,7 +181,7 @@ p.ul(["No hyperparameter tuning and no attempt to reproduce the paper's exact pr
       "No multiclass replication; the paper's task description is ambiguous and its table is binary-shaped.",
       "The 2026 protocol study {c:berhili2027} could not be read.",
       "No test of *why* TTL features are informative (e.g. testbed topology); only whether the paper's conclusion survives removing them.",
-      "The Colab experiment ran Tier 1 for as many seeds as finished before the deadline (see Table V)."])
+      "The planned ten-seed Colab runs of Studies 1 and 2 were not completed: the Colab runtime was recycled and its results lost; the CPU rerun covers Study 1 only, with fewer seeds."])
 
 # ================================================================== PAPER 2
 q = Paper(refs, "A Dry-Run Response Policy for Real-Time Flow Alerts: Design and Evaluation on Mock Traffic", AUTHOR, AFFIL)
@@ -201,6 +206,19 @@ q.p("**One policy, two implementations.** The policy lives in a JSON file read b
     "A dry-run flag and a test assert that the shipped policy never applies a real action.")
 q.p("**Mock traffic and the real-traffic hook.** Mock flows are real held-out rows from the model's golden file, paired with invented addresses from documentation ranges (192.0.2.0/24 for hosts, 198.51.100.0/24 for attackers); attack bursts are 12 consecutive flows from one attacker. "
     "A small script can tail a JSON-lines file of flows into the API. Converting live packets into the 42 features needs a flow exporter that is **not** included, so real traffic was not tested.")
+pol = json.loads((ROOT / "backend/model/policy.json").read_text())
+cases = json.loads((ROOT / "backend/model/policy_cases.json").read_text())["cases"]
+th = pol["thresholds"]
+q.table("The shipped policy (data in `policy.json`). Automatic actions are recorded only (dry run); manual ones are suggestions.", ["Level", "Attack probability", "Automatic (simulated)", "Suggested to a person"], [
+    ["normal", f"< {th['watch']}", "none", "none"],
+    ["watch", f"{th['watch']} to {th['alert']}", ", ".join(a["id"] for a in pol["actions"]["watch"] if a["auto"]), "none"],
+    ["alert", f"{th['alert']} to {th['critical']}", ", ".join(a["id"] for a in pol["actions"]["alert"] if a["auto"]), "none"],
+    ["critical", f">= {th['critical']} or escalated", ", ".join(a["id"] for a in pol["actions"]["critical"] if a["auto"]), ", ".join(a["id"] for a in pol["actions"]["critical"] if not a["auto"])],
+])
+q.h1("Implementation and testing")
+q.p(f"The backend exposes `POST /ingest` (validates the flow and a source label, scores it, applies the policy, returns the event), `GET /events` (events since an id plus counters and the simulated block list) and `POST /monitor/reset`. "
+    f"Requests are validated field by field, payloads are limited to 1 MB and cross-origin calls are restricted to the site's origins. The browser version keeps the last 120 events and uses a seeded generator, so a run is reproducible. "
+    f"Both interpreters replay the same {len(cases)} policy test cases, which cover escalation, the burst window resetting, and independent sources. The scorers behind them are checked against 200 outputs of the original library.")
 q.h1("Evaluation on mock traffic")
 q.p(f"Twenty seeds, each a stream of 800 flows at 4 flows per second with attack bursts started at random (about {S.bursts:.1f} per stream). The light model classifies {pct(S.model_accuracy_on_mock_pool, 1)} of the 200-flow pool correctly. "
     "Three policies are compared: the shipped one, the shipped one without burst escalation, and an exploratory variant (designed after seeing the results below, so it is a hypothesis, not a finding) that blocks only after a second alert or an escalation.")
@@ -209,6 +227,7 @@ for v, r in (("Shipped policy", S), ("No burst escalation", N), ("Block after 2n
     rows.append([v, f"{r.bursts_alerted:.1f} / {r.bursts:.1f}", f"{r.mean_flows_to_block:.2f} [{r.mean_flows_to_block_lo:.2f}, {r.mean_flows_to_block_hi:.2f}]",
                  pct(r.normal_flow_alert_rate), f"{r.normal_sources_blocked:.2f} [{r.normal_sources_blocked_lo:.2f}, {r.normal_sources_blocked_hi:.2f}]"])
 q.table("Mean over 20 seeds (95% interval). Benign hosts per stream: about 40.", ["Policy", "Bursts alerted", "Flows to first block", "Benign flows alerted", "Benign hosts blocked"], rows)
+q.p(f"At the level of single flows the picture is weaker: only {pct(S.attack_flow_alert_rate, 0)} of attack flows reach alert level on their own (the rest are scored as normal or watch), so detection depends on bursts being long enough; short or slow attacks would be missed more often.")
 q.p(f"Every burst raised an alert, because most attack flows already score above the critical threshold on their own; burst escalation therefore changes little ({N.mean_flows_to_block:.2f} versus {S.mean_flows_to_block:.2f} flows to block). "
     f"The weakness is on the benign side: {pct(S.normal_flow_alert_rate)} of benign flows are misclassified as alerts, and because one critical flow triggers a block, about {S.normal_sources_blocked:.1f} benign hosts per stream are blocked. "
     f"Requiring a second alert cuts this to {C.normal_sources_blocked:.2f} while keeping every burst detected, at about {C.mean_flows_to_block - S.mean_flows_to_block:.1f} more flows before the block.")
