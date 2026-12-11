@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from ids import data, metrics, stats  # noqa: E402
 
-HAVE_DATA = any((data.DATA_DIR / f).exists() for f in ("training-set.parquet", "training-set.csv"))
+HAVE_DATA = all((data.DATA_DIR / f).exists() for f in (data.TRAIN_FILE, data.TEST_FILE))
 needs_data = pytest.mark.skipif(not HAVE_DATA, reason="dataset files not present")
 
 
@@ -49,3 +49,21 @@ def test_protocol_b_no_group_leak_and_reproducible():
     assert np.array_equal(a.y_test, b.y_test)
     assert (a.info["n_train"], a.info["n_test"]) != (c.info["n_train"], c.info["n_test"]) or not np.array_equal(a.y_test, c.y_test)
     assert abs(a.info["attack_rate_train"] - a.info["attack_rate_test"]) < 0.005
+
+
+@needs_data
+def test_full_feature_set_loaded():
+    tr, te = data.load_official()
+    assert tr.shape[1] == 45 and te.shape[1] == 45
+    feats = data.feature_columns(tr)
+    assert len(feats) == 42
+    for c in ("sttl", "dttl", "ct_state_ttl"):
+        assert c in feats
+
+
+@needs_data
+def test_group_id_is_never_a_model_feature():
+    s = data.make_split("B", 0)
+    assert not any("group" in n for n in s.feature_names)
+    n_num = sum(n.startswith("num__") for n in s.feature_names)
+    assert n_num == 39  # 42 features minus 3 categorical
