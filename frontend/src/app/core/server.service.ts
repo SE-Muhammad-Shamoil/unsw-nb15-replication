@@ -2,6 +2,18 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Flow } from './scoring';
 
+export interface MonitorEvent {
+  id: number;
+  time: number;
+  source: string;
+  probability: number;
+  level: 'normal' | 'watch' | 'alert' | 'critical';
+  escalated: boolean;
+  actions: { id: string; text: string; status: string }[];
+  top: { feature: string; contribution: number }[];
+  truth: string;
+}
+
 export interface ServerPrediction {
   probability: number;
   label: 'Attack' | 'Normal';
@@ -43,6 +55,14 @@ export class ServerService {
 
   predict(flow: Flow) {
     return this.http.post<ServerPrediction>(`${this.baseUrl()}/predict`, flow);
+  }
+
+  reset() {
+    return this.http.post(`${this.baseUrl()}/monitor/reset`, {});
+  }
+
+  ingest(flow: Flow, source: string, truth: string) {
+    return this.http.post<MonitorEvent>(`${this.baseUrl()}/ingest`, { flow, source, truth });
   }
 
   probe(flow: Flow, feature: string, values: number[]) {

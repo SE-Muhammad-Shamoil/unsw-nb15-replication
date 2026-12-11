@@ -1,0 +1,108 @@
+{
+ "policy": "policy-v1",
+ "cases": [
+  {
+   "source": "a",
+   "p": 0.1,
+   "t": 0,
+   "level": "normal",
+   "escalated": false,
+   "action_ids": []
+  },
+  {
+   "source": "a",
+   "p": 0.55,
+   "t": 1,
+   "level": "watch",
+   "escalated": false,
+   "action_ids": [
+    "log"
+   ]
+  },
+  {
+   "source": "a",
+   "p": 0.85,
+   "t": 2,
+   "level": "alert",
+   "escalated": false,
+   "action_ids": [
+    "rate_limit",
+    "capture",
+    "notify"
+   ]
+  },
+  {
+   "source": "a",
+   "p": 0.86,
+   "t": 3,
+   "level": "alert",
+   "escalated": false,
+   "action_ids": [
+    "rate_limit",
+    "capture",
+    "notify"
+   ]
+  },
+  {
+   "source": "a",
+   "p": 0.87,
+   "t": 4,
+   "level": "critical",
+   "escalated": true,
+   "action_ids": [
+    "block",
+    "notify",
+    "isolate",
+    "review"
+   ]
+  },
+  {
+   "source": "b",
+   "p": 0.97,
+   "t": 5,
+   "level": "critical",
+   "escalated": false,
+   "action_ids": [
+    "block",
+    "notify",
+    "isolate",
+    "review"
+   ]
+  },
+  {
+   "source": "a",
+   "p": 0.85,
+   "t": 30,
+   "level": "alert",
+   "escalated": false,
+   "action_ids": [
+    "rate_limit",
+    "capture",
+    "notify"
+   ]
+  },
+  {
+   "source": "c",
+   "p": 0.99,
+   "t": 31,
+   "level": "critical",
+   "escalated": false,
+   "action_ids": [
+    "block",
+    "notify",
+    "isolate",
+    "review"
+   ]
+  },
+  {
+   "source": "b",
+   "p": 0.6,
+   "t": 32,
+   "level": "watch",
+   "escalated": false,
+   "action_ids": [
+    "log"
+   ]
+  }
+ ]
+}

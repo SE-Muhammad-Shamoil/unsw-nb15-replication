@@ -7,7 +7,7 @@ import { App } from './app';
 import { routes } from './app.routes';
 
 describe('App shell', () => {
-  it('renders the four navigation links and the disclaimer', async () => {
+  it('renders the five navigation links and the disclaimer', async () => {
     TestBed.configureTestingModule({
       providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     });
@@ -15,7 +15,7 @@ describe('App shell', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     const links = [...el.querySelectorAll('nav a')].map((a) => a.textContent?.trim());
-    expect(links).toEqual(['Home', 'Try it', 'Results', 'Method']);
+    expect(links).toEqual(['Home', 'Try it', 'Live', 'Results', 'Method']);
     expect(el.textContent).toContain('Not a security product');
   });
 });
