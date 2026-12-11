@@ -1,0 +1,182 @@
+{
+ "mohale2025": {
+  "authors": [
+   "V. Z. Mohale",
+   "I. C. Obagbuwa"
+  ],
+  "title": "Evaluating machine learning-based intrusion detection systems with explainable AI: enhancing transparency and interpretability",
+  "venue": "Frontiers in Computer Science",
+  "year": 2025,
+  "volume": "7",
+  "pages": "1520741",
+  "doi": "10.3389/fcomp.2025.1520741"
+ },
+ "moustafa2015": {
+  "authors": [
+   "N. Moustafa",
+   "J. Slay"
+  ],
+  "title": "UNSW-NB15: a comprehensive data set for network intrusion detection systems (UNSW-NB15 network data set)",
+  "venue": "2015 Military Communications and Information Systems Conference (MilCIS)",
+  "year": 2015,
+  "volume": "",
+  "pages": "1-6",
+  "doi": "10.1109/MilCIS.2015.7348942"
+ },
+ "moustafa2016": {
+  "authors": [
+   "N. Moustafa",
+   "J. Slay"
+  ],
+  "title": "The evaluation of Network Anomaly Detection Systems: Statistical analysis of the UNSW-NB15 data set and the comparison with the KDD99 data set",
+  "venue": "Information Security Journal: A Global Perspective",
+  "year": 2016,
+  "volume": "25",
+  "pages": "18-31",
+  "doi": "10.1080/19393555.2015.1125974"
+ },
+ "moustafa2017geo": {
+  "authors": [
+   "N. Moustafa",
+   "J. Slay",
+   "G. Creech"
+  ],
+  "title": "Novel Geometric Area Analysis Technique for Anomaly Detection Using Trapezoidal Area Estimation on Large-Scale Networks",
+  "venue": "IEEE Transactions on Big Data",
+  "year": 2019,
+  "volume": "5",
+  "pages": "481-494",
+  "doi": "10.1109/TBDATA.2017.2715166"
+ },
+ "sarhan2020": {
+  "authors": [
+   "M. Sarhan",
+   "S. Layeghy",
+   "N. Moustafa",
+   "M. Portmann"
+  ],
+  "title": "NetFlow Datasets for Machine Learning-based Network Intrusion Detection Systems",
+  "venue": "arXiv:2011.09144",
+  "year": 2020,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "sarhan2022": {
+  "authors": [
+   "M. Sarhan",
+   "S. Layeghy",
+   "M. Portmann"
+  ],
+  "title": "Feature Analysis for Machine Learning-based IoT Intrusion Detection",
+  "venue": "arXiv:2108.12732",
+  "year": 2021,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "campos2026": {
+  "authors": [
+   "J. R. Campos"
+  ],
+  "title": "An Empirical Evaluation of Validation Practices for Machine Learning-Based Network Intrusion Detection",
+  "venue": "arXiv:2611.36399",
+  "year": 2026,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "berhili2027": {
+  "authors": [
+   "M. Berhili",
+   "O. Chaieb",
+   "M. Benabdellah"
+  ],
+  "title": "How evaluation protocol choices inflate intrusion detection accuracy: A three-dataset systematic study",
+  "venue": "Computers & Security",
+  "year": 2027,
+  "volume": "173",
+  "pages": "105218",
+  "doi": "10.1016/j.cose.2026.105218"
+ },
+ "chen2016": {
+  "authors": [
+   "T. Chen",
+   "C. Guestrin"
+  ],
+  "title": "XGBoost",
+  "venue": "Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining",
+  "year": 2016,
+  "volume": "",
+  "pages": "785-794",
+  "doi": "10.1145/2939672.2939785"
+ },
+ "prokhorenkova2018": {
+  "authors": [
+   "L. Prokhorenkova",
+   "G. Gusev",
+   "A. Vorobev",
+   "A. V. Dorogush",
+   "A. Gulin"
+  ],
+  "title": "CatBoost: unbiased boosting with categorical features",
+  "venue": "arXiv:1706.09516",
+  "year": 2017,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "pedregosa2011": {
+  "authors": [
+   "F. Pedregosa",
+   "G. Varoquaux",
+   "A. Gramfort",
+   "V. Michel",
+   "B. Thirion",
+   "O. Grisel",
+   "M. Blondel",
+   "A. M\u00fcller",
+   "J. Nothman",
+   "G. Louppe",
+   "P. Prettenhofer",
+   "R. Weiss",
+   "V. Dubourg",
+   "J. Vanderplas",
+   "A. Passos",
+   "D. Cournapeau",
+   "M. Brucher",
+   "M. Perrot",
+   "\u00c9. Duchesnay"
+  ],
+  "title": "Scikit-learn: Machine Learning in Python",
+  "venue": "arXiv:1201.0490",
+  "year": 2012,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "lundberg2017": {
+  "authors": [
+   "S. Lundberg",
+   "S. I. Lee"
+  ],
+  "title": "A Unified Approach to Interpreting Model Predictions",
+  "venue": "arXiv:1705.07874",
+  "year": 2017,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "sommer2010": {
+  "authors": [
+   "R. Sommer",
+   "V. Paxson"
+  ],
+  "title": "Outside the Closed World: On Using Machine Learning for Network Intrusion Detection",
+  "venue": "2010 IEEE Symposium on Security and Privacy",
+  "year": 2010,
+  "volume": "",
+  "pages": "305-316",
+  "doi": "10.1109/SP.2010.25"
+ }
+}

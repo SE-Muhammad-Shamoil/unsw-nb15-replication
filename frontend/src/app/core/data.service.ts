@@ -54,6 +54,9 @@ export interface Results {
   baseline: BaselineRow[];
   gap: { study1_summary: Study1Row[] | null; study2_summary: unknown[] | null };
   gap_runs_done: number;
+  monitor:
+    | { variant: string; bursts: number; bursts_alerted: number; mean_flows_to_block: number; normal_flow_alert_rate: number; normal_sources_blocked: number }[]
+    | null;
 }
 export interface Preset {
   label: string;

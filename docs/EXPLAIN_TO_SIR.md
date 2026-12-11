@@ -197,3 +197,48 @@ Do a full practice run the night before.
 - [ ] Make sure the live website link opens on your phone.
 - [ ] Update section 5 ("final answer on the gap") and this file's status marks.
 - [ ] Be ready to say what was **not** done (for example, the unreadable paper) — the paper will state it too.
+
+
+---
+
+## 11. Added at the end: the Live monitor and the second paper
+
+**What it is, in one sentence:** a page that watches a stream of network connections, raises an alert when something
+looks like an attack, and shows what the system *would do* and what a person *should check*.
+
+**How it works, simply:**
+1. Each connection gets a score (how likely it is an attack).
+2. The score becomes a level: normal, watch, alert, or critical.
+3. Each level has a list of actions. Some are "done" (but only **recorded**, nothing real is touched): rate-limit the sender,
+   start a short packet capture, notify the admin, block the sender for 15 minutes.
+   Others are only **suggested** to a person: isolate the machine being attacked, review firewall rules and logins.
+4. If one sender triggers several alerts within 10 seconds, the level is raised automatically.
+
+**Is it real traffic?** No. The traffic is **mock**: real rows from the dataset with invented addresses. A script can feed a log
+file into the system, but turning real network packets into the numbers the model needs requires an extra tool that we did not
+build. Say this clearly. The actions are **simulated on purpose**: it is a research demo, never a real firewall.
+
+**What the second paper found (honest and useful):** every attack burst raised an alert, but the first version also blocked
+some innocent computers, because one wrongly flagged connection was enough to trigger a block. We tried a stricter rule
+("block only after a second alert") and it blocked far fewer innocent computers, at the cost of waiting about one more connection.
+We say clearly that this stricter rule was invented after seeing the problem, so it is an idea to test, not a proven fix.
+
+**How to demo it:**
+1. Open the site, click **Live**, press **Start traffic**: connections scroll by, most are green "normal".
+2. Press **Simulate an attack**: red rows appear, the right panel shows the actions, blocked addresses appear with a countdown.
+3. Switch **Engine** to **Flask server** (after running `./start.sh`): the same thing, but scored by the Python server.
+
+## 12. How to start everything
+
+```bash
+./start.sh        # backend on :5000, website on :4200; Ctrl+C stops both
+```
+
+Or Docker: `docker compose up --build -d`, then open http://localhost:4200.
+
+## 13. Where the papers are
+
+- `paper/build/paper1.pdf`: the replication and the study of the `sttl` claim.
+- `paper/build/paper2.pdf`: the live monitor and its response policy.
+- Word and LaTeX versions sit next to the PDFs. Every number in them is produced by a script from the result files.
+- Read `docs/FINAL_SUMMARY.md` last: it lists what is verified, what is not, and what to check before the meeting.
