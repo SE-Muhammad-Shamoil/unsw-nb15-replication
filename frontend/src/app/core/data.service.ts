@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Flow, LightModel, ModelSpec } from './scoring';
+import { PolicySpec } from './policy';
 
 export interface VsPaper {
   model: string;
@@ -68,6 +69,8 @@ export class DataService {
   readonly results = signal<Results | null>(null);
   readonly model = signal<LightModel | null>(null);
   readonly presets = signal<Preset[]>([]);
+  readonly golden = signal<{ flow: Flow; attack_cat: string }[]>([]);
+  readonly policy = signal<PolicySpec | null>(null);
   readonly failed = signal(false);
   readonly ready = computed(() => this.results() !== null && this.model() !== null);
 
@@ -81,14 +84,17 @@ export class DataService {
       error: () => this.failed.set(true),
     });
     this.http.get<{ rows: { flow: Flow; attack_cat: string }[] }>('model/golden.json').subscribe({
-      next: (g) =>
+      next: (g) => {
+        this.golden.set(g.rows);
         this.presets.set(
           PRESET_CATEGORIES.flatMap((cat) => {
             const row = g.rows.find((r) => r.attack_cat === cat);
             return row ? [{ label: cat === 'Normal' ? 'Normal traffic' : cat, truth: cat, flow: row.flow }] : [];
           }),
-        ),
+        );
+      },
       error: () => this.failed.set(true),
     });
+    this.http.get<PolicySpec>('model/policy.json').subscribe({ next: (p) => this.policy.set(p), error: () => this.failed.set(true) });
   }
 }

@@ -14,6 +14,10 @@ from pathlib import Path
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
+import re
+import time
+
+from monitor import Monitor, Policy
 from scoring import LightModel
 
 HERE = Path(__file__).resolve().parent
@@ -27,6 +31,8 @@ ALLOWED_ORIGINS = [
 ]
 
 light = LightModel.load(MODEL_DIR / "light_model.json")
+monitor = Monitor(Policy.load(MODEL_DIR / "policy.json"))
+SOURCE_RE = re.compile(r"^[0-9A-Za-z.:_-]{1,64}$")
 
 # Optional heavy model: only loaded when its weights file exists (weights are never committed to git).
 heavy = None
@@ -156,6 +162,39 @@ def probe():
             return error(400, "invalid value", fields=problem)
         results.append({"value": v, "probability": score(trial, engine)})
     return jsonify(feature=feature, engine=engine, results=results)
+
+
+@app.post("/ingest")
+def ingest():
+    """Score one flow, apply the response policy (dry run) and log the event. Body: {flow, source?, truth?}."""
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return error(400, "body must be a JSON object")
+    flow = body.get("flow")
+    problems = validate_flow(flow)
+    if problems:
+        return error(400, "invalid flow", fields=problems)
+    source = body.get("source", "unknown")
+    if not isinstance(source, str) or not SOURCE_RE.match(source):
+        return error(400, "source must be 1-64 characters: letters, digits, . : _ -")
+    p = light.predict(flow)
+    ev = monitor.ingest(source, p, time.time(), light.top_contributions(flow, 3), str(body.get("truth", ""))[:32])
+    return jsonify(ev)
+
+
+@app.get("/events")
+def events():
+    try:
+        since = int(request.args.get("since", 0))
+    except ValueError:
+        return error(400, "since must be an integer")
+    return jsonify(events=monitor.since(since), state=monitor.state(time.time()))
+
+
+@app.post("/monitor/reset")
+def monitor_reset():
+    monitor.reset()
+    return jsonify(status="reset")
 
 
 @app.errorhandler(404)

@@ -213,3 +213,60 @@ a.card:hover h3 { color: var(--accent); }
 .dw-axis .dw-track::before { display: none; }
 .dw-tick { position: absolute; top: 0; transform: translateX(-50%); font-size: var(--fs-sm); color: var(--muted); }
 .chart.whatif { max-width: 560px; }
+
+/* ---------- live monitor ---------- */
+.two { display: grid; gap: var(--s-8); grid-template-columns: 1fr; }
+@media (min-width: 860px) { .two { grid-template-columns: 1.1fr 1fr; } }
+label.inline { display: inline-block; margin: 0 var(--s-1) 0 var(--s-3); }
+.row select { width: auto; }
+.live-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); margin-right: var(--s-3); vertical-align: middle; }
+.live-dot.on { background: var(--attack); animation: pulse 1.4s var(--ease-out) infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--attack) 60%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
+.feed { display: grid; gap: var(--s-1); max-height: 520px; overflow: auto; padding-right: var(--s-1); }
+.ev { display: grid; grid-template-columns: 5.5rem 1fr auto auto; gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-3); border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); animation: slide-in var(--t-med) var(--ease-out) both; font-size: var(--fs-sm); }
+.ev .lvl { text-align: center; }
+.ev.lv-watch { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.ev.lv-alert { border-color: var(--attack); background: color-mix(in srgb, var(--attack) 8%, var(--surface)); }
+.ev.lv-critical { border-color: var(--attack); background: color-mix(in srgb, var(--attack) 16%, var(--surface)); animation: slide-in var(--t-med) var(--ease-out) both, flash 0.9s var(--ease-out); }
+.ev.lv-alert .lvl, .ev.lv-critical .lvl { color: var(--attack); border-color: currentColor; background: transparent; font-weight: 600; }
+.ev.lv-normal .lvl { color: var(--normal); border-color: currentColor; background: transparent; }
+@keyframes slide-in { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+@keyframes flash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--attack) 70%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+.playbook.lv-critical { border-color: var(--attack); animation: shake 0.5s var(--ease-out); }
+@keyframes shake { 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+.actions { list-style: none; padding: 0; margin: 0 0 var(--s-4); display: grid; gap: var(--s-2); }
+.tile.hot { border-color: var(--attack); animation: flash 1.6s var(--ease-out) infinite; }
+
+/* ---------- extra motion and flair (all disabled by the reduced-motion rule above) ---------- */
+body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none; filter: blur(70px); opacity: 0.55;
+  background:
+    radial-gradient(40% 40% at 20% 20%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 70%),
+    radial-gradient(35% 35% at 80% 30%, color-mix(in srgb, var(--attack) 40%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 50% 85%, color-mix(in srgb, var(--normal) 40%, transparent), transparent 70%);
+  animation: aurora 22s ease-in-out infinite alternate; }
+@keyframes aurora { to { transform: translate3d(6%, 4%, 0) rotate(8deg) scale(1.08); } }
+.grad { background: linear-gradient(100deg, var(--accent), var(--attack), var(--normal), var(--accent)); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 8s linear infinite; }
+@keyframes shine { to { background-position: 300% 0; } }
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 20; transform-origin: left; background: linear-gradient(90deg, var(--accent), var(--attack)); transform: scaleX(0); animation: fill linear both; animation-timeline: scroll(root); }
+@keyframes fill { to { transform: scaleX(1); } }
+.marquee { overflow: hidden; border-block: 1px solid var(--border); padding-block: var(--s-3); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee .track { display: flex; gap: var(--s-8); width: max-content; animation: scroll-x 38s linear infinite; }
+.marquee:hover .track { animation-play-state: paused; }
+.marquee span { white-space: nowrap; font-family: var(--mono); font-size: var(--fs-sm); color: var(--muted); }
+.marquee b { color: var(--text); }
+@keyframes scroll-x { to { transform: translateX(-50%); } }
+.float { animation: float 6s ease-in-out infinite; }
+.float.d2 { animation-delay: -2s; } .float.d3 { animation-delay: -4s; }
+@keyframes float { 50% { transform: translateY(-8px); } }
+.glow { position: relative; }
+.glow::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0; transition: opacity var(--t-med) var(--ease-out);
+  background: conic-gradient(from var(--ang, 0deg), var(--accent), var(--attack), var(--normal), var(--accent)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.glow:hover::after { opacity: 1; animation: spin 3s linear infinite; }
+@property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes spin { to { --ang: 360deg; } }
+.card.tilt:hover { transform: perspective(700px) rotateX(2deg) rotateY(-3deg) translateY(-3px); }
+.value.bump { animation: bump 0.25s var(--ease-out); }
+@keyframes bump { 50% { transform: scale(1.06); } }
+.btn.primary { background-image: linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--attack))); background-size: 200% 100%; transition: background-position var(--t-slow) var(--ease-out), transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out); }
+.btn.primary:hover { background-position: 100% 0; }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } .progress { display: none; } .marquee .track { animation: none; } }

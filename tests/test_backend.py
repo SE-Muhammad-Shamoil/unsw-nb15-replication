@@ -116,3 +116,44 @@ def test_unknown_route_and_oversized_payload(client):
 def test_every_model_column_maps_to_a_raw_feature():
     allowed = set(MODEL.numeric) | set(MODEL.categorical)
     assert set(MODEL.origin) <= allowed and len(MODEL.origin) == len(MODEL.feature_names)
+
+
+# ---------------------------------------------------------------- live monitor
+from monitor import Monitor, Policy  # noqa: E402
+
+POLICY = Policy.load(BACKEND / "model" / "policy.json")
+CASES = json.loads((BACKEND / "model" / "policy_cases.json").read_text())["cases"]
+
+
+def test_policy_cases_replay_identically():
+    m = Monitor(POLICY)
+    for c in CASES:
+        level, actions, esc = m.evaluate(c["source"], c["p"], float(c["t"]))
+        assert (level, esc, [a["id"] for a in actions]) == (c["level"], c["escalated"], c["action_ids"])
+
+
+def test_actions_are_dry_run_and_critical_blocks_with_human_follow_up():
+    assert POLICY.dry_run is True
+    m = Monitor(POLICY)
+    ev = m.ingest("198.51.100.10", 0.99, 100.0)
+    status = {a["id"]: a["status"] for a in ev["actions"]}
+    assert status["block"] == "applied (simulated)" and status["isolate"] == "suggested"
+    assert m.state(101.0)["blocked"][0]["source"] == "198.51.100.10"
+    assert m.state(100.0 + 16 * 60)["blocked"] == []  # block expires
+
+
+def test_ingest_and_events_endpoints(client):
+    client.post("/monitor/reset")
+    ev = client.post("/ingest", json={"flow": GOLDEN[0]["flow"], "source": "192.0.2.7", "truth": "Normal"})
+    assert ev.status_code == 200
+    body = ev.get_json()
+    assert body["level"] in ("normal", "watch", "alert", "critical") and body["source"] == "192.0.2.7"
+    listing = client.get("/events?since=0").get_json()
+    assert len(listing["events"]) == 1 and listing["state"]["dry_run"] is True
+    assert client.get("/events?since=abc").status_code == 400
+
+
+def test_ingest_validates_input(client):
+    assert client.post("/ingest", json={"flow": {}}).status_code == 400
+    assert client.post("/ingest", json={"flow": GOLDEN[0]["flow"], "source": "bad source!"}).status_code == 400
+    assert client.post("/ingest", data="x", content_type="application/json").status_code == 400

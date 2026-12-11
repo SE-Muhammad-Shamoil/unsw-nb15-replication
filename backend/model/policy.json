@@ -1,0 +1,25 @@
+{
+  "version": "policy-v1",
+  "dry_run": true,
+  "thresholds": { "watch": 0.5, "alert": 0.8, "critical": 0.95 },
+  "burst": { "window_s": 10, "min_alerts": 3 },
+  "block_minutes": 15,
+  "actions": {
+    "normal": [],
+    "watch": [
+      { "id": "log", "text": "Keep logging this source and watch for repeats", "auto": true }
+    ],
+    "alert": [
+      { "id": "rate_limit", "text": "Rate-limit the source address", "auto": true },
+      { "id": "capture", "text": "Start a short packet capture for this source", "auto": true },
+      { "id": "notify", "text": "Notify the on-call administrator", "auto": true }
+    ],
+    "critical": [
+      { "id": "block", "text": "Block the source address for 15 minutes", "auto": true },
+      { "id": "notify", "text": "Notify the on-call administrator now", "auto": true },
+      { "id": "isolate", "text": "Consider isolating the targeted host and reviewing its logs", "auto": false },
+      { "id": "review", "text": "Review firewall rules and recent logins on the targeted host", "auto": false }
+    ]
+  },
+  "escalation_note": "Repeated alerts from the same source: escalated to critical"
+}
