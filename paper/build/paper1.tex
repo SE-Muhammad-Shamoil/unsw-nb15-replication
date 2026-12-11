@@ -3,7 +3,7 @@
 \usepackage{booktabs,cite}
 \begin{document}
 \title{Does a Published Intrusion-Detection Result Hold Up? A Multi-Seed Replication and a Test of the TTL Claim on UNSW-NB15}
-\author{\IEEEauthorblockN{Muhammad Shamoil}\IEEEauthorblockA{BSSE, DevOps course project (Semester VII). Code: github.com/SE-Muhammad-Shamoil/unsw-nb15-replication}}
+\author{\IEEEauthorblockN{Muhammad Shamoil}}
 \maketitle
 \begin{abstract}We re-run the five models of a 2025 intrusion-detection study \textbackslash\{\}cite\{r1\} on the official UNSW-NB15 partition \textbackslash\{\}cite\{r2\}, with five seeds per model, two evaluation protocols and paired comparisons. Overall accuracy matches the paper for 4 of 5 models; F1 and Naive Bayes do not, and the false-alarm rate on the official test set is about 25\% for XGBoost against 7\% reported. The paper's own accuracy, false-positive and false-negative figures cannot all hold on that test set. We then test the paper's explanation that the TTL feature \texttt{sttl} is the most important. In a pre-stated experiment, removing the three TTL features changed accuracy more than removing three random features in 2 of 4 model-by-split comparisons with at least five seeds (95\% interval of the paired difference excluding zero), although \texttt{sttl} ranked first by permutation importance in 93\% of all runs. We also report what could not be done and what we could not read.\end{abstract}
 \begin{IEEEkeywords}intrusion detection, UNSW-NB15, replication, reproducibility, feature importance, evaluation protocol\end{IEEEkeywords}
@@ -58,7 +58,7 @@ Study 2 (does cleaning the official split bring the false-alarm rate down to tha
 The data are synthetic lab traffic with no personal information. Detection models can be studied by attackers; we publish evaluation methods and a research demo, not a security product, and state that it must not be relied on to protect a network.
 
 \section{Data and code availability}
-Code, tests, results, the pre-stated design and the project log are in the public repository named above. The dataset is free for academic research and must be cited; its page lists five required papers. We cite four \textbackslash\{\}cite\{r2\}\textbackslash\{\}cite\{r10\}\textbackslash\{\}cite\{r11\}\textbackslash\{\}cite\{r12\}; the fifth, a 2017 book chapter on Dirichlet-mixture models, was not verified by us. The data are not redistributed in the repository.
+Code, tests, results, the pre-stated design and the working log are in the public repository at https://github.com/SE-Muhammad-Shamoil/unsw-nb15-replication. The dataset is free for academic research and must be cited; its page lists five required papers. We cite four \textbackslash\{\}cite\{r2\}\textbackslash\{\}cite\{r10\}\textbackslash\{\}cite\{r11\}\textbackslash\{\}cite\{r12\}; the fifth, a 2017 book chapter on Dirichlet-mixture models, was not verified by us. The data are not redistributed in the repository.
 
 \section{What was not done}
 \begin{itemize}\item No hyperparameter tuning and no attempt to reproduce the paper's exact preprocessing (feature selection, balancing), which the paper does not specify consistently.

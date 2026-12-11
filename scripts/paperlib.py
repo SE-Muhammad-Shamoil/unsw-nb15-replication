@@ -81,7 +81,7 @@ class Paper:
                 body.append(f"<div class='tbl'><div class='cap'>TABLE {roman(tn)}<br>{I(b[1]).upper() if False else I(b[1])}</div><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>")
         refs = "".join(f"<li>{html.escape(self.ref_text(k))}</li>" for k in self.order)
         return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(self.title)}</title><style>{CSS}</style></head><body>
-<div class="head"><h1>{html.escape(self.title)}</h1><div class="au">{html.escape(self.authors)}</div><div class="af">{html.escape(self.affiliation)}</div></div>
+<div class="head"><h1>{html.escape(self.title)}</h1><div class="au">{html.escape(self.authors)}</div>{f'<div class="af">{html.escape(self.affiliation)}</div>' if self.affiliation else ''}</div>
 <div class="cols">{''.join(body)}<h2 class='h1'>REFERENCES</h2><ol class="refs">{refs}</ol></div></body></html>"""
 
     # ---- LaTeX
@@ -92,7 +92,7 @@ class Paper:
             return s
         I = lambda t: self._inline(t, lambda s: rf"\textbf{{{s}}}", lambda s: rf"\textit{{{s}}}", lambda s: rf"\texttt{{{s}}}", esc, lambda n: rf"\cite{{r{n}}}")
         out = [r"\documentclass[conference]{IEEEtran}", r"\usepackage[utf8]{inputenc}", r"\usepackage{booktabs,cite}", r"\begin{document}",
-               rf"\title{{{esc(self.title)}}}", rf"\author{{\IEEEauthorblockN{{{esc(self.authors)}}}\IEEEauthorblockA{{{esc(self.affiliation)}}}}}", r"\maketitle"]
+               rf"\title{{{esc(self.title)}}}", rf"\author{{\IEEEauthorblockN{{{esc(self.authors)}}}}}", r"\maketitle"]
         for b in self.blocks:
             k = b[0]
             if k == "abstract": out.append(rf"\begin{{abstract}}{I(b[1])}\end{{abstract}}")
@@ -115,7 +115,7 @@ class Paper:
         from docx.shared import Pt
         d = Document()
         d.styles["Normal"].font.name = "Times New Roman"; d.styles["Normal"].font.size = Pt(10)
-        d.add_heading(self.title, 0); d.add_paragraph(self.authors); d.add_paragraph(self.affiliation)
+        d.add_heading(self.title, 0); d.add_paragraph(self.authors)
 
         def runs(par, text):
             for part in TOKEN.split(self._cites(text, lambda n: f"[{n}]")):

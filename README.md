@@ -1,6 +1,6 @@
 # UNSW-NB15: replication, a pre-stated gap study, a live-monitor demo, and a deployed site
 
-A coursework project (Semester VII, DevOps). It re-runs a 2025 intrusion-detection paper on the UNSW-NB15 dataset with repeated
+Research code and papers by Muhammad Shamoil. It re-runs a 2025 intrusion-detection paper on the UNSW-NB15 dataset with repeated
 seeds, tests one of the paper's explanatory claims against a noise control, and ships a small Angular + Flask demo with CI/CD.
 
 - **Live site:** https://se-muhammad-shamoil.github.io/unsw-nb15-replication/

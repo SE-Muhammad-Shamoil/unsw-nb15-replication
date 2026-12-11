@@ -30,7 +30,7 @@ s1 = pd.read_csv(R / "gap/study1_summary.csv") if (R / "gap/study1_summary.csv")
 s2 = pd.read_csv(R / "gap/study2_summary.csv") if (R / "gap/study2_summary.csv").exists() else pd.DataFrame()
 mon = pd.read_csv(R / "monitor/summary.csv")
 NAMES = {"decision_tree": "Decision Tree", "gaussian_nb": "Naive Bayes", "xgboost": "XGBoost", "catboost": "CatBoost", "mlp": "MLP"}
-AUTHOR, AFFIL = "Muhammad Shamoil", "BSSE, DevOps course project (Semester VII). Code: github.com/SE-Muhammad-Shamoil/unsw-nb15-replication"
+AUTHOR, AFFIL = "Muhammad Shamoil", ""
 
 
 def pct(x, d=1): return "–" if x is None or pd.isna(x) else f"{100 * x:.{d}f}%"
@@ -174,7 +174,7 @@ p.ul(["One dataset, one replicated paper, default hyperparameters, binary labels
 p.h1("Ethics")
 p.p("The data are synthetic lab traffic with no personal information. Detection models can be studied by attackers; we publish evaluation methods and a research demo, not a security product, and state that it must not be relied on to protect a network.")
 p.h1("Data and code availability")
-p.p("Code, tests, results, the pre-stated design and the project log are in the public repository named above. The dataset is free for academic research and must be cited; its page lists five required papers. "
+p.p("Code, tests, results, the pre-stated design and the working log are in the public repository at https://github.com/SE-Muhammad-Shamoil/unsw-nb15-replication. The dataset is free for academic research and must be cited; its page lists five required papers. "
     "We cite four {c:moustafa2015}{c:moustafa2016}{c:moustafa2017geo}{c:sarhan2020}; the fifth, a 2017 book chapter on Dirichlet-mixture models, was not verified by us. The data are not redistributed in the repository.")
 p.h1("What was not done")
 p.ul(["No hyperparameter tuning and no attempt to reproduce the paper's exact preprocessing (feature selection, balancing), which the paper does not specify consistently.",
@@ -239,7 +239,7 @@ q.ul(["The streams are synthetic: benign and attack flows are drawn independentl
 q.h1("Ethics")
 q.p("The tool records and suggests; it applies nothing. Dual-use risk is low because it contains no exploit code, but the policy, if wired to real enforcement, could cause outages through false blocks; any such use needs staged rollout and human review.")
 q.h1("Availability")
-q.p("Code, policy file, shared test cases, mock-traffic and evaluation scripts, and the results table are in the public repository named above; the live site has a Live page that runs the simulation in the browser.")
+q.p("Code, policy file, shared test cases, mock-traffic and evaluation scripts, and the results table are in the public repository at https://github.com/SE-Muhammad-Shamoil/unsw-nb15-replication; the live site has a Live page that runs the simulation in the browser.")
 q.h1("What was not done")
 q.ul(["No evaluation with real packet captures, a flow exporter or a live network.", "No real enforcement and no user study of the operator view.", "No comparison with other response policies or with threshold calibration."])
 

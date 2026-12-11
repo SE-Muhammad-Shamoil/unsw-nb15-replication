@@ -35,7 +35,7 @@ Repository: https://github.com/SE-Muhammad-Shamoil/unsw-nb15-replication
 | One-command start | `./start.sh` |
 | Lab 13 report with evidence | `docs/lab13_report.md` |
 | Plain-words briefing for the instructor | `docs/EXPLAIN_TO_SIR.md` |
-| Pre-stated study design, literature note, project log | `docs/gap_design.md`, `docs/literature.md`, `docs/LOG.md` |
+| Pre-stated study design, literature note, working log | `docs/gap_design.md`, `docs/literature.md`, `docs/LOG.md` |
 | Reference check (every reference fetched from Crossref/arXiv) | `paper/references_check.csv` |
 
 ## Verified (and how)
