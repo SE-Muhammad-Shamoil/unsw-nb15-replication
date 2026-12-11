@@ -15,22 +15,31 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import MinMaxScaler, OneHotEncoder
 
 DATA_DIR = Path(os.environ.get("IDS_DATA_DIR", Path(__file__).resolve().parents[2]))
-TRAIN_FILE = "training-set.parquet"
-TEST_FILE = "testing-set.parquet"
+TRAIN_FILE = "training-set.csv"
+TEST_FILE = "testing-set.csv"
+# The official partition files have 45 columns: id + 42 features + attack_cat + label.
+# A parquet copy found in this project had only 36 (id and 8 features missing), so the
+# loader reads the CSV and refuses reduced files unless IDS_ALLOW_REDUCED=1 is set.
+EXPECTED_COLUMNS = 45
 
 CATEGORICAL = ["proto", "service", "state"]
 TARGET = "label"
 ATTACK_CAT = "attack_cat"
-DROP = ["id"]
+DROP = ["id", "group"]  # "group" is the leak-control id added in Protocol B, never a feature
 
 
 def _read(name: str) -> pd.DataFrame:
     path = DATA_DIR / name
-    if path.exists():
+    if path.suffix == ".parquet":
         df = pd.read_parquet(path)
     else:
-        df = pd.read_csv(path.with_suffix(".csv"), encoding="utf-8-sig")
+        df = pd.read_csv(path, encoding="utf-8-sig")
     df.columns = [c.strip().lstrip("﻿") for c in df.columns]
+    if df.shape[1] != EXPECTED_COLUMNS and os.environ.get("IDS_ALLOW_REDUCED") != "1":
+        raise ValueError(
+            f"{name} has {df.shape[1]} columns, expected {EXPECTED_COLUMNS}. "
+            "Use the full official CSV (or set IDS_ALLOW_REDUCED=1 on purpose)."
+        )
     return df
 
 

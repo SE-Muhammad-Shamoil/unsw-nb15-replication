@@ -12,12 +12,13 @@ failed).**
 | Item | State |
 |---|---|
 | Dataset | UNSW-NB15 official partition in project root: `training-set.{csv,parquet}` 175,341 rows, `testing-set.{csv,parquet}` 82,332 rows, 45 columns (id, 42 features, attack_cat, label) |
-| Data facts | Train 68.1% attack, test 55.1% attack. 67,601 exact duplicate rows in train, 26,387 in test (ignoring `id`). 940 test rows identical to a train row incl. label; 1,302 identical on features. Pooled + label-aware dedup: 257,673 → 139,280 rows, attack rate 42.6% |
+| Data files (CORRECTED 2026-12-11) | Use the **CSV** files (45 columns). The `*.parquet` files are reduced (36 columns, missing `id` + 8 features incl. the 3 TTL features) and must not be used for the replication |
+| Data facts | Train 68.1% attack, test 55.1% attack. 67,601 exact duplicate rows in train, 26,387 in test (ignoring `id`). 940 test rows identical to a train row incl. label; 1,302 identical on features. Pooled + label-aware dedup on all 42 features: 257,673 → 154,098 rows, attack rate 44.4% (an earlier 139,280 figure was computed on the reduced parquet and is retracted) |
 | Dataset terms | Official UNSW page: free for academic research; commercial use needs authors' agreement; 5 papers must be cited (list in §9). Download host is a UNSW SharePoint folder — **login requirement not verified** |
 | Target paper | Mohale & Obagbuwa (2025), Frontiers in Computer Science 7:1520741, DOI 10.3389/fcomp.2025.1520741, CC BY, 181 citations (Semantic Scholar, 2026-12-11). Claims in `docs/replication_spec.md` (Table 4 verified against PDF text) |
 | Code written | `src/ids/{data,metrics,stats,models}.py`, `scripts/run_replication.py`, `docs/replication_spec.md` |
 | Smoke test | Protocol A and B split + GaussianNB run end-to-end. Protocol B seeds reproducible (same seed → same split) and different across seeds |
-| First hint (single seed, a **hypothesis**) | GaussianNB Protocol A accuracy 0.556 vs paper's 73%. Do not report until 5 seeds and the GNB check in step 2.4 are done |
+| Baseline status | The first 50-run baseline was on the reduced parquet and is RETRACTED (see docs/LOG.md). Re-run on the full CSVs is in progress. No result from the first run may be reported |
 | Environment | `.venv` (Python 3.12.15) with numpy, pandas 3.1.2, pyarrow, scipy 1.18.1, scikit-learn 1.10.0, xgboost-cpu 3.4.1, catboost 1.2.10, pytest. Docker 29.10, Compose 5.8, Node 26.13, npm, Chromium at `/usr/bin/chromium`. **No** LaTeX, **no** pandoc, **no** NVIDIA GPU. 12 CPU cores, 7.2 GB RAM (often only ~1.3 GB free) |
 | GitHub | `gh` active account switched to **SE-Muhammad-Shamoil** (user-approved). Other accounts exist in `gh` — never use them |
 | Lab 13 | Manual: `DevOps_Full_Stack_Lab13_Manual.pdf`. This project **is** the semester project for the Lab 13 exercise (user confirmed). The older `../Flask-Application` repo is separate; do not modify it |

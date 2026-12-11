@@ -43,13 +43,13 @@ Three parts:
   and some test rows also appear in the training data.
 - Built one shared piece of code so every model is trained and tested the
   **same way**.
-- Ran the paper's five models **5 times each** (50 runs in total) (different random starts) to see how much
+- Ran the paper's five models **5 times each** — first run withdrawn (reduced data), **re-run in progress** (different random starts) to see how much
   results change by luck, not just once.
 - Created the public GitHub project and turned on GitHub Pages.
 - Read the closest related papers (see "novelty" below).
 
 **[not yet]**
-- Extra checks on the Naive Bayes gap, and a table-by-table check of why the F1 scores differ.
+- Re-run results, then the extra checks and the final comparison table.
 - Choose the gap and run the main experiment (the part that makes the paper original).
 - Build the website and the server.
 - Docker and the automatic checks (Lab 13).
@@ -59,26 +59,20 @@ Three parts:
 
 ## 4. What did we find about the paper? (so far)
 
-Stay careful when saying this: these are **early results**.
+**Correction (11 Dec):** our first set of results was run on a reduced copy of the
+data (8 columns missing, including the one the paper says matters most). We found
+this ourselves, fixed it, and are **re-running everything**. The earlier numbers are
+**withdrawn**. This section will be filled in again when the new run finishes.
 
-- Some of the paper's numbers we **could reproduce**: the overall accuracy of
-  Decision Tree, XGBoost and CatBoost came out close to the paper's (around 86–87%).
-- Some we **could not reproduce**: the Neural Network came out about 3 points lower,
-  and Naive Bayes came out much lower (about 56% vs the paper's 73%).
-- The paper's **F1 score** (a second quality measure) did **not** match for the tree
-  models: ours is 2–3 points higher. We do not yet know why. One possibility is that
-  the paper averages it differently, but that is a guess, not a result.
-- On the official test split, all pairs of models differ clearly, **but** that split
-  never changes between our 5 runs, so those differences only reflect the models'
-  own randomness. This is a weak kind of evidence. The repeated-split test (Protocol B)
-  is the stronger one.
+What we can already say, because it does not depend on those numbers:
+
+- The paper ran each model **once**. We run each **5 times** and show how much the results move.
 - The paper **does not give enough detail** to copy it exactly (no settings, no
   code, and it says two different things about balancing the data). Where it was
   silent we used standard default settings and wrote them down.
-- The paper ran each model **once**. We ran each **5 times** and show how much the
-  results move.
-
----
+- **Lesson worth telling sir:** a data file that looks the same can be missing
+  columns. We now have an automatic check that stops the code if a file does not
+  have all 45 columns.
 
 ## 5. What is the novelty? (the question sir will ask)
 
