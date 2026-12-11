@@ -47,6 +47,6 @@ FULL TEXT so far: the target paper, arXiv:2108.12732 and arXiv:2611.36399.
 
 ## Next reading steps
 
-1. Obtain the Computers & Security paper in full (institutional access via the university library, or ask the authors). Until then label it "partially read / abstract-level via secondary summary".
+1. The Computers & Security paper cannot be obtained (user confirmed 2026-12-11: no access). It stays at SNIPPET level; the final paper must say it was known only through a secondary summary and must not quote its numbers as verified. Optional: email the authors for a copy.
 2. ~~Read arXiv:2611.36399 and arXiv:2108.12732 in full~~ done 2026-12-11. Still to read in full: arXiv:2611.04660.
 3. Re-search after the gap is chosen, using Crossref and arXiv APIs (Semantic Scholar rate-limited us on 2026-12-11).
