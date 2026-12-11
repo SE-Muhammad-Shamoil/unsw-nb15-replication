@@ -1,0 +1,56 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,cite}
+\begin{document}
+\title{A Dry-Run Response Policy for Real-Time Flow Alerts: Design and Evaluation on Mock Traffic}
+\author{\IEEEauthorblockN{Muhammad Shamoil}}
+\maketitle
+\begin{abstract}We describe a small live-monitoring feature added to an intrusion-detection demo: incoming network flows are scored, mapped to one of four alert levels, and a data-driven policy decides which precautions are taken and which actions are only suggested to a person. All precautions run in dry-run mode, so nothing touches a real network. On 20 seeded streams of 800 mock flows each, every attack burst raised an alert, but about 5.2 of 40 benign hosts per run were blocked by a single misclassified flow. An exploratory rule that blocks only after a second alert reduces this to 0.20 at the cost of 1.1 extra flows before a block. We state clearly what was not done: no real packet capture, no real enforcement, and no evaluation on live traffic.\end{abstract}
+\begin{IEEEkeywords}network monitoring, response policy, intrusion detection, dry run, mock traffic\end{IEEEkeywords}
+\section{Introduction}
+A detector's score is only useful if someone, or something, acts on it. Operational studies of learning-based intrusion detection warn that the cost of errors, especially false alarms, dominates real use \textbackslash\{\}cite\{r1\}. We extend a research demo that classifies UNSW-NB15 \textbackslash\{\}cite\{r2\} flows with a live monitor: a stream of flows is scored, a response policy turns scores into precautions and suggestions, and an operator view shows what happened. The aim is a clear, testable design and an honest look at its first failure mode, not a deployable product.
+
+\section{Design}
+\textbf{Pipeline.} A flow (the 42 dataset features) is scored by the exported light model (a 50-tree XGBoost \textbackslash\{\}cite\{r3\}); the score and the source address enter the policy; the resulting event, with its three most influential features, is logged and shown. The same logic exists in a Flask API (\texttt{/ingest}, \texttt{/events}) and in the browser (a seeded mock-traffic generator, so the site works offline and on a static host).
+
+\textbf{Policy as data.} Levels are \textit{normal}, \textit{watch}, \textit{alert} and \textit{critical}, chosen by thresholds on the attack probability (0.5, 0.8, 0.95). Each level lists actions marked automatic or manual. Automatic actions (rate-limit, short packet capture, notify, block a source for 15 minutes) are only \textbf{recorded} ("applied (simulated)"); manual ones (isolate the targeted host, review firewall rules and logins) are \textbf{suggested} to a person. Burst escalation raises an \textit{alert} to \textit{critical} when the same source produces three alert-level flows within ten seconds.
+
+\textbf{One policy, two implementations.} The policy lives in a JSON file read by both the Python and TypeScript interpreters; a shared list of test cases (sources, scores, times, expected level, escalation and actions) must replay identically in both. A dry-run flag and a test assert that the shipped policy never applies a real action.
+
+\textbf{Mock traffic and the real-traffic hook.} Mock flows are real held-out rows from the model's golden file, paired with invented addresses from documentation ranges (192.0.2.0/24 for hosts, 198.51.100.0/24 for attackers); attack bursts are 12 consecutive flows from one attacker. A small script can tail a JSON-lines file of flows into the API. Converting live packets into the 42 features needs a flow exporter that is \textbf{not} included, so real traffic was not tested.
+
+\begin{table}[t]\caption{The shipped policy (data in \texttt{policy.json}). Automatic actions are recorded only (dry run); manual ones are suggestions.}\footnotesize\centering\begin{tabular}{llll}\toprule Level & Attack probability & Automatic (simulated) & Suggested to a person \\ \midrule normal & < 0.5 & none & none \\  watch & 0.5 to 0.8 & log & none \\  alert & 0.8 to 0.95 & rate\_limit, capture, notify & none \\  critical & >= 0.95 or escalated & block, notify & isolate, review \\ \bottomrule\end{tabular}\end{table}
+\section{Implementation and testing}
+The backend exposes \texttt{POST /ingest} (validates the flow and a source label, scores it, applies the policy, returns the event), \texttt{GET /events} (events since an id plus counters and the simulated block list) and \texttt{POST /monitor/reset}. Requests are validated field by field, payloads are limited to 1 MB and cross-origin calls are restricted to the site's origins. The browser version keeps the last 120 events and uses a seeded generator, so a run is reproducible. Both interpreters replay the same 9 policy test cases, which cover escalation, the burst window resetting, and independent sources. The scorers behind them are checked against 200 outputs of the original library.
+
+\section{Evaluation on mock traffic}
+Twenty seeds, each a stream of 800 flows at 4 flows per second with attack bursts started at random (about 13.4 per stream). The light model classifies 90.0\% of the 200-flow pool correctly. Three policies are compared: the shipped one, the shipped one without burst escalation, and an exploratory variant (designed after seeing the results below, so it is a hypothesis, not a finding) that blocks only after a second alert or an escalation.
+
+\begin{table}[t]\caption{Mean over 20 seeds (95\% interval). Benign hosts per stream: about 40.}\footnotesize\centering\begin{tabular}{lllll}\toprule Policy & Bursts alerted & Flows to first block & Benign flows alerted & Benign hosts blocked \\ \midrule Shipped policy & 13.4 / 13.4 & 1.76 [1.64, 1.87] & 3.9\% & 5.25 [4.33, 6.17] \\  No burst escalation & 13.4 / 13.4 & 1.83 [1.70, 1.96] & 3.9\% & 5.25 [4.33, 6.17] \\  Block after 2nd alert (exploratory) & 13.4 / 13.4 & 2.90 [2.74, 3.06] & 3.9\% & 0.20 [-0.04, 0.44] \\ \bottomrule\end{tabular}\end{table}
+At the level of single flows the picture is weaker: only 72\% of attack flows reach alert level on their own (the rest are scored as normal or watch), so detection depends on bursts being long enough; short or slow attacks would be missed more often.
+
+Every burst raised an alert, because most attack flows already score above the critical threshold on their own; burst escalation therefore changes little (1.83 versus 1.76 flows to block). The weakness is on the benign side: 3.9\% of benign flows are misclassified as alerts, and because one critical flow triggers a block, about 5.2 benign hosts per stream are blocked. Requiring a second alert cuts this to 0.20 while keeping every burst detected, at about 1.1 more flows before the block.
+
+\section{Discussion and limits}
+\begin{itemize}\item The streams are synthetic: benign and attack flows are drawn independently from a small pool, with no temporal structure, so absolute numbers do not transfer to real networks.
+\item False blocks are not a minor detail: an automatic block that can be triggered by one mislabelled flow could itself be abused to cut off legitimate hosts. The dry-run default and manual follow-ups are deliberate.
+\item The model is a shallow classifier trained on one dataset; its mistakes set the benign alert rate, and no calibration was attempted.
+\item No real firewall, host or network was touched, and live capture was not implemented or tested.
+\end{itemize}
+\section{Ethics}
+The tool records and suggests; it applies nothing. Dual-use risk is low because it contains no exploit code, but the policy, if wired to real enforcement, could cause outages through false blocks; any such use needs staged rollout and human review.
+
+\section{Availability}
+Code, policy file, shared test cases, mock-traffic and evaluation scripts, and the results table are in the public repository at https://github.com/SE-Muhammad-Shamoil/unsw-nb15-replication; the live site has a Live page that runs the simulation in the browser.
+
+\section{What was not done}
+\begin{itemize}\item No evaluation with real packet captures, a flow exporter or a live network.
+\item No real enforcement and no user study of the operator view.
+\item No comparison with other response policies or with threshold calibration.
+\end{itemize}
+\begin{thebibliography}{3}
+\bibitem{r1} R. Sommer, and V. Paxson, "Outside the Closed World: On Using Machine Learning for Network Intrusion Detection," 2010 IEEE Symposium on Security and Privacy, pp. 305-316, 2010, doi: 10.1109/SP.2010.25.
+\bibitem{r2} N. Moustafa, and J. Slay, "UNSW-NB15: a comprehensive data set for network intrusion detection systems (UNSW-NB15 network data set)," 2015 Military Communications and Information Systems Conference (MilCIS), pp. 1-6, 2015, doi: 10.1109/MilCIS.2015.7348942.
+\bibitem{r3} T. Chen, and C. Guestrin, "XGBoost," Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, pp. 785-794, 2016, doi: 10.1145/2939672.2939785.
+\end{thebibliography}
+\end{document}

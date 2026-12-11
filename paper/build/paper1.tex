@@ -67,6 +67,11 @@ Code, tests, results, the pre-stated design and the working log are in the publi
 \item No test of \textit{why} TTL features are informative (e.g. testbed topology); only whether the paper's conclusion survives removing them.
 \item The planned ten-seed Colab runs of Studies 1 and 2 were not completed: the Colab runtime was recycled and its results lost; the CPU rerun covers Study 1 only, with fewer seeds.
 \end{itemize}
+\section{Conclusion}
+Re-running a recent intrusion-detection paper five times per model on the official UNSW-NB15 split gives matching accuracy for 4 of 5 models, but not for F1 or Naive Bayes with default preprocessing, and the paper's reported false-alarm, miss and accuracy figures cannot all describe that test set (our models flag 25\% of normal traffic, against 7\% reported). The paper's explanation holds in part. \texttt{sttl} ranks first in 93\% of runs, and on the official split removing the TTL features costs more accuracy than removing random features (paired difference: Decision Tree -1.07 pp [-1.15, -0.98]; XGBoost -0.30 pp [-0.36, -0.23]), but the effect is about one percentage point or less; on the resampled split 2 of 2 comparisons with at least five seeds are not distinguishable from random removal. Being the most important feature by ranking is therefore not the same as being necessary: other features compensate.
+
+The practical lesson is that single-run accuracy and importance rankings should come with repeated runs, a split that removes repeated rows, and a control that estimates noise. The evidence is limited by the seed counts and unfinished parts listed above, so we offer it as a careful check of one paper, not as a general statement about the dataset.
+
 \begin{thebibliography}{12}
 \bibitem{r1} V. Z. Mohale, and I. C. Obagbuwa, "Evaluating machine learning-based intrusion detection systems with explainable AI: enhancing transparency and interpretability," Frontiers in Computer Science, vol. 7, pp. 1520741, 2025, doi: 10.3389/fcomp.2025.1520741.
 \bibitem{r2} N. Moustafa, and J. Slay, "UNSW-NB15: a comprehensive data set for network intrusion detection systems (UNSW-NB15 network data set)," 2015 Military Communications and Information Systems Conference (MilCIS), pp. 1-6, 2015, doi: 10.1109/MilCIS.2015.7348942.

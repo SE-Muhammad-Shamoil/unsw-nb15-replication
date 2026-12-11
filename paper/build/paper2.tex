@@ -37,6 +37,9 @@ Every burst raised an alert, because most attack flows already score above the c
 \item The model is a shallow classifier trained on one dataset; its mistakes set the benign alert rate, and no calibration was attempted.
 \item No real firewall, host or network was touched, and live capture was not implemented or tested.
 \end{itemize}
+\section{Conclusion}
+A response policy kept as data, interpreted identically in Python and TypeScript and run in dry-run mode, turned model scores into precautions and suggestions on mock traffic. All 13.4 attack bursts per stream raised an alert, but only 72\% of individual attack flows reached alert level, and one misclassified benign flow was enough to block about 5.2 benign hosts per stream. A rule that blocks only after a second alert cut this to 0.20 at the price of 1.1 more flows before a block; it was designed after seeing the problem and needs a fresh test. The results come from mock traffic with simulated actions, so they show the design and its first weakness, not performance on a real network.
+
 \section{Ethics}
 The tool records and suggests; it applies nothing. Dual-use risk is low because it contains no exploit code, but the policy, if wired to real enforcement, could cause outages through false blocks; any such use needs staged rollout and human review.
 

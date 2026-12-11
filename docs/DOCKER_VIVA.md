@@ -68,7 +68,7 @@ Expected: `{"heavy_available":false,"model_version":"light-xgb-b0-v1","status":"
 **5. Open the website** at http://localhost:4200 → click **Try it** → choose an example → under "The answer" click **Flask server** → **Analyse on server**.
 Say: "The page in the nginx container just called the Flask container. Same answer as the in-browser model."
 (Optional: **Live** page → engine **Flask server** → Start traffic.)
-
+ 
 ```bash
 # 6. Show useful inspection commands
 docker images                       # the two images and their sizes
@@ -91,7 +91,7 @@ curl localhost:5000/health
 docker logs ids-backend-test
 docker stop ids-backend-test && docker rm ids-backend-test
 ```
-
+ 
 ## 3. If something goes wrong
 
 | Problem | Fix |

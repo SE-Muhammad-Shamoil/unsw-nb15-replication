@@ -183,6 +183,23 @@ p.ul(["No hyperparameter tuning and no attempt to reproduce the paper's exact pr
       "No test of *why* TTL features are informative (e.g. testbed topology); only whether the paper's conclusion survives removing them.",
       "The planned ten-seed Colab runs of Studies 1 and 2 were not completed: the Colab runtime was recycled and its results lost; the CPU rerun covers Study 1 only, with fewer seeds."])
 
+
+# ---- conclusion of paper 1 (built from the results)
+if len(tested5):
+    ta = tested5[tested5.protocol == "A"].sort_values("model"); tb = tested5[tested5.protocol == "B"]
+    ttl_a = "; ".join(f"{NAMES[r.model]} {pp(r['diff'])} pp [{pp(r.lo)}, {pp(r.hi)}]" for _, r in ta.iterrows())
+    nb = int((~tb.verdict.str.startswith("TTL removal differs")).sum())
+    study_txt = (f"The paper's explanation holds in part. `sttl` ranks first in {pct(rank1, 0)} of runs, and on the official split removing the TTL features costs more accuracy than removing random features "
+                 f"(paired difference: {ttl_a}), but the effect is about one percentage point or less; on the resampled split {nb} of {len(tb)} comparisons with at least five seeds are not distinguishable from random removal. "
+                 "Being the most important feature by ranking is therefore not the same as being necessary: other features compensate.")
+else:
+    study_txt = "The pre-stated study of the `sttl` claim did not finish, so we draw no conclusion about it."
+p.h1("Conclusion")
+p.p(f"Re-running a recent intrusion-detection paper five times per model on the official UNSW-NB15 split gives matching accuracy for {n_match} of 5 models, but not for F1 or Naive Bayes with default preprocessing, "
+    f"and the paper's reported false-alarm, miss and accuracy figures cannot all describe that test set (our models flag {pct(bA.loc['xgboost','fpr'], 0)} of normal traffic, against {pct(fpr_paper, 0)} reported). {study_txt}")
+p.p("The practical lesson is that single-run accuracy and importance rankings should come with repeated runs, a split that removes repeated rows, and a control that estimates noise. "
+    "The evidence is limited by the seed counts and unfinished parts listed above, so we offer it as a careful check of one paper, not as a general statement about the dataset.")
+
 # ================================================================== PAPER 2
 q = Paper(refs, "A Dry-Run Response Policy for Real-Time Flow Alerts: Design and Evaluation on Mock Traffic", AUTHOR, AFFIL)
 m0 = mon.set_index("variant")
@@ -236,6 +253,12 @@ q.ul(["The streams are synthetic: benign and attack flows are drawn independentl
       "False blocks are not a minor detail: an automatic block that can be triggered by one mislabelled flow could itself be abused to cut off legitimate hosts. The dry-run default and manual follow-ups are deliberate.",
       "The model is a shallow classifier trained on one dataset; its mistakes set the benign alert rate, and no calibration was attempted.",
       "No real firewall, host or network was touched, and live capture was not implemented or tested."])
+
+q.h1("Conclusion")
+q.p(f"A response policy kept as data, interpreted identically in Python and TypeScript and run in dry-run mode, turned model scores into precautions and suggestions on mock traffic. All {S.bursts:.1f} attack bursts per stream raised an alert, "
+    f"but only {pct(S.attack_flow_alert_rate, 0)} of individual attack flows reached alert level, and one misclassified benign flow was enough to block about {S.normal_sources_blocked:.1f} benign hosts per stream. "
+    f"A rule that blocks only after a second alert cut this to {C.normal_sources_blocked:.2f} at the price of {C.mean_flows_to_block - S.mean_flows_to_block:.1f} more flows before a block; it was designed after seeing the problem and needs a fresh test. "
+    "The results come from mock traffic with simulated actions, so they show the design and its first weakness, not performance on a real network.")
 q.h1("Ethics")
 q.p("The tool records and suggests; it applies nothing. Dual-use risk is low because it contains no exploit code, but the policy, if wired to real enforcement, could cause outages through false blocks; any such use needs staged rollout and human review.")
 q.h1("Availability")
