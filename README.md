@@ -17,6 +17,7 @@ seeds, tests one of the paper's explanatory claims against a noise control, and 
 
 Open http://localhost:4200 (the **Live** page streams mock traffic; choose "Flask server" to send it through the API).
 Docker: `docker compose up --build -d` then http://localhost:4200 (`docker compose down` to stop).
+The PHP API gateway listens on http://localhost:8080 and forwards to Flask (logs, per-IP rate limit, request IDs); to send the site's traffic through it, set the server URL on the Try it / Live page to `http://localhost:8080`. Gateway smoke test: `python3 scripts/gateway_smoke.py`.
 Tests: `.venv/bin/python -m pytest -q` and `cd frontend && npx ng test --no-watch`.
 
 Mock traffic against a running backend: `.venv/bin/python scripts/mock_traffic.py --seconds 30`.
@@ -28,6 +29,7 @@ Mock traffic against a running backend: `.venv/bin/python scripts/mock_traffic.p
 | `src/ids/` | shared loading, splitting, models, metrics and statistics (every model uses the same splits) |
 | `scripts/` | experiments (`run_replication.py`, `run_gap.py`), analysis (`analyse_gap.py`), paper build, site data, monitor evaluation |
 | `backend/` | Flask API, pure-Python scorer, exported light model, response policy, golden outputs |
+| `php-gateway/` | PHP (Apache) API gateway in front of Flask: proxy, JSON request logs, rate limit |
 | `frontend/` | Angular 22 site (Home, Try it, Live, Results, Method) |
 | `results/` | every result file; papers and site read their numbers from here |
 | `docs/` | plan, log, pre-stated designs, literature note, Lab 13 report, summaries |

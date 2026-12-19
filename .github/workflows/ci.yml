@@ -48,6 +48,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose build
+      - name: Start the stack and smoke-test the PHP gateway
+        env:
+          GATEWAY_RATE_LIMIT: "20"
+        run: |
+          docker compose up -d --wait --wait-timeout 180
+          python3 scripts/gateway_smoke.py --url http://localhost:8080 --limit 20
+      - if: always()
+        run: docker compose logs gateway backend --tail 80; docker compose down
 
   deploy:
     name: Deploy to GitHub Pages

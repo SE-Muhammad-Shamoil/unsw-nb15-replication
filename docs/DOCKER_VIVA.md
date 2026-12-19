@@ -39,9 +39,12 @@ Say: "I copy `requirements.txt` before the code so that when I only change code,
 Say: "The final image contains only nginx and the built files, not Node or the source code, so it is small (about 104 MB; the backend is about 309 MB)."
 
 **`compose.yaml`** (starts both together)
-- Two services: `backend` (port 5000) and `frontend` (host port 4200 mapped to container port 80).
+- Three services: `backend` (port 5000), `gateway` (PHP, port 8080) and `frontend` (host port 4200 mapped to container port 80).
 - `depends_on: backend: condition: service_healthy` means the site container starts only after the backend reports healthy.
 Say: "Left number in `4200:80` is the port on my computer, right number is the port inside the container."
+
+**`php-gateway/Dockerfile`** (the PHP API gateway): starts from `php:8.3-apache`, moves Apache to port 8080 so it can run as the unprivileged `www-data` user, and routes every path to `index.php`. `index.php` forwards each request to `http://backend:5000` (the service name works because both containers share Compose's network), adds an `X-Request-Id`, writes one JSON log line per request, and returns 429 once one IP sends more than `RATE_LIMIT` requests in a minute (600 by default).
+Say: "The gateway is a reverse proxy: the browser talks to PHP on 8080, PHP talks to Flask over the internal Docker network."
 
 **`backend/.dockerignore` and `frontend/.dockerignore`**: keep `node_modules`, the virtual environment, datasets (`*.csv`, `*.parquet`) and `.git` out of the image.
 
@@ -57,13 +60,20 @@ docker compose up -d
 # 3. Show they are running and healthy
 docker compose ps
 ```
-Expected: `ids-backend ... Up ... (healthy)` and `ids-frontend ... Up`, with ports `5000->5000` and `4200->80`.
+Expected: `ids-backend ... Up ... (healthy)`, `ids-gateway ... Up ... (healthy)` and `ids-frontend ... Up`, with ports `5000->5000`, `8080->8080` and `4200->80`.
 
 ```bash
 # 4. Prove the backend answers
 curl localhost:5000/health
 ```
 Expected: `{"heavy_available":false,"model_version":"light-xgb-b0-v1","status":"ok"}`
+
+```bash
+# 4b. The same request through the PHP gateway, then its log
+curl -i localhost:8080/health          # note the X-Gateway: php and X-Request-Id headers
+curl localhost:8080/gateway/health     # gateway status and whether Flask answers
+docker compose logs gateway --tail 5   # one JSON line per request
+```
 
 **5. Open the website** at http://localhost:4200 → click **Try it** → choose an example → under "The answer" click **Flask server** → **Analyse on server**.
 Say: "The page in the nginx container just called the Flask container. Same answer as the in-browser model."
@@ -155,5 +165,11 @@ docker compose up -d                      # starts them in the active context
 33. **What does CI do with Docker?** The GitHub Actions job runs `docker compose build` on a clean runner on every push. It proves the images build, not that the model is accurate.
 34. **Is the Flask API deployed publicly?** No. GitHub Pages hosts only the static site. The API runs locally or in Compose.
 35. **What would you add for production?** Push images to a registry, pin versions, add HTTPS and logging, and host the API on a server or cloud service.
+
+**PHP gateway questions**
+- **What does the gateway do?** It sits between the browser and Flask: it forwards every request, logs it, gives it an ID, limits each IP to 600 requests a minute, and answers 502 in JSON when Flask is down.
+- **Why does it use `backend:5000` but the browser uses `localhost:8080`?** PHP runs inside Docker's network, where service names resolve; the browser is outside it and uses published ports.
+- **How is the rate limit shared between Apache's worker processes?** A small counter file per IP, locked with `flock` while it is updated.
+- **How is it tested?** CI starts the stack with a limit of 20 and runs `scripts/gateway_smoke.py`: a prediction through the gateway must equal the golden probability, CORS must work, and request 21 must get 429.
 
 **Short answers if you blank:** "A container is a running instance of an image; the Dockerfile is the recipe; Compose starts several containers together; the health check makes the frontend wait for the backend."
