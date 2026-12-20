@@ -25,3 +25,11 @@
 - Template: IEEE chosen by the user (2026-12-21); journal scope/fees of IEEE Access still unverified.
 - AWS account and budget (free tier t3.micro vs t3.small).
 - Which UNSW features can a live flow exporter honestly reproduce? (Phase 3, design assistant.)
+
+## Decisions log, continued (Paper 2; append only)
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-21 | **Paper 2 design pre-stated**: sections 1 and 3-9 of `docs/handoff/04_prevention_design_DECISION.md` copied verbatim to `docs/design_paper2.md` (rule-based, integer-only seven-level ladder, automatic levels 0-3, analyst levels 4-5, validation gate, block-budget breaker, dry-run default, enforcement only in a Docker lab; learned policy exploratory only). To be committed and tagged by the hub before any development or confirmatory run | Same procedure as Paper 1; build session P2-0 |
+| 2026-12-21 | Pilot (P2-4) runs on the current light-model pool and is NON-CONFIRMATORY: numbers never go in a paper and no parameter chosen on it is carried into development | Design note section 15 |
+| 2026-12-21 | Recommender rubric `ml-service/model/recommender_rubric.json` written before any recommender run (section 4) | Pre-registration of the quality instrument |

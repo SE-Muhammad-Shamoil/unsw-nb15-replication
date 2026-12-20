@@ -1,0 +1,47 @@
+{
+  "status": "NON-CONFIRMATORY PILOT",
+  "git_commit_at_run": "c31e64b",
+  "model_seeds": 5,
+  "scenario_seeds": 5,
+  "band": [
+    0.3,
+    0.7
+  ],
+  "tau_R95_pool": 0.7329245945230745,
+  "cells": [
+    "LEG",
+    "NZ",
+    "BG",
+    "B30",
+    "B90",
+    "MIX",
+    "SS15",
+    "SS45",
+    "SS90",
+    "SP_V1_R2",
+    "SP_V5_R2",
+    "SP_V20_R2",
+    "SP_V1_R10",
+    "SP_V5_R10",
+    "SP_V20_R10",
+    "SPV_V5_R10",
+    "SPV_V20_R10",
+    "E1",
+    "E2A",
+    "E2B1",
+    "E2B2",
+    "E2B4",
+    "E3",
+    "E4"
+  ],
+  "policies": [
+    "B0",
+    "B1",
+    "B1b",
+    "B2",
+    "B3",
+    "B4"
+  ],
+  "n_rows": 3480,
+  "wall_seconds": 690.8023176193237
+}

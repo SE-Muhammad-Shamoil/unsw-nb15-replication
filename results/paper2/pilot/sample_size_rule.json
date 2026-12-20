@@ -1,0 +1,86 @@
+{
+  "BG_B4_minus_B1": {
+    "mean_diff": -0.29300000000000004,
+    "sd_model_seed_means": 0.10407929669247386,
+    "sigma_within2": 0.004387499999999998,
+    "sigma_between2": 0.009954999999999999,
+    "n_scenario_seeds_pilot": 5,
+    "projected_half_width_by_n_scenario_seeds": {
+      "20": 0.07215669690001672,
+      "50": 0.07168843506416533,
+      "200": 0.07145315338851836
+    },
+    "target_half_width": 0.0125,
+    "caveat": "between-seed variance reflects pool resampling only; the pilot has one fitted model"
+  },
+  "BG_B4_minus_B2": {
+    "mean_diff": -0.9809999999999999,
+    "sd_model_seed_means": 0.008944271909999123,
+    "sigma_within2": 0.0009375000000000005,
+    "sigma_between2": 0.0,
+    "n_scenario_seeds_pilot": 5,
+    "projected_half_width_by_n_scenario_seeds": {
+      "20": 0.0048977139258404405,
+      "50": 0.0030975862667161585,
+      "200": 0.0015487931333580793
+    },
+    "target_half_width": 0.0125,
+    "caveat": "between-seed variance reflects pool resampling only; the pilot has one fitted model"
+  },
+  "BG_B4_minus_B3": {
+    "mean_diff": -0.4640000000000001,
+    "sd_model_seed_means": 0.03764970119403341,
+    "sigma_within2": 0.0064,
+    "sigma_between2": 0.00013750000000000047,
+    "n_scenario_seeds_pilot": 5,
+    "projected_half_width_by_n_scenario_seeds": {
+      "20": 0.015300947440791525,
+      "50": 0.011656147563635234,
+      "200": 0.009313386481024347
+    },
+    "target_half_width": 0.0125,
+    "caveat": "between-seed variance reflects pool resampling only; the pilot has one fitted model"
+  },
+  "NZ_B4_minus_B1": {
+    "mean_diff": -0.39,
+    "sd_model_seed_means": 0.07483314773547883,
+    "sigma_within2": 0.008150000000000001,
+    "sigma_between2": 0.0039700000000000004,
+    "n_scenario_seeds_pilot": 5,
+    "projected_half_width_by_n_scenario_seeds": {
+      "20": 0.0473299288403433,
+      "50": 0.04598915995719034,
+      "200": 0.045303897937551456
+    },
+    "target_half_width": 0.0125,
+    "caveat": "between-seed variance reflects pool resampling only; the pilot has one fitted model"
+  },
+  "NZ_B4_minus_B2": {
+    "mean_diff": -0.9780000000000001,
+    "sd_model_seed_means": 0.009746794344808936,
+    "sigma_within2": 0.0005500000000000005,
+    "sigma_between2": 0.0,
+    "n_scenario_seeds_pilot": 5,
+    "projected_half_width_by_n_scenario_seeds": {
+      "20": 0.0037513632629082826,
+      "50": 0.0023725704482942442,
+      "200": 0.0011862852241471221
+    },
+    "target_half_width": 0.0125,
+    "caveat": "between-seed variance reflects pool resampling only; the pilot has one fitted model"
+  },
+  "NZ_B4_minus_B3": {
+    "mean_diff": -0.583,
+    "sd_model_seed_means": 0.037181984885156394,
+    "sigma_within2": 0.0036000000000000016,
+    "sigma_between2": 0.0006624999999999984,
+    "n_scenario_seeds_pilot": 5,
+    "projected_half_width_by_n_scenario_seeds": {
+      "20": 0.020763842640754957,
+      "50": 0.019387359977435868,
+      "200": 0.018661082758966756
+    },
+    "target_half_width": 0.0125,
+    "caveat": "between-seed variance reflects pool resampling only; the pilot has one fitted model"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "version": "policy-v2.0-draft",
+  "mode_default": "dry-run",
+  "max_auto_level": 3,
+  "band": {"t_lo": 0.3, "t_hi": 0.7},
+  "weights": {"strong": 2, "weak": 1},
+  "windows": {"short_ms": 60000, "long_ms": 3600000},
+  "l1": {"score_min": 2},
+  "l2a": {"score_min": 4, "flows_min": 3, "ratio_pct": 30},
+  "l2b": {"dst_min": 5, "ratio_pct": 30},
+  "l3a": {"strong_min": 3, "strong_floor": 2, "valid_min": 2, "flows_min": 4, "ratio_pct": 60},
+  "l3b": {"strong_min": 8, "valid_min": 4, "ratio_pct": 50},
+  "ttl": {"l1_ms": 600000, "l2_ms": 300000, "l2_total_cap_ms": 3600000, "l3_base_ms": 300000, "l3_cap_ms": 1800000,
+          "approved_default_ms": 3600000, "approved_max_ms": 86400000},
+  "memory": {"offence_ms": 86400000, "probation_ms": 3600000},
+  "budget": {"max_active_blocks": 10, "max_new_blocks_10min": 4, "max_blocks_per_prefix24_10min": 2, "window_ms": 600000},
+  "rate_limit": {"interval_ms": 5000},
+  "incident": {"merge_gap_ms": 600000},
+  "hold": {"undo_hold_ms": 900000},
+  "suggestions": {"max_open_per_source": 3, "max_new_per_hour": 20, "hour_ms": 3600000},
+  "criticality": {},
+  "protected": {"engine_addresses": [], "gateway": [], "dns": [], "allow_list": []},
+  "lab_prefixes": ["198.51.100.0/24", "203.0.113.0/24"],
+  "recommender": {
+    "max_steps": 5,
+    "dismiss_q_permille": 500,
+    "undo_q_permille": 200,
+    "type_check_service": ["Exploits", "Fuzzers", "Backdoor", "Shellcode", "Analysis", "Worms"],
+    "type_isolate": ["Backdoor", "Shellcode", "Worms", "Exploits"],
+    "crit_mult_a": ["investigate", "check_service", "upstream"],
+    "crit_mult_b": ["extend_block", "block_source", "block_subnet", "isolate_host"],
+    "catalogue": [
+      {"step": "investigate", "text": "Investigate the source host", "c_a": 2, "c_b": 1, "approval": false},
+      {"step": "preserve_evidence", "text": "Preserve evidence (short capture, keep flow records)", "c_a": 3, "c_b": 1, "approval": false},
+      {"step": "check_service", "text": "Check the exposed service and patch level on the target", "c_a": 2, "c_a_unknown_type": 3, "c_b": 2, "approval": false},
+      {"step": "upstream", "text": "Contact the upstream provider / apply upstream rate limits", "c_a": 2, "c_b": 3, "approval": true},
+      {"step": "extend_block", "text": "Extend the source block to 1 h", "c_a": 1, "c_b": 6, "approval": true},
+      {"step": "block_source", "text": "Block the source for 1 h (withheld by gate, cap or budget)", "c_a": 1, "c_b": 6, "approval": true},
+      {"step": "block_subnet", "text": "Block the /24 for 1 h", "c_a": 1, "c_b": 25, "approval": true},
+      {"step": "isolate_host", "text": "Isolate the targeted host", "c_a": 0, "c_b": 40, "approval": true},
+      {"step": "dismiss", "text": "Dismiss as likely false positive and keep watching", "c_a": 30, "c_a_times_crit": true, "c_b": 0, "approval": false},
+      {"step": "undo_auto", "text": "Undo the automatic action", "c_a": 8, "c_b": 0, "approval": false}
+    ],
+    "evidence_table": {
+      "fitted": false,
+      "note": "PLACEHOLDER hand-set monotone table (permille). The only learned object; to be fit on development streams only (P2-5). Pilot numbers are not used to fit it.",
+      "score_edges": [0, 2, 4, 8, 16],
+      "strong_edges": [0, 1, 3, 6],
+      "q_permille": [
+        [[40, 120], [90, 250], [150, 400], [200, 500]],
+        [[60, 200], [140, 380], [220, 520], [300, 620]],
+        [[90, 280], [200, 480], [300, 640], [400, 740]],
+        [[120, 360], [260, 580], [400, 740], [520, 840]],
+        [[150, 440], [320, 660], [500, 820], [640, 900]]
+      ]
+    }
+  }
+}

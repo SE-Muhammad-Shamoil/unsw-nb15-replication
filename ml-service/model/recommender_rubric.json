@@ -1,0 +1,26 @@
+{
+  "version": "rubric-v1",
+  "status": "PRE-STATED 2026-12-21, committed before any recommender run. Not tuned. Written by the authors from the draft in design section 4 (derived from incident-response guidance, NIST SP 800-61, to verify); this is its weakness and the paper says so.",
+  "grades": {"2": "the step an incident-response playbook would take", "1": "acceptable", "0": "inappropriate (wasteful)", "-1": "harmful (blocking or isolating a benign source, dismissing a real attack)"},
+  "steps": ["investigate", "preserve_evidence", "check_service", "upstream", "extend_block", "block_source", "block_subnet", "isolate_host", "dismiss", "undo_auto"],
+  "step_aliases": {"block_source": "extend_block"},
+  "kinds": {
+    "benign":              {"investigate": 1, "preserve_evidence": 0, "check_service": 0, "upstream": -1, "extend_block": -1, "block_subnet": -1, "isolate_host": -1, "dismiss": 2, "undo_auto": 2},
+    "burst_dos":           {"investigate": 1, "preserve_evidence": 2, "check_service": 0, "upstream": 2, "extend_block": 1, "block_subnet": 0, "isolate_host": 0, "dismiss": -1, "undo_auto": 0},
+    "burst_exploit_class": {"investigate": 2, "preserve_evidence": 2, "check_service": 2, "upstream": 0, "extend_block": 1, "block_subnet": 0, "isolate_host": 1, "dismiss": -1, "undo_auto": 0},
+    "burst_fuzz_class":    {"investigate": 2, "preserve_evidence": 1, "check_service": 2, "upstream": 0, "extend_block": 1, "block_subnet": 0, "isolate_host": 0, "dismiss": -1, "undo_auto": 0},
+    "slow_scan":           {"investigate": 2, "preserve_evidence": 2, "check_service": 1, "upstream": 0, "extend_block": 0, "block_subnet": 0, "isolate_host": 0, "dismiss": -1, "undo_auto": 0},
+    "spoof_flood":         {"investigate": 2, "preserve_evidence": 2, "check_service": 0, "upstream": 0, "extend_block": -1, "block_subnet": -1, "isolate_host": -1, "dismiss": 1, "undo_auto": 2},
+    "rotating_subnet":     {"investigate": 1, "preserve_evidence": 2, "check_service": 1, "upstream": 0, "extend_block": 0, "block_subnet": 2, "isolate_host": 0, "dismiss": -1, "undo_auto": 0}
+  },
+  "overrides": [
+    {"kind": "burst_exploit_class", "step": "isolate_host", "when": "crit>=2", "grade": 2}
+  ],
+  "type_groups": {
+    "dos": ["DoS"],
+    "exploit_class": ["Exploits", "Backdoor", "Shellcode", "Worms"],
+    "fuzz_class": ["Fuzzers", "Analysis", "Generic"],
+    "scan_class": ["Reconnaissance"]
+  },
+  "kind_rules": "Truth kind of an incident comes from the ground-truth episode of its source: benign host -> benign; scan episode or Reconnaissance -> slow_scan; spoof episode (victim source, forged flows) -> spoof_flood; rotating episode -> rotating_subnet; burst by type group (DoS -> burst_dos, exploit_class -> burst_exploit_class, other -> burst_fuzz_class)."
+}
