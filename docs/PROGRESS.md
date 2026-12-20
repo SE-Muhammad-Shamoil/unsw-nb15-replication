@@ -1,6 +1,6 @@
 # Progress (maintained by the main chat after every milestone)
 
-Last updated: 2026-12-20 (late). Usage limit reached; four execution assistant sessions may still be running or stopped mid-task. Legend: done / running / waiting / todo / blocked-on-user.
+Last updated: 2026-12-21. Legend: done / running / waiting / todo / blocked-on-user.
 
 ## Phase tracker
 
@@ -14,10 +14,10 @@ Last updated: 2026-12-20 (late). Usage limit reached; four execution assistant s
 | 2.2 (steps 0-2) | Timing probe, pre-stated design file, library + tests, run engine | done | 56 tests pass; full programme ~2.2 h compute (not 14-16 h). Design committed and tagged `paper1-design-v1` |
 | 2.2 (steps 3-5) | Learning curve, dev iterations, freeze gates, `FROZEN.json` | running (session `p1-dev-runs`) | resumable; check `results/paper1/` and `docs/handoff/02_paper1_dev_NOTES.md` |
 | 2.2 (steps 6-9) | Confirmatory runs, tables, site export, paper draft | waiting | After FROZEN.json is committed |
-| 3.1 | Live capture design (design assistant) | done | `docs/handoff/03_live_capture_DECISION.md`; build S0-S3,S7 running (session `livecap-build-a`); S4-S6, S8+ waiting; owner does the sudo steps |
+| 3.1 | Live capture design (design assistant) | done | `docs/handoff/03_live_capture_DECISION.md`; S0-S3 and unprivileged S7 done (188 tests; prototype model, never cite). S4-S6 running (session `livecap-build-b`). Owner sudo steps: `sudo pacman -S --needed tcpdump nmap`, `sudo lab/netns_up.sh`. Argus not obtainable: V1 uses tshark + formula checks, ships the 21-feature `live_core` |
 | 5.1 | Prevention design / Paper 2 (design assistant) | done | `docs/handoff/04_prevention_design_DECISION.md`; build P2-0..4,6 running (session `p2-build-a`); P2-5, 7+ waiting |
-| 4 | PHP backend + compose rename + E2E script | done, verified in Docker | PHPStan 6, 22 PHPUnit, 36 E2E checks pass; GitHub workflows not run. Frontend switch-over running (session `frontend-switch`) |
-| 7 | AWS EC2 + Ansible | waiting | Runbook and playbooks can be prepared first; **only the AWS account and key pair need the user** |
+| 4 | PHP backend + compose rename + E2E script | done, verified in Docker | PHPStan 6, 22 PHPUnit, 36 E2E checks pass; GitHub workflows not run. Frontend switch-over done: Php* services, usePhpBackend() mode, Pages build keeps mocks; lint, 39 tests, builds, real-stack run pass (Chromium only) |
+| 7 | AWS EC2 + Ansible | running (session `aws-ansible-prep`) | Runbook, deploy script, playbook, opt-in deploy workflow; user does the console clicks (account is ready) |
 | 8 | Papers 1 and 2 in LaTeX | waiting | Draft to the user's section instructions + `docs/context/04_PAPER_GUIDELINES.md` |
 | 9 | Final README, evidence screenshots, viva update | waiting | |
 
@@ -29,6 +29,8 @@ Last updated: 2026-12-20 (late). Usage limit reached; four execution assistant s
 5. Tell me when to push to GitHub (repo is public; nothing has been pushed since the work started).
 
 ## Log (newest first)
+- 2026-12-21: committed frontend switch-over and live-capture build A. Started `aws-ansible-prep` and `livecap-build-b`. Running now: `p1-dev-runs`, `p2-build-a`, `aws-ansible-prep`, `livecap-build-b`. Paper format fixed to IEEE.
+- 2026-12-21: note for later: wire `FEATURE_SETS` (in `src/ids/features_live.py`) into `src/ids/data.py` once `p1-dev-runs` is idle (Addendum L); Pages workflow builds with `--base-href` so mocks are selected.
 - 2026-12-21: limit reset; four sessions resumed (`p1-dev-runs` has its 48 learning-curve and 84 dev runs on disk; `p2-build-a`, `livecap-build-a`, `frontend-switch` restarted from scratch). Answers given: Paper 1 dev gates use VAL of dev seeds only; imbalance gate first, then tuning.
 - 2026-12-20 (late): all work committed locally in 4 commits on `main` (`develop` aligned, nothing pushed). Four execution assistant sessions started: `p1-dev-runs`, `frontend-switch`, `p2-build-a`, `livecap-build-a`. Their changes are NOT committed; review and commit when each reports. Usage limit hit: resume by reading this file.
 - 2026-12-20: Decisions delegated to the main chat. Started in parallel: live-capture design, Paper 2 design (design assistant, deciding on their own), PHP backend build (execution assistant), alongside the Paper 1 prep build.
