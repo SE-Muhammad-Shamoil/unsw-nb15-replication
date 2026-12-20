@@ -20,6 +20,8 @@ export interface ServerPrediction {
   engine: string;
   top_contributions?: { feature: string; contribution: number }[];
   warnings?: string[];
+  /** Review band [low, high] when the model returns one. */
+  band?: [number, number];
 }
 
 @Injectable({ providedIn: 'root' })

@@ -1,5 +1,5 @@
 // Minimal offline cache: network first for pages, cache first for the model and data after the first visit.
-const CACHE = 'ids-v1';
+const CACHE = 'flowwatch-v1';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil(

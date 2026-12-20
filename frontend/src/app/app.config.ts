@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, withHashLocation, withViewTransitions } from '@angular/router';
+import { provideRouter, withHashLocation, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -8,6 +8,6 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
     // hash routing keeps deep links working on a static host such as GitHub Pages
-    provideRouter(routes, withHashLocation(), withViewTransitions()),
+    provideRouter(routes, withHashLocation(), withComponentInputBinding()),
   ],
 };

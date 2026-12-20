@@ -1,12 +1,9 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { ThemeService } from './core/theme.service';
+import { Component } from '@angular/core';
+import { AppShell } from './shell/app-shell';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [AppShell],
   selector: 'app-root',
-  templateUrl: './app.html',
+  template: '<app-shell />',
 })
-export class App {
-  protected readonly theme = inject(ThemeService);
-}
+export class App {}
