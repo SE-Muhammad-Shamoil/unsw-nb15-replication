@@ -101,3 +101,52 @@ class LightModel:
         _, contrib = self.contributions(flow)
         items = sorted(contrib.items(), key=lambda kv: -abs(kv[1]))[:k]
         return [{"feature": n, "contribution": c} for n, c in items]
+
+
+class LiveModel(LightModel):
+    """Live-capture model: same tree format as LightModel, plus an isotonic calibrator, a review band and the
+    reference ranges used for out-of-distribution flags. Prototype models carry `prototype: true` and must be
+    badged as such wherever they are shown."""
+
+    def __init__(self, spec: dict, reference: dict | None = None):
+        super().__init__(spec)
+        self.prototype = bool(spec.get("prototype", False))
+        self.features = spec["features"]
+        self.band = spec.get("band", {"lo": 0.3, "hi": 0.7})
+        self.approx_features = set(spec.get("approx_features", []))
+        cal = spec.get("calibrator")
+        self._cal_x = cal["x"] if cal else None
+        self._cal_y = cal["y"] if cal else None
+        self.reference = reference
+
+    @classmethod
+    def load(cls, path: str | Path, reference_path: str | Path | None = None) -> "LiveModel":
+        ref = json.loads(Path(reference_path).read_text()) if reference_path else None
+        return cls(json.loads(Path(path).read_text()), ref)
+
+    def calibrate(self, p: float) -> float:
+        """Isotonic calibration (piecewise linear between thresholds, clipped at the ends); identity if none."""
+        x, y = self._cal_x, self._cal_y
+        if not x:
+            return p
+        if p <= x[0]:
+            return y[0]
+        if p >= x[-1]:
+            return y[-1]
+        import bisect
+        i = bisect.bisect_right(x, p)
+        x0, x1, y0, y1 = x[i - 1], x[i], y[i - 1], y[i]
+        return y0 if x1 == x0 else y0 + (y1 - y0) * (p - x0) / (x1 - x0)
+
+    def predict_calibrated(self, flow: dict) -> float:
+        return self.calibrate(self.predict(flow))
+
+    def verdict(self, p_cal: float) -> str:
+        return "attack" if p_cal >= self.band["hi"] else ("normal" if p_cal < self.band["lo"] else "review")
+
+    def out_of_range(self, flow: dict) -> list[str]:
+        """Numeric features outside the training 1st-99th percentile of normal flows (needs the reference file)."""
+        if not self.reference:
+            return []
+        r = self.reference["numeric"]
+        return [n for n in self.numeric if n in r and not (r[n]["p01"] <= float(flow[n]) <= r[n]["p99"])]
