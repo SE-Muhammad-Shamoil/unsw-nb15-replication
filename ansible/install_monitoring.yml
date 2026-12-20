@@ -1,0 +1,78 @@
+---
+# Installs and verifies htop, curl and net-tools in EVERY running container of the compose project.
+#
+#   cd ansible && ansible-playbook install_monitoring.yml
+#
+# Idempotent: the second run reports changed=0 (a package that is already installed is not touched).
+# The images differ: ml and php are Debian based (apt, with Python or PHP but we do not need Python inside),
+# web is Alpine based (apk) and has no Python. Therefore the container tasks use the `raw` module, which
+# only needs /bin/sh, and decide per distro which package manager to use.
+
+- name: Check that the inventory covers every running container of the compose project
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    compose_project: ids
+  tasks:
+    - name: List the running containers of the compose project
+      ansible.builtin.command:
+        argv: [docker, ps, --filter, "label=com.docker.compose.project={{ compose_project }}", --format, "{% raw %}{{.Names}}{% endraw %}"]
+      register: running
+      changed_when: false
+
+    - name: Fail when a running container is missing from the inventory, or an inventory host is not running
+      ansible.builtin.assert:
+        that:
+          - running.stdout_lines | length > 0
+          - (running.stdout_lines | sort) == (groups['containers'] | sort)
+        fail_msg: >-
+          Running containers {{ running.stdout_lines | sort }} differ from inventory hosts
+          {{ groups['containers'] | sort }}. Start the stack (docker compose up -d --wait) or fix inventory.ini.
+        success_msg: "Inventory matches the running containers: {{ running.stdout_lines | sort | join(', ') }}"
+
+- name: Install and verify monitoring tools in every container
+  hosts: containers
+  gather_facts: false # the web (Alpine) container has no Python, so no fact gathering
+  vars:
+    monitoring_packages: [htop, curl, net-tools]
+  tasks:
+    - name: Install the packages that are missing (apt on Debian/Ubuntu, apk on Alpine)
+      ansible.builtin.raw: |
+        set -eu
+        pkgs="{{ monitoring_packages | join(' ') }}"
+        missing=""
+        if command -v apk >/dev/null 2>&1; then
+          for p in $pkgs; do apk info -e "$p" >/dev/null 2>&1 || missing="$missing $p"; done
+          if [ -n "$missing" ]; then apk add --no-cache $missing >/dev/null; echo "CHANGED:$missing"; fi
+        elif command -v apt-get >/dev/null 2>&1; then
+          for p in $pkgs; do dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q 'install ok installed' || missing="$missing $p"; done
+          if [ -n "$missing" ]; then
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -qq >/dev/null
+            apt-get install -y -qq --no-install-recommends $missing >/dev/null
+            rm -rf /var/lib/apt/lists/*
+            echo "CHANGED:$missing"
+          fi
+        else
+          echo "unsupported image: neither apk nor apt-get found" >&2
+          exit 1
+        fi
+      register: install
+      changed_when: "'CHANGED:' in install.stdout"
+
+    - name: Verify every tool is installed and runs
+      ansible.builtin.raw: |
+        set -eu
+        echo "htop:    $(htop --version | head -n1)"
+        echo "curl:    $(curl --version | head -n1)"
+        echo "netstat: $(netstat -V 2>&1 | head -n1)"
+        # net-tools provides ifconfig and route as well; busybox (Alpine without the package) would not have netstat -V
+        command -v ifconfig >/dev/null
+      register: verify
+      changed_when: false
+      failed_when: verify.rc != 0 or 'curl' not in verify.stdout or 'htop' not in verify.stdout or 'net-tools' not in verify.stdout
+
+    - name: Show what is installed
+      ansible.builtin.debug:
+        msg: "{{ verify.stdout_lines }}"

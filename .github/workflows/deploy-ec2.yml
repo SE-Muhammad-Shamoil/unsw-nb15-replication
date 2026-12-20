@@ -1,0 +1,65 @@
+name: Deploy to EC2 (manual, guarded)
+
+# Pipeline 4. Deploys the compose stack to the EC2 instance with scripts/deploy_ec2.sh.
+# It only does something when the repository secrets EC2_HOST and EC2_SSH_KEY exist
+# (Settings -> Secrets and variables -> Actions). Without them every step is skipped and the run is green.
+#   EC2_HOST     public IPv4 address or DNS name of the instance
+#   EC2_SSH_KEY  the full text of the .pem private key (including the BEGIN/END lines)
+#   EC2_USER     optional, default ubuntu (stored as a repository VARIABLE, not a secret)
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Integration and E2E (quality gate)"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ec2
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy with scripts/deploy_ec2.sh
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # automatic runs only after a successful quality gate; a manual run is always allowed
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    env:
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+      EC2_USER: ${{ vars.EC2_USER }}
+    steps:
+      - name: Check that the deployment secrets exist
+        id: guard
+        run: |
+          if [ -n "$EC2_HOST" ] && [ -n "$EC2_SSH_KEY" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::EC2_HOST and/or EC2_SSH_KEY are not set, so nothing was deployed."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.guard.outputs.enabled == 'true'
+        with:
+          # a workflow_run event would otherwise check out the default branch tip, which is what we want for main
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Write the SSH key (never printed)
+        if: steps.guard.outputs.enabled == 'true'
+        run: |
+          install -m 700 -d ~/.ssh
+          umask 077
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2_key
+          chmod 600 ~/.ssh/ec2_key
+
+      - name: Deploy and test
+        if: steps.guard.outputs.enabled == 'true'
+        run: scripts/deploy_ec2.sh --host "$EC2_HOST" --key ~/.ssh/ec2_key --user "${EC2_USER:-ubuntu}"
+
+      - name: Remove the SSH key
+        if: always() && steps.guard.outputs.enabled == 'true'
+        run: rm -f ~/.ssh/ec2_key
