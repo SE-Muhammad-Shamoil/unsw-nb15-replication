@@ -30,3 +30,4 @@ results/paper1/smoke/
 results/paper1/**/.tmp-*
 results/archive/paper1_*
 .jobs/
+.autopilot/
