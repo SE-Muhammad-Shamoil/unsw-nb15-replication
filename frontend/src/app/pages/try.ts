@@ -58,7 +58,7 @@ const TABS: TabDef[] = [
   imports: [PageHeader, Panel, SegmentedControl, Tabs, RangeField, ProbabilityMeter, ContributionBars, CodeBlock, ButtonDirective, RollDirective],
   template: `
     <app-page-header crumb="Investigate / Try a flow" title="Try a flow" description="Change a field and watch the prediction update. The same scorer runs on the Live page.">
-      <code class="endpoint">{{ engine() === 'local' ? 'In-browser model (no server)' : 'POST ' + server.baseUrl() + '/predict' }}</code>
+      <code class="endpoint">{{ engine() === 'local' ? 'In-browser model (no server)' : 'POST ' + server.predictUrl() }}</code>
     </app-page-header>
 
     @if (flow(); as f) {
@@ -291,7 +291,7 @@ export class TryPage {
   protected readonly responseJson = computed(() => JSON.stringify(this.shown()?.raw ?? {}, null, 2));
   protected readonly curl = computed(() => {
     const f = this.flow() ?? {};
-    return `curl -s -X POST ${this.server.baseUrl()}/predict \\\n  -H 'Content-Type: application/json' \\\n  -d '${JSON.stringify(f)}'`;
+    return `curl -s -X POST ${this.server.predictUrl()} \\\n  -H 'Content-Type: application/json' \\\n  -d '${JSON.stringify(f)}'`;
   });
 
   constructor() {

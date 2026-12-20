@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
+import { API_BASE_URL, usePhpBackend } from './env';
 import { Flow } from './scoring';
 
 export interface MonitorEvent {
@@ -27,10 +28,13 @@ export interface ServerPrediction {
 @Injectable({ providedIn: 'root' })
 export class ServerService {
   private readonly http = inject(HttpClient);
+  private readonly viaApi = usePhpBackend();
+  private readonly apiBase = inject(API_BASE_URL);
   readonly baseUrl = signal(this.load());
   readonly online = signal<boolean | null>(null);
 
   private load(): string {
+    if (this.viaApi) return this.apiBase;
     try {
       return localStorage.getItem('serverUrl') || 'http://localhost:5000';
     } catch {
@@ -49,14 +53,19 @@ export class ServerService {
   }
 
   check(): void {
-    this.http.get(`${this.baseUrl()}/health`).subscribe({
+    this.http.get(`${this.baseUrl()}${this.viaApi ? '/api/health' : '/health'}`).subscribe({
       next: () => this.online.set(true),
       error: () => this.online.set(false),
     });
   }
 
+  /** Full URL of the prediction endpoint: the PHP API's /api/predict, or the ML service's /predict when the mocks are used. */
+  predictUrl(): string {
+    return `${this.baseUrl()}${this.viaApi ? '/api/predict' : '/predict'}`;
+  }
+
   predict(flow: Flow) {
-    return this.http.post<ServerPrediction>(`${this.baseUrl()}/predict`, flow);
+    return this.http.post<ServerPrediction>(this.predictUrl(), flow);
   }
 
   reset() {

@@ -8,12 +8,14 @@ export interface User {
   initials: string;
 }
 
-/** Sign-in contract. The PHP backend (Phase 4) will provide the real implementation. */
+/** Sign-in contract. PhpAuth (core/php) talks to the PHP session API; MockAuth is used by the hosted build. */
 @Injectable({ providedIn: 'root', useFactory: () => inject(MockAuth) })
 export abstract class AuthApi {
   abstract readonly user: Signal<User | null>;
   /** Analysts can confirm, dismiss and undo. Viewers and signed-out visitors are read only. */
   abstract readonly canAct: Signal<boolean>;
+  /** False until the stored session has been checked (the PHP version asks the server once at startup). */
+  abstract readonly ready: Signal<boolean>;
   abstract login(username: string, password: string): Promise<User>;
   abstract logout(): void;
 }
@@ -28,6 +30,7 @@ const MOCK_USERS: Record<string, User> = {
 export class MockAuth extends AuthApi {
   private readonly current = signal<User | null>(this.restore());
   readonly user = this.current.asReadonly();
+  readonly ready = signal(true).asReadonly();
   readonly canAct = computed(() => this.current()?.role === 'analyst');
 
   private restore(): User | null {

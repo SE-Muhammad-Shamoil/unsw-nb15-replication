@@ -34,6 +34,8 @@ export interface AlertItem {
 export abstract class AlertsApi {
   abstract readonly alerts: Signal<AlertItem[]>;
   abstract readonly openCount: Signal<number>;
+  /** True when the data comes from the server and needs a signed-in user (the mock shows sample alerts to everyone). */
+  abstract readonly requiresSignIn: boolean;
   abstract get(id: number): AlertItem | undefined;
   abstract setStatus(id: number, status: AlertStatus, by: string): void;
   abstract setNotes(id: number, notes: string): void;
@@ -56,6 +58,7 @@ const WEIGHTS = [0.26, 0.26, 0.15, 0.12, 0.11, 0.025, 0.025, 0.03, 0.02];
 @Injectable({ providedIn: 'root' })
 export class MockAlerts extends AlertsApi {
   private readonly store = signal<AlertItem[]>(this.generate());
+  readonly requiresSignIn = false;
   readonly alerts = this.store.asReadonly();
   readonly openCount = computed(() => this.store().filter((a) => a.status === 'Open').length);
 

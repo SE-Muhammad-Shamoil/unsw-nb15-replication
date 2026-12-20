@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { CAPTURE_SOURCE } from './capture';
 import { DataService } from './data.service';
+import { FlagIngest } from './flag-ingest';
 import { LiveFlow, RawFlow, portFor } from './flow';
 import { PolicyEngine } from './policy';
 import { MonitorEvent, ServerService } from './server.service';
@@ -26,6 +27,7 @@ export class MonitorService {
   private readonly data = inject(DataService);
   private readonly server = inject(ServerService);
   private readonly capture = inject(CAPTURE_SOURCE);
+  private readonly flagIngest = inject(FlagIngest);
   private rand = mulberry32(7);
   private timer: ReturnType<typeof setInterval> | null = null;
   private engine: PolicyEngine | null = null;
@@ -173,6 +175,7 @@ export class MonitorService {
       sbytes: Number(raw.flow['sbytes']), dbytes: Number(raw.flow['dbytes']), dur: Number(raw.flow['dur']),
       row: raw.row, p: e.probability, verdict, type, level: e.level, escalated: e.escalated, actions: e.actions, top: e.top,
     };
+    this.flagIngest.flag(flow, raw.flow);
     this.flows.update((list) => [flow, ...list].slice(0, 400));
     this.totals.update((t) => ({
       flows: t.flows + 1,

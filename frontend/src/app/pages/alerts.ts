@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AlertItem, AlertStatus, AlertsApi } from '../core/alerts';
+import { AuthApi } from '../core/auth';
 import { hhmmss } from '../core/format';
 import { ATTACK_TYPES, VERDICT_WORD, formatP } from '../core/verdict';
 import { ButtonDirective } from '../ui/button';
@@ -22,8 +23,14 @@ const RANGES = [
   imports: [PageHeader, Panel, SegmentedControl, VerdictTag, ProbBar, EmptyState, ButtonDirective, RouterLink],
   template: `
     <app-page-header crumb="Monitor / Alerts" title="Alerts" description="Attacks and unclear flows that need a decision.">
-      <span class="status"><i aria-hidden="true"></i><span>Sample traffic</span></span>
+      <span class="status"><i aria-hidden="true"></i><span>{{ api.requiresSignIn ? 'From the server' : 'Sample traffic' }}</span></span>
     </app-page-header>
+
+    @if (signedOut()) {
+      <app-panel title="Alerts">
+        <app-empty text="Sign in to view alerts."><a appBtn small routerLink="/login">Sign in</a></app-empty>
+      </app-panel>
+    } @else {
 
     <div class="filters">
       <span class="fl-label" id="st-l">Status</span>
@@ -80,10 +87,13 @@ const RANGES = [
         </table>
       </div>
     </app-panel>
+    }
   `,
 })
 export class AlertsPage {
-  private readonly api = inject(AlertsApi);
+  protected readonly api = inject(AlertsApi);
+  private readonly auth = inject(AuthApi);
+  protected readonly signedOut = computed(() => this.api.requiresSignIn && this.auth.ready() && !this.auth.user());
   private readonly router = inject(Router);
   protected readonly formatP = formatP;
   protected readonly types = ATTACK_TYPES;

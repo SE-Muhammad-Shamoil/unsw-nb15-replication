@@ -1,4 +1,5 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthApi } from '../core/auth';
 import { hhmmss } from '../core/format';
 import { Enforcement, Incident, PreventionApi, ResponseAction, Suggestion } from '../core/prevention';
@@ -21,14 +22,19 @@ const clockText = (ms: number): string => `${Math.floor(ms / 60000)}:${String(Ma
 
 @Component({
   selector: 'app-prevention',
-  imports: [PageHeader, Panel, SegmentedControl, KpiStrip, Kpi, VerdictTag, ProbBar, Timeline, ButtonDirective, Dialog, EmptyState],
+  imports: [PageHeader, Panel, SegmentedControl, KpiStrip, Kpi, VerdictTag, ProbBar, Timeline, ButtonDirective, Dialog, EmptyState, RouterLink],
   template: `
     <app-page-header crumb="Monitor / Prevention" title="Prevention" description="What the system did on its own, and the next steps it suggests for you to approve.">
-      <span class="status"><i aria-hidden="true"></i><span>Sample traffic</span></span>
+      <span class="status"><i aria-hidden="true"></i><span>{{ api.requiresSignIn ? 'From the server' : 'Sample traffic' }}</span></span>
       <span class="fl-label" id="enf-l">Enforcement</span>
       <app-segmented label="Enforcement" [options]="enforceOptions" [value]="api.enforcement()" (changed)="chooseMode($event)" />
     </app-page-header>
 
+    @if (signedOut()) {
+      <app-panel title="Prevention">
+        <app-empty text="Sign in to view prevention."><a appBtn small routerLink="/login">Sign in</a></app-empty>
+      </app-panel>
+    } @else {
     @if (api.enforcement() === 'enforce') {
       <div class="enforce-strip" role="status">
         @if (api.connected) { Enforcing. Blocks are real and expire automatically. }
@@ -49,7 +55,7 @@ const clockText = (ms: number): string => `${Math.floor(ms / 60000)}:${String(Ma
         <ul class="lists">
           @for (i of api.incidents(); track i.src) {
             <li>
-              <button class="inc" type="button" [attr.aria-pressed]="selectedSrc() === i.src" (click)="selectedSrc.set(i.src)">
+              <button class="inc" type="button" [attr.aria-pressed]="selected()?.src === i.src" (click)="selectedSrc.set(i.src)">
                 <span><b class="num">{{ i.src }}</b></span>
                 <app-verdict-tag [verdict]="i.verdict" />
                 <span class="meta2">{{ i.verdict === 'review' ? i.type + '?' : i.type }} · {{ i.flows }} flows · last seen {{ ago(i) }}</span>
@@ -123,6 +129,8 @@ const clockText = (ms: number): string => `${Math.floor(ms / 60000)}:${String(Ma
       </div>
     </div>
 
+    }
+
     <app-dialog [open]="confirm()" title="Switch to Enforce?" id="enforce" (closed)="confirm.set(false)">
       @if (api.connected) {
         <p>Blocks and rate limits will be applied for real. Each one expires on its own, and you can undo any of them.</p>
@@ -146,13 +154,14 @@ export class PreventionPage implements OnDestroy {
     { value: 'dry', label: 'Dry run' },
     { value: 'enforce', label: 'Enforce' },
   ];
-  protected readonly selectedSrc = signal<string>(this.api.incidents()[0]?.src ?? '');
+  protected readonly selectedSrc = signal<string>('');
+  protected readonly signedOut = computed(() => this.api.requiresSignIn && this.auth.ready() && !this.auth.user());
   protected readonly confirm = signal(false);
   protected readonly leaving = signal<number | null>(null);
   protected readonly fresh = signal<number | null>(null);
   private readonly timer = setInterval(() => this.api.tick(), 1000);
 
-  protected readonly selected = computed<Incident | undefined>(() => this.api.incidents().find((i) => i.src === this.selectedSrc()));
+  protected readonly selected = computed<Incident | undefined>(() => this.api.incidents().find((i) => i.src === this.selectedSrc()) ?? this.api.incidents()[0]);
 
   protected actionsFor = (i: Incident): ResponseAction[] => this.api.actions().filter((a) => a.src === i.src);
   protected suggestionsFor = (i: Incident): Suggestion[] => this.api.suggestions().filter((s) => s.src === i.src);

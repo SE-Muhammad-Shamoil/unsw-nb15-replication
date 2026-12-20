@@ -65,9 +65,9 @@ import { VerdictTag } from '../ui/verdict-tag';
         </div>
       </div>
     } @else {
-      <app-page-header crumb="Monitor / Alerts" title="Alert not found" />
+      <app-page-header crumb="Monitor / Alerts" [title]="signedOut() ? 'Sign in to view' : 'Alert not found'" />
       <app-panel title="Alert">
-        <app-empty text="This alert does not exist."><a appBtn small routerLink="/alerts">Back to alerts</a></app-empty>
+        <app-empty [text]="signedOut() ? 'Sign in to view this alert.' : 'This alert does not exist.'"><a appBtn small routerLink="/alerts">Back to alerts</a></app-empty>
       </app-panel>
     }
   `,
@@ -83,6 +83,7 @@ export class AlertDetailPage {
   protected readonly band = DEFAULT_BAND;
   protected readonly draft = signal('');
 
+  protected readonly signedOut = computed(() => this.api.requiresSignIn && this.auth.ready() && !this.auth.user());
   protected readonly alert = computed(() => this.api.get(this.id()));
   protected readonly why = computed(() =>
     [...(this.alert()?.top ?? [])].sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution)).map((t) => ({ label: featureLabel(t.feature), value: t.contribution })),

@@ -37,6 +37,8 @@ export interface Suggestion {
 export abstract class PreventionApi {
   /** True when a real prevention engine is connected. The mock is not, so Enforce changes nothing on any network. */
   abstract readonly connected: boolean;
+  /** True when the data comes from the server and needs a signed-in user. */
+  abstract readonly requiresSignIn: boolean;
   abstract readonly enforcement: Signal<Enforcement>;
   abstract readonly incidents: Signal<Incident[]>;
   abstract readonly actions: Signal<ResponseAction[]>;
@@ -62,6 +64,7 @@ export class MockPrevention extends PreventionApi {
   private readonly sugg = signal<Suggestion[]>(this.seedSuggestions());
   private nextId = 100;
   readonly connected = false;
+  readonly requiresSignIn = false;
   readonly now = this.clock.asReadonly();
   readonly enforcement = this.mode.asReadonly();
   readonly incidents = signal<Incident[]>(this.seedIncidents()).asReadonly();
