@@ -11,6 +11,7 @@ services:
     container_name: ids-ml
     environment:
       MODEL_DIR: ${MODEL_DIR:-/app/model}
+      LIVE_ENABLED: ${LIVE_ENABLED:-0}   # live capture endpoints; keep 0 anywhere that is not the owner's own machine
     ports:
       - "${ML_PORT:-5000}:5000"
     networks: [ids-net]

@@ -84,10 +84,10 @@ export class AppShell implements OnDestroy {
   private readonly clock = signal(Date.now());
   private readonly timer = setInterval(() => this.clock.set(Date.now()), 1000);
 
-  protected readonly capturing = computed(() => this.monitor.source() === 'pc');
-  protected readonly copy = computed(() => captureCopy(this.monitor.captureSource));
+  protected readonly capturing = this.monitor.capturing;
+  protected readonly copy = computed(() => captureCopy(this.monitor.captureSource()));
   protected readonly elapsed = computed(() => {
-    const since = this.monitor.captureSince();
+    const since = this.monitor.captureStartedAt();
     return since ? mmss(Math.max(0, Math.floor((this.clock() - since) / 1000))) : '00:00';
   });
 
@@ -112,7 +112,7 @@ export class AppShell implements OnDestroy {
   ];
 
   protected stop(): void {
-    this.monitor.setSource('sample');
+    void this.monitor.stopCapture();
   }
 
   ngOnDestroy(): void {

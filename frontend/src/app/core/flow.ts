@@ -14,6 +14,23 @@ export interface RawFlow {
   row: number | null;
 }
 
+/** Extra facts about a flow scored by the Live model (capture agent source only). */
+export interface LiveInfo {
+  reliability: 'ok' | 'low';
+  why: string[];
+  approxUsed: string[];
+  /** Feature values the model read (exactly the model's features). */
+  features: Record<string, string | number>;
+  tiers: Record<string, 'measured' | 'approx'>;
+  direction: 'out' | 'in' | 'local';
+  endReason: string;
+  sport: number;
+  /** Gate G-L1 not passed: verdicts are scores, nothing is raised. */
+  observe: boolean;
+  model: string;
+  prototype: boolean;
+}
+
 /** A scored flow as the Live page shows it. */
 export interface LiveFlow {
   id: number;
@@ -35,6 +52,8 @@ export interface LiveFlow {
   escalated: boolean;
   actions: { id: string; text: string; status: string }[];
   top: Contribution[];
+  /** Present for flows scored by the Live model from the capture agent. */
+  live?: LiveInfo;
 }
 
 const SERVICE_PORT: Record<string, number> = {

@@ -9,6 +9,8 @@ import { VERDICT_WORD, Verdict } from '../core/verdict';
 export class VerdictTag {
   readonly verdict = input.required<Verdict>();
   readonly big = input(false);
+  /** Drawn as an outline instead of filled: the verdict is shown but the model marks it as low reliability. */
+  readonly outlined = input(false);
   protected readonly word = computed(() => VERDICT_WORD[this.verdict()]);
-  protected readonly cls = computed(() => `tag ${this.verdict()}${this.big() ? ' big' : ''}`);
+  protected readonly cls = computed(() => `tag ${this.verdict()}${this.big() ? ' big' : ''}${this.outlined() ? ' outlined' : ''}`);
 }

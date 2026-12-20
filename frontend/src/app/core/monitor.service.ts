@@ -1,13 +1,17 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { CAPTURE_SOURCE } from './capture';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { AgentService } from './agent.service';
+import { CAPTURE_SOURCE, CaptureSource, ScoredRecord, describeAgentError } from './capture';
 import { DataService } from './data.service';
 import { FlagIngest } from './flag-ingest';
 import { LiveFlow, RawFlow, portFor } from './flow';
+import { tierOf } from './live-features';
 import { PolicyEngine } from './policy';
 import { MonitorEvent, ServerService } from './server.service';
-import { ATTACK_TYPES, DEFAULT_BAND, Verdict, verdictOf } from './verdict';
+import { ATTACK_TYPES, Band, DEFAULT_BAND, Verdict, verdictOf } from './verdict';
 
 export type SourceKind = 'sample' | 'replay' | 'pc';
+/** What "This PC" is showing: the simulated preview, or the real capture agent. Fixed when the source is chosen. */
+export type PcMode = 'mock' | 'agent';
 
 /** Small seeded random generator so the sample traffic is reproducible. */
 function mulberry32(seed: number): () => number {
@@ -26,7 +30,8 @@ const EMPTY_TYPES = (): Record<string, number> => Object.fromEntries(ATTACK_TYPE
 export class MonitorService {
   private readonly data = inject(DataService);
   private readonly server = inject(ServerService);
-  private readonly capture = inject(CAPTURE_SOURCE);
+  private readonly mock: CaptureSource = inject(CAPTURE_SOURCE);
+  protected readonly agent = inject(AgentService);
   private readonly flagIngest = inject(FlagIngest);
   private rand = mulberry32(7);
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -52,10 +57,27 @@ export class MonitorService {
   readonly replayPos = signal(0);
   /** Epoch ms when the capture preview started, or null. */
   readonly captureSince = signal<number | null>(null);
-  readonly band = signal(DEFAULT_BAND);
-  readonly captureSource = this.capture;
+  readonly band = signal<Band>(DEFAULT_BAND);
+  /** Fixed when "This PC" is chosen: the real agent when it was reachable then, else the simulated preview. */
+  readonly pcMode = signal<PcMode | null>(null);
+  readonly usingAgent = computed(() => this.source() === 'pc' && this.pcMode() === 'agent');
+  /** The source whose wording the UI uses: the agent while it is the one in use or merely reachable, else the mock. */
+  readonly captureSource = computed<CaptureSource>(() => (this.pcMode() === 'agent' || (this.pcMode() === null && this.agent.source.reachable()) ? this.agent.source : this.mock));
+  /** What the capture bar shows. Follows the agent's own report: it can be on even if this page did not start it. */
+  readonly capturing = computed(() => (this.source() === 'pc' && this.pcMode() !== 'agent' ? true : this.agent.source.capturing()));
+  /** Epoch ms the capture began: the agent's own start time when a real capture runs. */
+  readonly captureStartedAt = computed<number | null>(() => {
+    const st = this.agent.source.status();
+    if (st?.capturing && st.started) return st.started * 1000;
+    return this.pcMode() === 'mock' ? this.captureSince() : null;
+  });
+  /** Attacks and reviews among live flows that the model itself marks as low reliability. */
+  readonly lowReliability = signal({ attack: 0, review: 0 });
+  /** Live strip data. */
+  readonly liveModel = computed(() => this.agent.source.service());
 
-  readonly flagged = computed(() => this.flows().filter((f) => f.verdict !== 'normal'));
+  /** Attacks and unclear flows, newest first. Kept apart from `flows` so a flood of normal flows (a scan) cannot push them out. */
+  readonly flagged = signal<LiveFlow[]>([]);
   readonly blockedList = computed(() =>
     [...this.blocked().entries()].filter(([, until]) => until > this.now()).map(([source, until]) => ({ source, left: Math.round(until - this.now()) })),
   );
@@ -64,6 +86,67 @@ export class MonitorService {
     const last = this.events().slice(0, 12);
     return last.length ? last.reduce((s, e) => s + e.probability, 0) / last.length : 0;
   });
+
+  constructor() {
+    // Keep the agent polled while a capture runs, even if the Live page is closed (the agent stops itself after 60 s).
+    let release: (() => void) | null = null;
+    effect(() => {
+      const need = this.agent.source.capturing() || this.source() === 'pc';
+      if (need && !release) release = this.agent.watch();
+      else if (!need && release) {
+        release();
+        release = null;
+      }
+    });
+    // The agent stopped or vanished while the UI was attached to it: say so and leave the capture source.
+    effect(() => {
+      const capturing = this.agent.source.capturing();
+      const reachable = this.agent.source.reachable();
+      untracked(() => {
+        if (!this.usingAgent() || this.starting) return;
+        if (!reachable) this.agentLost('Lost contact with the capture agent. Capture has stopped.');
+        else if (!capturing) {
+          const why = this.agent.source.status()?.stopped_reason;
+          this.agentLost(`The capture agent stopped${why ? ` (${why})` : ''}.`);
+        }
+      });
+    });
+  }
+
+  private starting = false;
+
+  private agentLost(msg: string): void {
+    this.setSource('sample');
+    this.error.set(msg);
+  }
+
+  /**
+   * Choose "This PC". With a reachable agent this asks it to start capturing (the consent dialog was accepted);
+   * without one it starts the clearly labelled simulated preview. Resolves with an error text, or '' on success.
+   */
+  async startPc(): Promise<string> {
+    const useAgent = this.agent.source.reachable();
+    if (useAgent) {
+      this.starting = true;
+      try {
+        if (!this.agent.source.capturing()) await this.agent.source.start();
+        await this.agent.source.attach();
+      } catch (e) {
+        this.starting = false;
+        return describeAgentError(e);
+      }
+    }
+    this.setSource('pc', useAgent ? 'agent' : 'mock');
+    this.starting = false;
+    return '';
+  }
+
+  /** Stop button: ends the real capture if one is running, and leaves "This PC". */
+  async stopCapture(): Promise<void> {
+    const wasCapturing = this.agent.source.capturing();
+    this.setSource('sample'); // first, so the "agent stopped" notice below never fires for a stop the user asked for
+    if (wasCapturing) await this.agent.source.stop();
+  }
 
   start(): void {
     if (this.running() || !this.data.model() || !this.data.policy()) return;
@@ -79,13 +162,15 @@ export class MonitorService {
   }
 
   /** Switches the traffic source. Clears the list so samples and captured flows never mix. */
-  setSource(kind: SourceKind): void {
-    if (kind === this.source()) return;
+  setSource(kind: SourceKind, pcMode: PcMode = 'mock'): void {
+    if (kind === this.source() && (kind !== 'pc' || pcMode === this.pcMode())) return;
     this.source.set(kind);
+    this.pcMode.set(kind === 'pc' ? pcMode : null);
     this.reset();
     this.replayAt = 0;
     this.replayPos.set(0);
     this.captureSince.set(kind === 'pc' ? Date.now() : null);
+    if (kind !== 'pc') this.band.set(DEFAULT_BAND);
   }
 
   setRate(r: number): void {
@@ -100,10 +185,12 @@ export class MonitorService {
   reset(): void {
     this.events.set([]);
     this.flows.set([]);
+    this.flagged.set([]);
     this.totals.set({ flows: 0, attacks: 0, review: 0, normal: 0, responses: 0 });
     this.byType.set(EMPTY_TYPES());
     this.counts.set({ total: 0, watch: 0, alert: 0, critical: 0 });
     this.blocked.set(new Map());
+    this.lowReliability.set({ attack: 0, review: 0 });
     this.engine?.reset();
     this.error.set('');
     this.burstLeft.set(0);
@@ -124,7 +211,7 @@ export class MonitorService {
     const rows = this.data.golden();
     if (!rows.length) return null;
     const kind = this.source();
-    if (kind === 'pc') return this.capture.next();
+    if (kind === 'pc') return this.mock.next();
     if (kind === 'replay') {
       const i = this.replayAt++ % rows.length;
       this.replayPos.set(i + 1);
@@ -142,8 +229,60 @@ export class MonitorService {
     return { flow: row.flow, truth: row.attack_cat, src, dst: `203.0.113.${10 + Math.floor(this.rand() * 10)}`, port: portFor(String(row.flow['service']), Math.floor(this.rand() * 1e6)), row: null };
   }
 
+  private lastPull = 0;
+  private pulling = false;
+
+  /** Scored records from the agent, via the service. At most one request per second. */
+  private async pullAgent(): Promise<void> {
+    const t = Date.now();
+    if (this.pulling || t - this.lastPull < 900) return;
+    this.pulling = true;
+    this.lastPull = t;
+    try {
+      const recs = await this.agent.source.pull();
+      if (this.usingAgent()) for (const r of recs) this.recordLive(r);
+    } finally {
+      this.pulling = false;
+    }
+  }
+
+  /** A record scored by the Live model. Never goes to the browser model, the policy engine or the alert store. */
+  private recordLive(r: ScoredRecord): void {
+    const st = this.agent.source.service();
+    const band = { low: r.band.lo, high: r.band.hi };
+    if (band.low !== this.band().low || band.high !== this.band().high) this.band.set(band);
+    const verdict = r.verdict as Verdict;
+    const approx = st?.approx_features ?? null;
+    const flow: LiveFlow = {
+      id: r.seq_id, time: Date.now(), src: r.src, dst: r.dst, port: r.dport, proto: r.proto, service: '-',
+      sbytes: r.sbytes, dbytes: r.dbytes, dur: r.dur, row: null, p: r.p_attack, verdict,
+      type: r.type, level: 'normal', escalated: false, actions: [],
+      top: r.top.map((t) => ({ feature: t.feature, contribution: t.contribution })),
+      live: {
+        reliability: r.reliability, why: r.reliability_why, approxUsed: r.approx_used, features: r.features,
+        tiers: Object.fromEntries(Object.keys(r.features).map((k) => [k, tierOf(k, approx)])),
+        direction: r.direction, endReason: r.end_reason, sport: r.sport,
+        observe: r.level === 'observe', model: st?.model_version ?? '', prototype: st?.prototype ?? true,
+      },
+    };
+    this.flows.update((list) => [flow, ...list].slice(0, 500));
+    if (verdict !== 'normal') this.flagged.update((list) => [flow, ...list].slice(0, 500));
+    this.totals.update((t) => ({
+      flows: t.flows + 1,
+      attacks: t.attacks + (verdict === 'attack' ? 1 : 0),
+      review: t.review + (verdict === 'review' ? 1 : 0),
+      normal: t.normal + (verdict === 'normal' ? 1 : 0),
+      responses: t.responses,
+    }));
+    if (r.reliability === 'low' && verdict !== 'normal') this.lowReliability.update((c) => ({ ...c, [verdict]: c[verdict as 'attack' | 'review'] + 1 }));
+  }
+
   private tick(): void {
     this.now.set(Date.now() / 1000);
+    if (this.usingAgent()) {
+      void this.pullAgent();
+      return;
+    }
     const model = this.data.model();
     if (!model) return;
     const raw = this.nextRaw();
@@ -176,7 +315,8 @@ export class MonitorService {
       row: raw.row, p: e.probability, verdict, type, level: e.level, escalated: e.escalated, actions: e.actions, top: e.top,
     };
     this.flagIngest.flag(flow, raw.flow);
-    this.flows.update((list) => [flow, ...list].slice(0, 400));
+    this.flows.update((list) => [flow, ...list].slice(0, 500));
+    if (verdict !== 'normal') this.flagged.update((list) => [flow, ...list].slice(0, 500));
     this.totals.update((t) => ({
       flows: t.flows + 1,
       attacks: t.attacks + (verdict === 'attack' ? 1 : 0),

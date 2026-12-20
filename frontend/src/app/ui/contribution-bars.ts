@@ -3,6 +3,8 @@ import { Component, computed, input } from '@angular/core';
 export interface Contribution {
   label: string;
   value: number;
+  /** Computed by Flowwatch's own exporter, not measured exactly: drawn hatched. */
+  approx?: boolean;
 }
 
 /** Diverging bars around a centre line: red pushes toward attack, green toward normal. */
@@ -12,9 +14,9 @@ export interface Contribution {
     <div class="wrows" [class.stagger]="stagger()" role="list" aria-label="How each field pushed the score">
       @for (r of rows(); track r.label; let i = $index) {
         <div class="wrow" role="listitem" [style.--i]="i">
-          <span>{{ r.label }}</span>
+          <span>{{ r.label }}@if (r.approx) { <em class="apx" title="Approximated feature">approx.</em> }</span>
           <span class="wtrack" aria-hidden="true">
-            <i class="wfill" [class.pos]="r.value >= 0" [class.neg]="r.value < 0" [style.left.%]="r.left" [style.width.%]="r.width"></i>
+            <i class="wfill" [class.pos]="r.value >= 0" [class.neg]="r.value < 0" [class.hatch]="r.approx" [style.left.%]="r.left" [style.width.%]="r.width"></i>
           </span>
           <span class="wval">{{ r.value >= 0 ? '+' : '−' }}{{ abs(r.value).toFixed(2) }}</span>
         </div>

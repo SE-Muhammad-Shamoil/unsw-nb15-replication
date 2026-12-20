@@ -295,8 +295,8 @@ def test_pcap_roundtrip_and_cli(tmp_path, capsys):
     assert len(out) == 3 and json.loads(out[0])["features"]["proto"] in ("tcp", "udp", "icmp")
 
 
-def test_cli_refuses_live_and_pcap_must_be_pcap(tmp_path, capsys):
-    assert fa.main(["--iface", "eth0"]) == 2
+def test_cli_refuses_unknown_iface_and_pcap_must_be_pcap(tmp_path, capsys):
+    assert fa.main(["--iface", "no-such-iface0"]) == 2  # refused before anything is opened
     bad = tmp_path / "x.pcap"
     bad.write_bytes(b"\x00" * 40)
     with pytest.raises(ValueError):

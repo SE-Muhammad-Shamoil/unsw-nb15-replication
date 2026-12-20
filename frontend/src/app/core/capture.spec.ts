@@ -13,7 +13,7 @@ describe('capture preview', () => {
     expect(src.kind).toBe('mock');
     expect(copy.barBold).not.toMatch(/Capturing network traffic/);
     expect(copy.barRest).toMatch(/no network traffic is read/);
-    expect(copy.consent.join(' ')).toMatch(/not installed/);
+    expect(copy.consent.join(' ')).toMatch(/not running/);
   });
 
   it('a real agent source gets the real wording', () => {

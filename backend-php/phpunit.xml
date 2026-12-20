@@ -5,6 +5,7 @@
     <testsuites>
         <testsuite name="gateway">
             <file>tests/GatewayTest.php</file>
+            <file>tests/LiveGatewayTest.php</file>
         </testsuite>
         <testsuite name="api">
             <directory>tests/Api</directory>

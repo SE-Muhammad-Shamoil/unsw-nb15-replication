@@ -2,6 +2,7 @@
 
 GET  /health
 POST /predict   one flow (object) or {"flows": [...]} (max 500); ?engine=light|heavy
+POST /ingest/live, GET /live/flows|status, POST /live/reset   only when LIVE_ENABLED=1 (see live.py)
 POST /probe     {"flow": {...}, "feature": "sttl", "values": [..]}  -> probability per value (what-if)
 Research demo only: not a production security product.
 """
@@ -17,6 +18,7 @@ from flask_cors import CORS
 import re
 import time
 
+import live
 from monitor import Monitor, Policy
 from scoring import LightModel
 
@@ -49,6 +51,8 @@ if HEAVY_PATH.exists():
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
 CORS(app, origins=ALLOWED_ORIGINS)
+# Live capture endpoints: answer 403 unless LIVE_ENABLED=1 (default off; never set on the public deployment)
+live_service = live.register(app, MODEL_DIR)
 
 
 def error(status: int, message: str, **extra):
