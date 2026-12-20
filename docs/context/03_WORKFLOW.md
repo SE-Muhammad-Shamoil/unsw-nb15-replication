@@ -5,6 +5,9 @@
 - **design assistant sessions think and design; they do not wait.** No polling, no babysitting long runs, no watching CI.
 - **execution assistant sessions execute and wait.** Anything that has to run and be watched (Colab or long local training runs, CI, Docker builds, deployments, data collection) is run and monitored by execution assistant. Typical split: design assistant writes the program or protocol, a execution assistant session runs it and reports results.
 
+## Waiting costs nothing (rule set 2026-12-21)
+Long jobs are started with `scripts/jobrun.py start` and awaited with one background `scripts/jobrun.py wait` task, then the session ends its turn (details: `docs/JOBS.md`). No polling loops, no LLM or external API involved in waiting.
+
 ## What deserves design assistant (decide per task)
 Use design assistant for work where a wrong decision is expensive or hard to see later:
 - experiment and statistics design, decision rules, claims the paper can defend (Paper 1 design)
