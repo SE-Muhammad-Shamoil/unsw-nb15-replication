@@ -15,9 +15,9 @@ Last updated: 2026-12-21. Legend: done / running / waiting / todo / blocked-on-u
 | 2.2 (steps 3-5) | Learning curve, dev iterations, freeze gates, `FROZEN.json` | running (session `p1-dev-runs`) | resumable; check `results/paper1/` and `docs/handoff/02_paper1_dev_NOTES.md` |
 | 2.2 (steps 6-9) | Confirmatory runs, tables, site export, paper draft | waiting | After FROZEN.json is committed |
 | 3.1 | Live capture design (design assistant) | done | `docs/handoff/03_live_capture_DECISION.md`; S0-S3 and unprivileged S7 done (188 tests; prototype model, never cite). S4-S6 running (session `livecap-build-b`). Owner sudo steps: `sudo pacman -S --needed tcpdump nmap`, `sudo lab/netns_up.sh`. Argus not obtainable: V1 uses tshark + formula checks, ships the 21-feature `live_core` |
-| 5.1 | Prevention design / Paper 2 (design assistant) | done | `docs/handoff/04_prevention_design_DECISION.md`; build P2-0..4,6 running (session `p2-build-a`); P2-5, 7+ waiting |
+| 5.1 | Prevention design / Paper 2 (design assistant) | done; build P2-0..4,6 done (290 py + 73 ts tests; TS engine reproduces 106 cases + digests; legacy scenario reproduces Phase 1 numbers). Pilot found a spoof-safety flaw in rule L3_SLOW and other issues: design assistant session `p2-pilot-design` deciding. Design committed, tag `paper2-design-v1`. P2-5+ waits for those decisions and Paper 1 FROZEN.json | `docs/handoff/04_prevention_design_DECISION.md`; build P2-0..4,6 running (session `p2-build-a`); P2-5, 7+ waiting |
 | 4 | PHP backend + compose rename + E2E script | done, verified in Docker | PHPStan 6, 22 PHPUnit, 36 E2E checks pass; GitHub workflows not run. Frontend switch-over done: Php* services, usePhpBackend() mode, Pages build keeps mocks; lint, 39 tests, builds, real-stack run pass (Chromium only) |
-| 7 | AWS EC2 + Ansible | running (session `aws-ansible-prep`) | Runbook, deploy script, playbook, opt-in deploy workflow; user does the console clicks (account is ready) |
+| 7 | AWS EC2 + Ansible | prepared, committed | Playbook verified locally (run1 changed=1, run2 changed=0 on ml/php/web). Not verified: anything on AWS. User steps: follow `docs/AWS_RUNBOOK.md` (console clicks: key pair, launch, security group) |
 | 8 | Papers 1 and 2 in LaTeX | waiting | Draft to the user's section instructions + `docs/context/04_PAPER_GUIDELINES.md` |
 | 9 | Final README, evidence screenshots, viva update | waiting | |
 
@@ -29,6 +29,7 @@ Last updated: 2026-12-21. Legend: done / running / waiting / todo / blocked-on-u
 5. Tell me when to push to GitHub (repo is public; nothing has been pushed since the work started).
 
 ## Log (newest first)
+- 2026-12-21: committed AWS/Ansible prep and Paper 2 build; tagged `paper2-design-v1`. Pilot (non-confirmatory) found: spoofed-source victims get blocked by rule L3_SLOW; benign false positives i.i.d. per flow; recommender fails its freeze rule on placeholder evidence; confirmatory compute 16-31 CPU-h. design assistant session started to decide. User ran `sudo pacman -S --needed tcpdump nmap` (exit 0).
 - 2026-12-21: committed frontend switch-over and live-capture build A. Started `aws-ansible-prep` and `livecap-build-b`. Running now: `p1-dev-runs`, `p2-build-a`, `aws-ansible-prep`, `livecap-build-b`. Paper format fixed to IEEE.
 - 2026-12-21: note for later: wire `FEATURE_SETS` (in `src/ids/features_live.py`) into `src/ids/data.py` once `p1-dev-runs` is idle (Addendum L); Pages workflow builds with `--base-href` so mocks are selected.
 - 2026-12-21: limit reset; four sessions resumed (`p1-dev-runs` has its 48 learning-curve and 84 dev runs on disk; `p2-build-a`, `livecap-build-a`, `frontend-switch` restarted from scratch). Answers given: Paper 1 dev gates use VAL of dev seeds only; imbalance gate first, then tuning.
