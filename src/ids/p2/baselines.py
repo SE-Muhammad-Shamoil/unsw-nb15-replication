@@ -15,8 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "ml-service"))
 from monitor import Monitor, Policy as MonPolicy  # noqa: E402
-from prevention import Engine, load_config  # noqa: E402
-from prevention.executors import SimExecutor  # noqa: E402
+from .engine_adapter import EngineSession, arm_overrides  # noqa: E402
 
 PASS = ("pass", "limit_pass")
 
@@ -38,7 +37,7 @@ class PolicyBase:
 
     def finish(self, T: int) -> dict:
         return {"intervals": self.intervals, "incident_events": self.incident_events, "incidents": None, "suggestions": 0,
-                "breaker_trips": 0, "incident_records": []}
+                "breaker_trips": 0, "breaker_decisions": 0, "breaker_sources": 0, "suggestions_cap_withheld": 0, "incident_records": []}
 
 
 class B0(PolicyBase):
@@ -158,56 +157,26 @@ class B3(_BlockTracker):
 
 
 class B4(PolicyBase):
-    """Ours: the prevention engine with the simulate executor (decisions are identical in every mode)."""
+    """Ours: the prevention engine with the simulate executor (decisions are identical in every mode).
+    `arm` selects an ablation (engine_adapter.arm_overrides); `overrides` are applied on top. The engine is reached only through the adapter."""
 
-    def __init__(self, overrides: dict | None = None, name: str = "B4"):
-        self.overrides, self.name = overrides or {}, name
+    def __init__(self, overrides: dict | None = None, name: str = "B4", arm: str = "B4"):
+        self.overrides = overrides or {}
+        self.arm = arm
+        self.name = name if name != "B4" or arm == "B4" else arm
 
     def start(self, stream, band):
         super().start(stream, band)
-        ov = {"band": {"t_lo": band[0], "t_hi": band[1]}}
-        so = stream.engine_overrides()
-        ov.update(so)
-        for k, v in self.overrides.items():
-            if isinstance(v, dict) and isinstance(ov.get(k), dict) and k != "criticality":
-                ov[k] = {**ov[k], **v}
-            else:
-                ov[k] = v
-        self.cfg = load_config(None, ov)
-        self.sim = SimExecutor(self.cfg["rate_limit"]["interval_ms"])
-        self.engine = Engine(self.cfg, executor=self.sim)
-        self.open: dict[str, dict] = {}
+        ov = {**arm_overrides(self.arm), **self.overrides} if self.arm != "B4" else dict(self.overrides)
+        self.sess = EngineSession(stream, band, ov)
+        self.cfg = self.sess.cfg
 
     def flow(self, t, src, dst, p, validated, typ):
         self.seq += 1
-        disp = self.sim.disposition(src, dst, t)
-        d = self.engine.step({"t": t, "src": src, "dst": dst, "p": p, "validated": validated, "type": typ})
-        for a in d["actions"]:
-            st = a["status"]
-            if st == "would_apply":
-                iv = self.open.get(a["id"])
-                if iv is None:
-                    iv = {"src": a["target"], "level": a["level"], "start": t, "end": a["expires_at"], "auto": True, "kind": a["kind"],
-                          "effective": a["level"] >= 2, "seq": self.seq, "id": a["id"]}
-                    self.open[a["id"]] = iv
-                    self.intervals.append(iv)
-                else:
-                    iv["end"] = a["expires_at"]
-            elif st in ("superseded", "undone"):
-                iv = self.open.pop(a["id"], None)
-                if iv is not None:
-                    iv["end"] = min(iv["end"], t)
-            elif st == "expired":
-                self.open.pop(a["id"], None)
-        return disp
+        return self.sess.flow(t, src, dst, p, validated, typ, self.seq)
 
     def blocked_until(self, src, t):
-        e = self.engine.block_expiry(src)
-        return e if e is not None and e > t else None
+        return self.sess.blocked_until(src, t)
 
     def finish(self, T):
-        eng = self.engine
-        recs = [{"id": i["id"], "src": i["src"], "start": i["start"], "last": i["last"], "max_level": i["max_level"],
-                 "n_flagged": i["n_flagged"], "rec": i["rec"]} for i in eng.incidents]
-        return {"intervals": self.intervals, "incident_events": [], "incidents": len(eng.incidents), "suggestions": len(eng.suggestions),
-                "breaker_trips": sum(1 for d in eng.log if d["breaker"]), "incident_records": recs}
+        return self.sess.output()

@@ -36,3 +36,6 @@ Python public API (`Engine(cfg, executor)`, `step`, `approve`, `undo`, `dismiss`
 - `verify_source` is not exempt from the per-source open cap (decision section 8 row 6), so with the default cap 3 it is starved by investigate / preserve_evidence / check_service opened earlier in the same incident (test `test_verify_source_is_not_exempt_from_the_per_source_cap`). Hub may want to exempt it like `block_source`.
 - The new parameter `l3b.strong_min = 4` makes four validated strong flows an hour enough to block when they are the dominant validated evidence; tests that need L3b off now pass `l3b.strong_min = 10**6`.
 - Not verified: TypeScript speed; `act`; CI on GitHub; the placeholder evidence-table values were not re-derived for the new features (to be fitted at P2-5).
+
+## Final frontend result
+`npm run lint` clean; `npx ng test --no-watch`: **15 files, 76 passed** (was 73; the earlier full run that appeared to hang was a stuck runner that I killed, a rerun finished in 9 s). The two prevention specs alone: 12 passed, including every shared case and the three digests.

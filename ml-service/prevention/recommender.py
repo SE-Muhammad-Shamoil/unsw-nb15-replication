@@ -5,7 +5,7 @@ cost unit: EC = q*c_A + (1000-q)*c_B. Ranking: ascending EC, ties by catalogue o
 """
 from __future__ import annotations
 
-STEP_ORDER = ["investigate", "preserve_evidence", "check_service", "upstream", "extend_block", "block_source",
+STEP_ORDER = ["investigate", "preserve_evidence", "check_service", "upstream", "extend_block", "block_source", "verify_source",
               "block_subnet", "isolate_host", "dismiss", "undo_auto"]
 A_TERM_STEPS = ("dismiss", "undo_auto")   # for these the harmful side is the attack-side term q*c_A
 
@@ -18,15 +18,17 @@ def _bucket(edges: list[int], x: int) -> int:
     return i
 
 
-def q_incident(cfg: dict, f: dict) -> int:
-    """Evidence-table lookup (permille): long-window score bucket x long-window strong bucket x validated flag."""
+def evidence_cell(cfg: dict, f: dict) -> tuple[int, int, int]:
+    """Evidence-table cell (D7, incident-level and rate-invariant): peak short-window score x strong share of the incident's flows
+    (permille) x validated flag. The features come from the engine (`inc_S`, `inc_strong_pm`, `inc_valid`)."""
     tab = cfg["recommender"]["evidence_table"]
-    w = cfg["weights"]
-    s_l = w["strong"] * f["strong_L"] + w["weak"] * f["weak_L"]
-    i = _bucket(tab["score_edges"], s_l)
-    j = _bucket(tab["strong_edges"], f["strong_L"])
-    k = 1 if f["valid_strong_L"] > 0 else 0
-    return tab["q_permille"][i][j][k]
+    return (_bucket(tab["score_edges"], f["inc_S"]), _bucket(tab["strong_pm_edges"], f["inc_strong_pm"]), 1 if f["inc_valid"] else 0)
+
+
+def q_incident(cfg: dict, f: dict) -> int:
+    """Evidence-table lookup (permille). The table is a marked PLACEHOLDER until it is fitted on development streams (P2-5)."""
+    i, j, k = evidence_cell(cfg, f)
+    return cfg["recommender"]["evidence_table"]["q_permille"][i][j][k]
 
 
 def _reason(cfg: dict, ctx: dict) -> str:
@@ -41,7 +43,9 @@ def _reason(cfg: dict, ctx: dict) -> str:
 
 
 def candidates(cfg: dict, ctx: dict) -> list[dict]:
-    """All applicable steps with costs (unsorted, catalogue order). ctx: level, type (str|None), crit (1-3), features (dict of ints), has_l3, auto_active, subnet_sources, withheld."""
+    """All applicable steps with costs (unsorted, catalogue order). ctx: level, type (str|None), crit (1-3), features (dict of ints, incl. the D7 incident features), has_l3, auto_active,
+    subnet_sources, withheld (a block whose validated rule passed was withheld by the cap or the breaker), gate_withheld (D2: the
+    validated gate withheld a block)."""
     rc = cfg["recommender"]
     f, typ, crit, level = ctx["features"], ctx.get("type"), ctx["crit"], ctx["level"]
     q = q_incident(cfg, f)
@@ -61,6 +65,8 @@ def candidates(cfg: dict, ctx: dict) -> list[dict]:
             ok = bool(ctx["has_l3"]) and f["valid_strong_L"] >= 3
         elif step == "block_source":
             ok = bool(ctx["withheld"])
+        elif step == "verify_source":
+            ok = bool(ctx.get("gate_withheld"))
         elif step == "block_subnet":
             ok = ctx["subnet_sources"] >= 3
         elif step == "isolate_host":

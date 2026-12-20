@@ -87,17 +87,90 @@ def test_l2_ratio_blocked_by_benign_dilution():
     assert ds[-1]["level_after"] <= 1       # 4 strong among 24 flows: ratio 17% < 30%
 
 
-def test_gate_unvalidated_caps_at_rate_limit_and_suggests_block():
-    e = Engine(cfg())
+def test_gate_unvalidated_caps_at_rate_limit_and_suggests_verify_not_block():
+    e = Engine(cfg(suggestions={"max_open_per_source": 5}))
     ds = run(e, [ev(1000 * i, v=False) for i in range(6)])
     assert max(d["level_after"] for d in ds) == 2
     assert any("GATE_UNVALIDATED" in d["reasons"] for d in ds)
-    assert any(s["step"] == "block_source" for d in ds for s in d["suggestions"])
+    steps = [s["step"] for d in ds for s in d["suggestions"]]
+    assert "verify_source" in steps and "block_source" not in steps and "extend_block" not in steps       # D2
+
+
+def test_verify_source_is_not_exempt_from_the_per_source_cap():
+    """Pilot decision section 8 row 6: only block_source is exempt. With the default cap of 3 the three cheap steps opened at the
+    first flagged flow fill it, so verify_source appears only after a suggestion is dismissed or approved (reported to the hub)."""
+    e = Engine(cfg())
+    ds = run(e, [ev(1000 * i, v=False) for i in range(6)])
+    assert not any(s["step"] == "verify_source" for d in ds for s in d["suggestions"])
+    sid = next(iter(e.suggestions))
+    e.dismiss(sid, 6000)
+    ds = run(e, [ev(7000 + 1000 * i, v=False) for i in range(3)])
+    assert e.suggestions[sid]["status"] == "dismissed"
 
 
 def test_validation_gate_off_blocks_unvalidated():
-    e = Engine(cfg(l3a={"valid_min": 0}))
+    e = Engine(cfg(l3_gate="off"))                      # ablation A3: L3 on all flows, no validated condition
     assert max(d["level_after"] for d in run(e, [ev(1000 * i, v=False) for i in range(4)])) == 3
+
+
+def test_removed_valid_min_is_rejected():
+    with pytest.raises(ValueError):
+        load_config(None, {"l3a": {"valid_min": 2}})
+    with pytest.raises(ValueError):
+        load_config(None, {"l3b": {"valid_min": 4}})
+    assert load_config()["version"] == "policy-v2.1" and load_config()["l3b"]["strong_min"] == 4
+
+
+def test_l3_uses_only_validated_substream():
+    # 4 validated strong flows among 4 validated flows: burst block (every L3 condition on the validated sub-stream)
+    e = Engine(cfg())
+    assert max(d["level_after"] for d in run(e, [ev(1000 * i) for i in range(4)])) == 3
+    # the same 4 genuine flows, diluted by 8 forged weak flows: the validated ratio is unchanged, still blocked
+    mix = [ev(1000 * i) for i in range(4)] + [ev(1000 * i + 500, p=0.5, v=False) for i in range(8)]
+    e = Engine(cfg())
+    assert max(d["level_after"] for d in run(e, sorted(mix, key=lambda x: x["t"]))) == 3
+    # 3 validated strong + 1 validated weak flow = 75% >= 60% but also needs N_v >= 4 and Sv >= 3 -> fine; with 2 strong of 4: 50% < 60%
+    e = Engine(cfg())
+    ds = run(e, [ev(0), ev(1000), ev(2000, p=0.1), ev(3000, p=0.1)] + [ev(4000 + 100 * i, v=False) for i in range(20)])
+    assert max(d["level_after"] for d in ds) == 2 and "GATE_UNVALIDATED" in [r for d in ds for r in d["reasons"]]
+
+
+def test_forged_flood_does_not_block_victim_but_v1_gate_does():
+    # victim: 4 genuine validated strong flows among 22 genuine benign ones; forged flood of ~4000 unvalidated strong flows
+    genuine = [ev(60_000 * 10 * k + 1, src="192.0.2.50") for k in range(4)] + [ev(150_000 * j + 7, src="192.0.2.50", p=0.05) for j in range(22)]
+    forged = [ev(50 * i, src="192.0.2.50", v=False, p=0.99) for i in range(1, 4000)]
+    stream = sorted(genuine + forged, key=lambda x: x["t"])
+    for k, mode in enumerate(("validated", "v1", "off")):
+        e = Engine(cfg(l3_gate=mode, **({"l3b": {"strong_min": 8}} if mode == "v1" else {})))
+        run(e, stream)
+        blocked = any(a["level"] == 3 for d in e.log for a in d["actions"] if a["status"] == "would_apply")
+        assert blocked == (mode != "validated"), mode          # v1 and off reproduce the pilot flaw; validated does not
+    e = Engine(cfg())
+    run(e, stream)
+    assert any(d["level_after"] == 2 for d in e.log)          # the residual is a rate limit, not a block
+
+
+def test_crit_taken_over_validated_strong_only():
+    # forged strong flows to a critical server must not lower the validated bar
+    c = cfg(criticality={D: 3}, l3a={"strong_min": 5}, l3b={"strong_min": 10**6})
+    e = Engine(c)
+    ds = run(e, [ev(1000 * i, v=False) for i in range(6)] + [ev(10_000 + 1000 * i, dst="203.0.113.9") for i in range(3)])
+    assert max(d["level_after"] for d in ds) <= 2
+    e = Engine(c)
+    assert max(d["level_after"] for d in run(e, [ev(1000 * i) for i in range(3)] + [ev(3000, dst="203.0.113.9")])) == 3
+
+
+def test_incident_features_d7():
+    e = Engine(cfg())
+    ds = run(e, [ev(1000 * i) for i in range(4)])
+    inc = e.incidents[0]
+    assert inc["n"] == 4 and inc["n_strong"] == 4 and inc["n_vs"] == 4
+    f = inc["rec"]["ctx"]["features"]
+    assert f["inc_strong_pm"] == 1000 and f["inc_valid"] == 1 and f["inc_S"] >= 2
+    e = Engine(cfg())
+    run(e, [ev(0, v=False), ev(1000, v=False)])
+    f = e.incidents[0]["rec"]["ctx"]["features"]
+    assert f["inc_valid"] == 0
 
 
 def test_fanout_l2b_and_slow_l3b():
@@ -125,9 +198,9 @@ def test_protected_never_above_level_1():
 
 
 def test_criticality_lowers_threshold():
-    base = Engine(cfg(l3a={"strong_min": 5}))
+    base = Engine(cfg(l3a={"strong_min": 5}, l3b={"strong_min": 10**6}))
     assert max(d["level_after"] for d in run(base, [ev(1000 * i) for i in range(4)])) == 2
-    e = Engine(cfg(criticality={D: 3}, l3a={"strong_min": 5}))
+    e = Engine(cfg(criticality={D: 3}, l3a={"strong_min": 5}, l3b={"strong_min": 10**6}))
     ds = run(e, [ev(1000 * i) for i in range(4)])
     assert ds[-1]["level_after"] == 3 and "CRIT_MODULATED" in ds[-1]["reasons"]
 
@@ -322,8 +395,10 @@ def test_invariants_on_random_streams():
                 if a["level"] == 3:
                     assert a["ttl_ms"] <= c["ttl"]["l3_cap_ms"]
                     starts.append((d["t"], evn["src"]))
-                    assert (f["valid_strong"] >= c["l3a"]["valid_min"] and "L3_BURST" in d["reasons"]) or \
-                           (f["valid_strong_L"] >= c["l3b"]["valid_min"] and "L3_SLOW" in d["reasons"])   # I4
+                    assert (f["valid_strong"] >= c["l3a"]["strong_floor"] and f["N_v"] >= c["l3a"]["flows_min"]
+                            and 100 * f["valid_strong"] >= c["l3a"]["ratio_pct"] * f["N_v"] and "L3_BURST" in d["reasons"]) or \
+                           (f["valid_strong_L"] >= c["l3b"]["strong_min"]
+                            and 100 * f["valid_strong_L"] >= c["l3b"]["ratio_pct"] * f["N_vL"] and "L3_SLOW" in d["reasons"])   # I4: validated sub-stream rule
                 if a["level"] == 2:
                     assert a["expires_at"] - e.active[a["id"]]["chain"] <= c["ttl"]["l2_total_cap_ms"]
             assert sum(1 for a in e.active.values() if a["level"] == 3) <= bg["max_active_blocks"]   # I3
@@ -349,3 +424,55 @@ def test_i5_level4_only_via_approval():
     for a in e.active.values():
         if a["level"] >= 4:
             assert any(x["op"] == "approve" and x["action"] == a["id"] for x in e.audit)
+
+
+# ------------------------------------------------------------------ I9: spoof non-interference (D1)
+def _l3_set(e):
+    return sorted((a["target"], d["t"], a["expires_at"]) for d in e.log for a in d["actions"] if a["level"] == 3 and a["status"] == "would_apply")
+
+
+def _expiries(e):
+    return sorted((a["target"], a["expires_at"]) for d in e.log for a in d["actions"] if a["level"] == 3 and a["status"] == "expired")
+
+
+def _attack_stream(r, n=100):
+    """Mixed genuine stream with plenty of validated attack bursts (so that level-3 blocks occur)."""
+    t, out = 0, []
+    pool = [f"198.51.100.{i}" for i in range(1, 5)] + ["198.51.101.9", "198.51.102.9", "192.0.2.5", "198.51.103.9"]
+    for _ in range(n):
+        t += r.choice([0, 1, 50, 800, 3000, 20_000, 200_000])
+        out.append(ev(t, src=r.choice(pool), p=r.choice([0.0, 0.2, 0.5, 0.75, 0.99, 0.99]), v=r.random() < 0.75, dst=f"203.0.113.{r.randint(1, 5)}"))
+    return out
+
+
+def test_i9_unvalidated_injection_never_changes_l3_actions():
+    c = cfg(protected={"allow_list": [{"entry": "192.0.2.0/24"}], "gateway": []}, criticality={"203.0.113.2": 3})
+    n_blocks = n_inj = 0
+    for seed in range(1000):
+        r = random.Random(90_000 + seed)
+        base = _attack_stream(r)
+        srcs = sorted({e["src"] for e in base})
+        inj = []
+        for _ in range(r.choice([5, 40, 200])):
+            tt = r.randint(0, base[-1]["t"] + 1_000_000)
+            inj.append(ev(tt, src=r.choice(srcs + ["198.51.100.77"]), p=r.choice([0.0, 0.35, 0.8, 0.99]), v=False, dst=f"203.0.113.{r.randint(1, 9)}"))
+        mixed = sorted(base + inj, key=lambda x: x["t"])         # stable: base events keep their order within ties
+        e0, e1 = Engine(c), Engine(c)
+        run(e0, base)
+        run(e1, mixed)
+        assert _l3_set(e0) == _l3_set(e1), seed
+        assert set(_expiries(e0)) <= set(_expiries(e1)) or max(x[1] for x in _expiries(e0)) > mixed[-1]["t"], seed
+        n_blocks += len(_l3_set(e0)); n_inj += len(inj)
+    assert n_blocks > 300 and n_inj > 10_000       # the property is not vacuous
+
+
+def test_i9_holds_with_probation_and_repeat_memory():
+    """Blocks that expire and recur (TTL doubling, probation) are also unaffected by forged flows."""
+    base = []
+    for k in range(4):
+        base += [ev(k * 1_200_000 + 1000 * i) for i in range(4)] + [ev(k * 1_200_000 + 700_000, p=0.05)]
+    inj = [ev(500 * i, v=False, p=0.99) for i in range(1, 9000)]
+    e0, e1 = Engine(cfg()), Engine(cfg())
+    run(e0, base)
+    run(e1, sorted(base + inj, key=lambda x: x["t"]))
+    assert _l3_set(e0) == _l3_set(e1) and len(_l3_set(e0)) >= 3

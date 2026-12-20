@@ -1,9 +1,11 @@
 // Prevention policy engine (design section 3), TypeScript port of ml-service/prevention/engine.py.
 // A deterministic, integer-only state machine. It replays public/model/prevention_cases.json and prevention_parity.json
 // with decision logs identical to the Python engine (canonical JSON, same key order).
+// D1 (policy-v2.1): every level-3 condition is computed only from the validated sub-stream of the source; a new block is decided
+// only on a validated-flow event (invariant I9, spoof non-interference). D2: a gate withhold suggests verify_source, never a block.
 // SAFETY: this engine only decides; it never applies anything anywhere.
 
-import { Features, RecCfg, RecContext, recommend } from './recommender';
+import { Features, RecCfg, RecContext, RecFeatures, recommend } from './recommender';
 
 export class ClockError extends Error {}
 
@@ -128,8 +130,10 @@ export interface PolicyConfig extends RecCfg {
   l1: { score_min: number };
   l2a: { score_min: number; flows_min: number; ratio_pct: number };
   l2b: { dst_min: number; ratio_pct: number };
-  l3a: { strong_min: number; strong_floor: number; valid_min: number; flows_min: number; ratio_pct: number };
-  l3b: { strong_min: number; valid_min: number; ratio_pct: number };
+  l3a: { strong_min: number; strong_floor: number; flows_min: number; ratio_pct: number };
+  l3b: { strong_min: number; ratio_pct: number };
+  l3_gate?: 'validated' | 'off' | 'v1';
+  l3_gate_v1?: { l3a_valid_min?: number; l3b_valid_min?: number };
   ttl: { l1_ms: number; l2_ms: number; l2_total_cap_ms: number; l3_base_ms: number; l3_cap_ms: number; approved_default_ms: number; approved_max_ms: number };
   memory: { offence_ms: number; probation_ms: number };
   budget: { max_active_blocks: number; max_new_blocks_10min: number; max_blocks_per_prefix24_10min: number; window_ms: number };
@@ -253,7 +257,7 @@ const NONE = 0, WEAK = 1, STRONG = 2;
 class SrcState {
   t: number[] = []; g: number[] = []; v: number[] = []; d: string[] = [];
   lh = 0; sh = 0;
-  N = 0; st = 0; wk = 0; vs = 0; NL = 0; stL = 0; wkL = 0; vsL = 0;
+  N = 0; st = 0; wk = 0; vs = 0; NL = 0; stL = 0; wkL = 0; vsL = 0; nv = 0; nvL = 0;
   dstc = new Map<string, number>();
   acts: Act[] = [];
   offences: number[] = [];
@@ -289,10 +293,14 @@ export class PreventionEngine {
   private extraNever: string[];
   private neverNets: Net[];
   private allowNets: Net[];
+  private gateMode: string; private v1A: number; private v1B: number;
   private tLo: number; private tHi: number; private wS: number; private wW: number; private short: number; private long: number;
 
   constructor(cfg: PolicyConfig) {
     this.cfg = cfg;
+    this.gateMode = cfg.l3_gate ?? 'validated';
+    this.v1A = cfg.l3_gate_v1?.l3a_valid_min ?? 2;
+    this.v1B = cfg.l3_gate_v1?.l3b_valid_min ?? 4;
     this.tLo = cfg.band.t_lo; this.tHi = cfg.band.t_hi;
     this.wS = cfg.weights.strong; this.wW = cfg.weights.weak;
     this.short = cfg.windows.short_ms; this.long = cfg.windows.long_ms;
@@ -377,6 +385,7 @@ export class PreventionEngine {
   private add(S: SrcState, t: number, g: number, v: number, d: string): void {
     S.t.push(t); S.g.push(g); S.v.push(v); S.d.push(d);
     S.N += 1; S.NL += 1;
+    if (v) { S.nv += 1; S.nvL += 1; }
     if (g) S.dstc.set(d, (S.dstc.get(d) ?? 0) + 1);
     if (g === STRONG) { S.st += 1; S.stL += 1; S.vs += v; S.vsL += v; }
     else if (g === WEAK) { S.wk += 1; S.wkL += 1; }
@@ -384,6 +393,7 @@ export class PreventionEngine {
     while (S.sh < S.t.length && S.t[S.sh] <= limS) {
       const i = S.sh;
       S.N -= 1;
+      if (S.v[i]) S.nv -= 1;
       if (S.g[i] === STRONG) { S.st -= 1; S.vs -= S.v[i]; }
       else if (S.g[i] === WEAK) S.wk -= 1;
       S.sh += 1;
@@ -391,6 +401,7 @@ export class PreventionEngine {
     while (S.lh < S.t.length && S.t[S.lh] <= limL) {
       const i = S.lh;
       S.NL -= 1;
+      if (S.v[i]) S.nvL -= 1;
       if (S.g[i]) {
         const c = (S.dstc.get(S.d[i]) as number) - 1;
         if (c) S.dstc.set(S.d[i], c); else S.dstc.delete(S.d[i]);
@@ -430,44 +441,60 @@ export class PreventionEngine {
     if (pk) cap = Math.min(cap, 1);
     if (hold) cap = Math.min(cap, 1);
 
-    const N = S.N, st = S.st, wk = S.wk, vs = S.vs;
-    const NL = S.NL, stL = S.stL, wkL = S.wkL, vsL = S.vsL, dstL = S.dstc.size;
+    const N = S.N, st = S.st, wk = S.wk, vs = S.vs, nv = S.nv;
+    const NL = S.NL, stL = S.stL, wkL = S.wkL, vsL = S.vsL, nvL = S.nvL, dstL = S.dstc.size;
     const score = this.wS * st + this.wW * wk;
-    const features: Features = { N, strong: st, weak: wk, valid_strong: vs, S: score, N_L: NL, strong_L: stL, weak_L: wkL, valid_strong_L: vsL, dst_L: dstL };
+    const features: Features = { N, strong: st, weak: wk, valid_strong: vs, S: score, N_L: NL, strong_L: stL, weak_L: wkL, valid_strong_L: vsL, dst_L: dstL, N_v: nv, N_vL: nvL };
 
-    let critMax = 1;
+    const mode = this.gateMode;
+    let cmAll = 1, cmVal = 1;
     if (st) {
       for (let i = S.sh; i < S.t.length; i++) {
         if (S.g[i] === STRONG) {
           const cc = c.criticality[S.d[i]] ?? 1;
-          if (cc > critMax) critMax = cc;
+          if (cc > cmAll) cmAll = cc;
+          if (S.v[i] && cc > cmVal) cmVal = cc;
         }
       }
     }
     const l3a = c.l3a, l3b = c.l3b;
-    let smin = Math.max(l3a.strong_floor, l3a.strong_min - (critMax - 1));
+    const probation = t < S.probationUntil;
+    const kEff = (cm: number): number => {
+      const k = Math.max(l3a.strong_floor, l3a.strong_min - (cm - 1));
+      return probation ? Math.max(l3a.strong_floor, Math.floor((k + 1) / 2)) : k;
+    };
     const reasons: string[] = [];
-    if (smin !== l3a.strong_min && st) reasons.push('CRIT_MODULATED');
-    if (t < S.probationUntil) {
-      const half = Math.max(l3a.strong_floor, Math.floor((smin + 1) / 2));
-      if (half !== smin && st) reasons.push('PROBATION');
-      smin = half;
-    }
+    const critMax = mode === 'validated' ? cmVal : cmAll;
+    const sCnt = mode === 'validated' ? vs : st;
+    const k0 = Math.max(l3a.strong_floor, l3a.strong_min - (critMax - 1));
+    const smin = kEff(critMax);
+    if (k0 !== l3a.strong_min && sCnt) reasons.push('CRIT_MODULATED');
+    if (smin !== k0 && sCnt) reasons.push('PROBATION');
 
     const cand: Record<number, string[]> = { 1: [], 2: [], 3: [] };
     if (score >= c.l1.score_min) cand[1].push('L1_SCORE');
     const l2a = c.l2a, l2b = c.l2b;
     if (score >= l2a.score_min && N >= l2a.flows_min && 100 * (st + wk) >= l2a.ratio_pct * N) cand[2].push('L2_RATIO');
     if (dstL >= l2b.dst_min && 100 * (stL + wkL) >= l2b.ratio_pct * NL) cand[2].push('L2_FANOUT');
-    const aCnt = st >= smin && N >= l3a.flows_min && 100 * st >= l3a.ratio_pct * N;
-    const bCnt = stL >= l3b.strong_min && 100 * stL >= l3b.ratio_pct * NL;
+    const ruleA = (n: number, s_: number, k: number): boolean => s_ >= k && n >= l3a.flows_min && 100 * s_ >= l3a.ratio_pct * n;
+    const ruleB = (n: number, s_: number): boolean => s_ >= l3b.strong_min && 100 * s_ >= l3b.ratio_pct * n;
     let gateFail = false;
-    if (aCnt || bCnt) {
-      const pa = aCnt && vs >= l3a.valid_min;
-      const pb = bCnt && vsL >= l3b.valid_min;
+    if (mode === 'validated') {
+      const aVal = ruleA(nv, vs, smin), bVal = ruleB(nvL, vsL);
+      if (valid) {
+        if (aVal) cand[3].push('L3_BURST');
+        if (bVal) cand[3].push('L3_SLOW');
+      }
+      if (!(aVal || bVal)) gateFail = ruleA(N, st, kEff(cmAll)) || ruleB(NL, stL);
+    } else if (mode === 'off') {
+      if (ruleA(N, st, smin)) cand[3].push('L3_BURST');
+      if (ruleB(NL, stL)) cand[3].push('L3_SLOW');
+    } else {
+      const aCnt = ruleA(N, st, smin), bCnt = ruleB(NL, stL);
+      const pa = aCnt && vs >= this.v1A, pb = bCnt && vsL >= this.v1B;
       if (pa) cand[3].push('L3_BURST');
       if (pb) cand[3].push('L3_SLOW');
-      if (!(pa || pb)) gateFail = true;
+      gateFail = (aCnt || bCnt) && !(pa || pb);
     }
     let req = cand[3].length ? 3 : cand[2].length ? 2 : cand[1].length ? 1 : 0;
     if (req) reasons.push(...cand[req]);
@@ -527,11 +554,13 @@ export class PreventionEngine {
     }
     const levelAfter = this.level(S);
 
+    const blockWithheld = cand[3].length > 0 && eff < 3;
+
     let opened = false;
     const gap = c.incident.merge_gap_ms;
     if (req >= 1 && (S.inc === null || t - S.incLast > gap)) {
       this.nInc += 1;
-      S.inc = { id: `i${this.nInc}`, src, start: t, last: t, max_level: 0, rec: null, n_flagged: 0 };
+      S.inc = { id: `i${this.nInc}`, src, start: t, last: t, max_level: 0, rec: null, n_flagged: 0, peak_S: score, n: N, n_strong: st, n_v: nv, n_vs: vs };
       S.incFlags = new Set();
       this.incidents.push(S.inc);
       opened = true;
@@ -541,7 +570,16 @@ export class PreventionEngine {
       S.inc.last = t;
       if (grade) S.inc.n_flagged += 1;
     }
-    if (S.inc !== null && t - S.incLast <= gap && levelAfter > S.inc.max_level) S.inc.max_level = levelAfter;
+    if (S.inc !== null && t - S.incLast <= gap) {
+      if (!opened) {
+        const inc = S.inc;
+        inc.n += 1;
+        if (grade === STRONG) inc.n_strong += 1;
+        if (valid) { inc.n_v += 1; if (grade === STRONG) inc.n_vs += 1; }
+        if (score > inc.peak_S) inc.peak_S = score;
+      }
+      if (levelAfter > S.inc.max_level) S.inc.max_level = levelAfter;
+    }
     if (eff >= 2) {
       const pref = prefixOf(src);
       let m = this.l2Seen.get(pref);
@@ -556,7 +594,7 @@ export class PreventionEngine {
     for (const f of flags) {
       if (S.inc !== null && !S.incFlags.has(f)) { S.incFlags.add(f); trig.push(f); }
     }
-    if (trig.length && S.inc !== null) sugOut = this.suggest(S, src, dst, t, features, critMax, typ, levelAfter, flags.length > 0);
+    if (trig.length && S.inc !== null) sugOut = this.suggest(S, src, dst, t, features, critMax, typ, levelAfter, blockWithheld, gateFail);
 
     const dec: Decision = {
       t, src, grade: ['none', 'weak', 'strong'][grade], level_before: levelBefore, level_after: levelAfter, actions: acts,
@@ -566,17 +604,23 @@ export class PreventionEngine {
     return dec;
   }
 
-  private suggest(S: SrcState, src: string, dst: string, t: number, features: Features, critMax: number, typ: string | null, level: number, withheld: boolean): Json[] {
+  private suggest(S: SrcState, src: string, dst: string, t: number, features: Features, critMax: number, typ: string | null, level: number, withheld: boolean, gateWithheld: boolean): Json[] {
     const c = this.cfg;
     const pref = prefixOf(src);
     const seen = this.l2Seen.get(pref);
     let subnetSources = 0;
     if (seen) for (const tt of seen.values()) if (t - tt <= c.budget.window_ms) subnetSources += 1;
+    const inc = S.inc;
+    const feats: RecFeatures = {
+      ...features, inc_S: inc.peak_S,
+      inc_strong_pm: inc.n ? Math.floor((1000 * inc.n_strong) / inc.n) : 0,
+      inc_valid: inc.n_vs >= 1 && 2 * inc.n_vs >= inc.n_v ? 1 : 0,
+    };
     const ctx: RecContext = {
-      level, type: typ, crit: critMax, features,
+      level, type: typ, crit: critMax, features: feats,
       has_l3: S.acts.some((a) => a.level === 3) || S.offences.length > 0,
       auto_active: S.acts.some((a) => a.level >= 2 && a.auto),
-      subnet_sources: subnetSources, withheld,
+      subnet_sources: subnetSources, withheld, gate_withheld: gateWithheld,
     };
     const ranked = recommend(c, ctx);
     S.inc.rec = { t, ctx, ranked };

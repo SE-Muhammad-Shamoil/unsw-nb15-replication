@@ -21,7 +21,14 @@ CELL_IDS = ["LEG", "NZ", "BG", "B30", "B90", "MIX", "SS15", "SS45", "SS90",
             "SPV_V5_R10", "SPV_V20_R10", "E1", "E2A", "E2B1", "E2B2", "E2B4", "E3", "E4"]
 ORD = {c: i for i, c in enumerate(CELL_IDS)}
 
+ALL_CELLS = CELL_IDS + ["BG-v1"]          # BG-v1 = the v1 background (i.i.d. rows, uniform destinations): reported sensitivity cell (D3)
 DUR_MS = 3_600_000
+E3_HORIZON_MS = 7_200_000                 # D6: fixed horizon, no cycle cap
+E3_MAX_CYCLES = 720                       # rows pre-drawn for the adversary: a cycle cannot be shorter than 10 s, so 720 is never reached
+DIRICHLET_ALPHA = 1.0                     # D3: total concentration of the host profiles (convention, not fitted)
+WS_POISSON = 4                            # D3: working set size 1 + Poisson(4)
+WS_SHARE = 0.9                            # D3: share of a host's flows sent to its working set
+MIN_CLASS_ROWS = 30
 N_HOSTS, N_SERVERS, N_CRIT = 40, 60, 3
 BENIGN_RATE, NOISY_RATE, NOISY_HARD_SHARE = 0.1, 0.2, 0.4
 ATTACK_RATE = 3.0
@@ -50,6 +57,12 @@ class Stream:
     victims: list = field(default_factory=list)
     legacy: bool = False
     closed_loop: dict | None = None
+    variant: str = "v2"          # background generator: "v2" (D3) or "v1" (cell BG-v1)
+
+    @property
+    def label(self) -> str:
+        """Reported cell name: BG-v1 for the v1 background, otherwise the cell id."""
+        return self.cell + "-v1" if self.variant == "v1" and not self.legacy else self.cell
 
     def __len__(self):
         return len(self.t)
@@ -68,8 +81,9 @@ class Stream:
     def digest(self) -> str:
         h = hashlib.sha256()
         h.update(json.dumps([self.cell, self.model_seed, self.scenario_seed, self.duration_ms, self.t, self.src, self.dst, self.p,
-                             self.validated, self.typ, self.y, self.ep, self.episodes, self.hosts, self.crit, self.closed_loop],
-                            separators=(",", ":")).encode())
+                             self.validated, self.typ, self.y, self.ep, self.episodes, self.hosts, self.crit, self.closed_loop]
+                           + ([] if self.variant == "v1" or self.legacy else ["v2"]),     # v1 payload is exactly the pilot's
+                           separators=(",", ":")).encode())
         return h.hexdigest()
 
 
@@ -92,7 +106,8 @@ def _rng(model_seed: int, scenario_seed: int, cell: str) -> np.random.Generator:
     return np.random.default_rng([int(model_seed), int(scenario_seed), ORD[cell]])
 
 
-def _background(rng, pool, buf: _Buf, s: Stream, band_lo: float, noisy_frac: float = 0.10, dur_ms: int = DUR_MS):
+def _background_v1(rng, pool, buf: _Buf, s: Stream, band_lo: float, noisy_frac: float = 0.10, dur_ms: int = DUR_MS):
+    """The v1 background, unchanged (cell BG-v1): i.i.d. Normal rows, destinations uniform over all servers."""
     servers = [f"203.0.113.{i + 1}" for i in range(N_SERVERS)]
     s.servers = servers
     s.crit = {servers[i]: 3 for i in range(N_CRIT)}
@@ -113,6 +128,80 @@ def _background(rng, pool, buf: _Buf, s: Stream, band_lo: float, noisy_frac: flo
         dsts = rng.integers(0, N_SERVERS, size=n)
         for t, r, d in zip(times, rows, dsts):
             buf.add(t, addr, servers[d], r, pool, y=0, typ=None if pool.type_pred is None else pool.type_pred[r])
+
+
+class _ClassModel:
+    """Traffic classes of the Normal rows (D3): "proto|state|service", classes under MIN_CLASS_ROWS merged into "proto|other", then "other"."""
+
+    def __init__(self, pool):
+        idx = pool.normal_idx
+        raw = np.array(["all"] * len(idx), dtype=object) if pool.tclass is None else np.asarray(pool.tclass)[idx]
+        cnt: dict = {}
+        for c in raw:
+            cnt[c] = cnt.get(c, 0) + 1
+        step1 = {c: (c if n >= MIN_CLASS_ROWS else (c.split("|")[0] + "|other" if "|" in c else "other")) for c, n in cnt.items()}
+        cnt2: dict = {}
+        for c, n in cnt.items():
+            cnt2[step1[c]] = cnt2.get(step1[c], 0) + n
+        step2 = {c: (m if cnt2[m] >= MIN_CLASS_ROWS else "other") for c, m in step1.items()}
+        lab = np.array([step2[c] for c in raw], dtype=object)
+        self.classes = sorted(set(lab))
+        order = np.argsort(np.array([self.classes.index(x) for x in lab]), kind="stable")
+        self.rows = idx[order]                                  # Normal rows grouped by class (ascending class index)
+        sizes = np.array([int((lab == c).sum()) for c in self.classes])
+        self.sizes = sizes
+        self.starts = np.concatenate([[0], np.cumsum(sizes)[:-1]])
+        self.pi = sizes / sizes.sum()                           # class share among Normal rows
+
+    def draw_rows(self, rng, w, n):
+        c = rng.choice(len(self.classes), size=n, p=w)
+        u = rng.random(n)
+        return self.rows[self.starts[c] + np.minimum((u * self.sizes[c]).astype(np.int64), self.sizes[c] - 1)]
+
+
+def _class_model(pool) -> _ClassModel:
+    cm = pool.meta.get("_class_model")
+    if cm is None:
+        cm = _ClassModel(pool)
+        pool.meta["_class_model"] = cm
+    return cm
+
+
+def _background_v2(rng, pool, buf: _Buf, s: Stream, band_lo: float, noisy_frac: float = 0.10, dur_ms: int = DUR_MS):
+    """Generator v2 (Deviation D3): host profiles w_h ~ Dirichlet(alpha * pi) over traffic classes, destination working sets.
+    E[w_h] = pi, so the expected per-flow false-positive rate equals the pool's. Noisy hosts, rates and protected hosts as in v1."""
+    cm = _class_model(pool)
+    servers = [f"203.0.113.{i + 1}" for i in range(N_SERVERS)]
+    s.servers = servers
+    s.crit = {servers[i]: 3 for i in range(N_CRIT)}
+    n_noisy = int(round(N_HOSTS * noisy_frac))
+    hard = pool.hard_normal(band_lo)
+    s.gateway, s.admin = "192.0.2.1", "192.0.2.2"
+    alpha = DIRICHLET_ALPHA * cm.pi
+    for i in range(N_HOSTS):
+        addr = f"192.0.2.{i + 1}"
+        noisy = i < n_noisy
+        rate = NOISY_RATE if noisy else BENIGN_RATE
+        n = int(rng.poisson(rate * dur_ms / 1000))
+        times = rng.integers(0, dur_ms, size=n)
+        w = rng.dirichlet(alpha) if len(alpha) > 1 else np.ones(1)
+        w = np.nan_to_num(w, nan=0.0)
+        w = w / w.sum() if w.sum() > 0 else cm.pi
+        rows = cm.draw_rows(rng, w, n)
+        if noisy and n:
+            use_hard = rng.random(n) < NOISY_HARD_SHARE
+            rows = np.where(use_hard, rng.choice(hard, size=n), rows)
+        k = min(N_SERVERS, 1 + int(rng.poisson(WS_POISSON)))
+        ws = rng.choice(N_SERVERS, size=k, replace=False)
+        in_ws = rng.random(n) < WS_SHARE
+        dsts = np.where(in_ws, ws[rng.integers(0, k, size=n)], rng.integers(0, N_SERVERS, size=n))
+        s.hosts.append({"addr": addr, "noisy": noisy, "protected": i < 2, "ws": [int(x) for x in ws], "w_max": round(float(w.max()), 6)})
+        for t, r, d in zip(times, rows, dsts):
+            buf.add(t, addr, servers[d], r, pool, y=0, typ=None if pool.type_pred is None else pool.type_pred[r])
+
+
+def _background(rng, pool, buf, s, band_lo, noisy_frac=0.10, dur_ms=DUR_MS):
+    (_background_v1 if s.variant == "v1" else _background_v2)(rng, pool, buf, s, band_lo, noisy_frac, dur_ms)
 
 
 def _pick_type(rng, pool) -> str:
@@ -154,8 +243,11 @@ def make_stream(cell: str, pool, model_seed: int = 0, scenario_seed: int = 0, ba
     """Build one stream. `pool` is a Pool (all cells except LEG); LEG uses the golden pool of the Phase 1 evaluation."""
     if cell == "LEG":
         return legacy_stream(scenario_seed, golden)
+    variant = "v2"
+    if cell.endswith("-v1"):                                   # BG-v1: the v1 background with the cell's own scenario (same rng key)
+        cell, variant = cell[:-3], "v1"
     rng = _rng(model_seed, scenario_seed, cell)
-    s = Stream(cell, model_seed, scenario_seed, DUR_MS)
+    s = Stream(cell, model_seed, scenario_seed, DUR_MS, variant=variant)
     buf = _Buf()
     noisy_frac = 0.25 if cell == "NZ" else 0.10
     _background(rng, pool, buf, s, band_lo, noisy_frac)
@@ -213,13 +305,13 @@ def make_stream(cell: str, pool, model_seed: int = 0, scenario_seed: int = 0, ba
         typ, d = _pick_type(rng, pool), dst()
         for i, a in enumerate(sources):
             _burst(rng, pool, buf, s, a, t0 + i * 20_000, 20_000, int(20 * ATTACK_RATE), d, typ, kind="rotating")
-    elif cell == "E3":
-        s.duration_ms = 7_200_000
+    elif cell == "E3":                                          # D6: fixed horizon, no cycle cap
+        s.duration_ms = E3_HORIZON_MS
         a, typ, d = pick(), _pick_type(rng, pool), dst()
-        cyc, n = 6, 30
+        cyc, n = E3_MAX_CYCLES, 30
         rows = rng.choice(pool.by_type[typ], size=(cyc, n))
         s.closed_loop = {"src": a, "dst": d, "type": typ, "cycles": cyc, "flows": n, "burst_ms": 10_000, "start": start(60_000, 400_000),
-                         "rest_ms": 60_000, "wait_extra_ms": 10_000,
+                         "rest_ms": 60_000, "wait_extra_ms": 10_000, "horizon_ms": E3_HORIZON_MS,
                          "p": [[float(pool.p[r]) for r in row] for row in rows], "validated": [[bool(pool.validated[r]) for r in row] for row in rows]}
     elif cell in ("NZ", "BG"):
         pass

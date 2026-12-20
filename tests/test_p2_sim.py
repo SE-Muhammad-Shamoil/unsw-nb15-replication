@@ -124,15 +124,18 @@ def test_f_token_bucket_and_censoring():
 
 
 def test_closed_loop_e3_adversary_waits_out_block():
+    """D6: fixed 7,200 s horizon, no cycle cap (the v1 cap of 6 cycles is gone)."""
     s = make_stream("E3", POOL, 0, 0)
+    assert s.duration_ms == 7_200_000
     res = run_stream(s, B2(0.5))
-    assert len(res.episodes) == 6 and sum(e["n"] for e in res.episodes) > 0
-    starts = [e["start"] for e in res.episodes]
+    assert len(res.episodes) > 6 and all(e["n"] > 0 for e in res.episodes)
     ends = [e["end"] for e in res.episodes]
-    assert all(starts[i + 1] >= ends[i] + 10_000 for i in range(5))        # waited at least expiry + 10 s after the last flow
-    # open-loop policy B0 never blocks: the adversary rests 60 s after each full burst
+    starts = [e["start"] for e in res.episodes]
+    assert all(starts[i + 1] >= ends[i] + 10_000 for i in range(len(starts) - 1))      # waited at least expiry + 10 s after the last flow
+    assert max(f[1] for f in res.flows) < 7_200_000
+    # open-loop policy B0 never blocks: full bursts of 30, then 60 s of rest, until the horizon
     r0 = run_stream(s, B0())
-    assert all(e["n"] == 30 for e in r0.episodes)
+    assert len(r0.episodes) > 90 and all(e["n"] == 30 for e in r0.episodes[:-1])
 
 
 def test_b4_protected_hosts_never_blocked_and_invariants():

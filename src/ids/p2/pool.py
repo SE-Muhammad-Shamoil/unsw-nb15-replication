@@ -27,6 +27,7 @@ class Pool:
     type_pred: np.ndarray | None = None       # predicted type per flow (None entries = unknown); None array = no type output
     p_evade: np.ndarray | None = None         # probability after the TTL stress shift (attack rows), NaN elsewhere
     meta: dict = field(default_factory=dict)
+    tclass: np.ndarray | None = None          # traffic class per flow "proto|state|service" (D3); None = one single class
 
     def __post_init__(self):
         self.n = len(self.p)
@@ -46,7 +47,8 @@ class Pool:
         keep = np.sort(rng.choice(self.n, size=int(self.n * frac), replace=False))
         return Pool(self.p[keep], self.y[keep], self.cat[keep], self.validated[keep],
                     None if self.type_pred is None else self.type_pred[keep],
-                    None if self.p_evade is None else self.p_evade[keep], dict(self.meta, subsample=frac))
+                    None if self.p_evade is None else self.p_evade[keep], dict(self.meta, subsample=frac),
+                    None if self.tclass is None else self.tclass[keep])
 
     def r95_threshold(self) -> float:
         """Largest threshold keeping attack recall >= 95% (smallest FPR). Pilot only: computed on the pool itself."""
@@ -56,11 +58,23 @@ class Pool:
         return float((self.p[self.normal_idx] >= thr).mean())
 
 
+def make_tclass(proto, state, service) -> np.ndarray:
+    """Traffic class label "proto|state|service" per flow (generator v2, Deviation D3)."""
+    return np.array([f"{a}|{b}|{c}" for a, b, c in zip(proto, state, service)], dtype=object)
+
+
 def build_light_pool(cache: Path | None = None, evade_sttl: float = 62.0) -> Pool:
     """Score the official TEST CSV with the exported light model (about 10 s) and cache the arrays."""
     if cache is not None and Path(cache).exists():
         z = np.load(cache, allow_pickle=True)
-        return Pool(z["p"], z["y"], z["cat"], z["validated"], None, z["p_evade"], {"source": "light model on official TEST CSV (cached)"})
+        if "tclass" in z.files:
+            tc = z["tclass"]
+        else:                                               # the v1 cache has no classes: add them from the CSV (row order is the same)
+            sys.path.insert(0, str(ROOT / "src"))
+            from ids.data import _read  # noqa: E402
+            df = _read("testing-set.csv")
+            tc = make_tclass(df["proto"], df["state"], df["service"])
+        return Pool(z["p"], z["y"], z["cat"], z["validated"], None, z["p_evade"], {"source": "light model on official TEST CSV (cached)"}, tc)
     sys.path.insert(0, str(ROOT / "ml-service")); sys.path.insert(0, str(ROOT / "src"))
     from scoring import LightModel  # noqa: E402
     from ids.data import _read  # noqa: E402
@@ -76,10 +90,11 @@ def build_light_pool(cache: Path | None = None, evade_sttl: float = 62.0) -> Poo
     for i in np.flatnonzero(y == 1):                       # pilot proxy of Paper 1's TTL stress: set sttl to a benign-like value
         r = dict(rows[i]); r["sttl"] = evade_sttl
         p_evade[i] = m.predict(r)
+    tc = make_tclass(df["proto"], df["state"], df["service"])
     if cache is not None:
         Path(cache).parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(cache, p=p, y=y, cat=cat, validated=validated, p_evade=p_evade)
-    return Pool(p, y, cat, validated, None, p_evade, {"source": "light model on official TEST CSV"})
+        np.savez_compressed(cache, p=p, y=y, cat=cat, validated=validated, p_evade=p_evade, tclass=tc)
+    return Pool(p, y, cat, validated, None, p_evade, {"source": "light model on official TEST CSV"}, tc)
 
 
 def golden_pool():

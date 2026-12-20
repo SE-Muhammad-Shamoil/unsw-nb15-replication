@@ -3,7 +3,7 @@
   "status": "PRE-STATED 2026-12-21, committed before any recommender run. Not tuned. Written by the authors from the draft in design section 4 (derived from incident-response guidance, NIST SP 800-61, to verify); this is its weakness and the paper says so.",
   "grades": {"2": "the step an incident-response playbook would take", "1": "acceptable", "0": "inappropriate (wasteful)", "-1": "harmful (blocking or isolating a benign source, dismissing a real attack)"},
   "steps": ["investigate", "preserve_evidence", "check_service", "upstream", "extend_block", "block_source", "block_subnet", "isolate_host", "dismiss", "undo_auto"],
-  "step_aliases": {"block_source": "extend_block"},
+  "step_aliases": {"block_source": "extend_block", "verify_source": "investigate"},
   "kinds": {
     "benign":              {"investigate": 1, "preserve_evidence": 0, "check_service": 0, "upstream": -1, "extend_block": -1, "block_subnet": -1, "isolate_host": -1, "dismiss": 2, "undo_auto": 2},
     "burst_dos":           {"investigate": 1, "preserve_evidence": 2, "check_service": 0, "upstream": 2, "extend_block": 1, "block_subnet": 0, "isolate_host": 0, "dismiss": -1, "undo_auto": 0},

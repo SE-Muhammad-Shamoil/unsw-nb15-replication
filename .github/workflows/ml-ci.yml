@@ -23,4 +23,6 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt -r ml-service/requirements.txt
+      - name: Prevention engine, recommender and simulator tests (Paper 2)
+        run: pytest -q tests/test_prevention_*.py tests/test_p2_*.py
       - run: pytest -q

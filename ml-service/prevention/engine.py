@@ -9,6 +9,16 @@ Interpretations of the note (all recorded in docs/handoff/04_prevention_build_NO
    the decision log byte-identical across dry-run, simulate and enforce.
  * the circuit breaker is evaluated only when a *new* level 3 block would start (an active block is never re-decided).
  * expiries are processed for all sources at each step; they are listed in the decision of the step that processed them.
+
+Deviation D1 (policy-v2.1, docs/design_paper2.md): every level-3 condition is computed ONLY from the validated sub-stream of the
+source (flows with validated = 1); criticality for L3 is taken over validated strong flows; a rule that holds on all flows but not on
+the validated sub-stream gives level 2 + GATE_UNVALIDATED (and a `verify_source` suggestion, D2, never a block suggestion).
+Invariant I9 (spoof non-interference): adding unvalidated flows to any source never changes the set of automatic level-3 actions
+(source, start, expiry). To make that exact in continuous time, a NEW level-3 block is decided only at a validated-flow event
+(an unvalidated event can age the window and raise a ratio; the counterfactual stream would not decide there). I4 (reworded): every
+automatic level-3 action is supported by the validated sub-stream rule at its decision time.
+`l3_gate` = "off" (ablation A3: L3 on all flows, no validated condition) and "v1" (descriptive arm A3-v1: the v1 gate, all-flow
+counts plus an absolute validated count) exist only for the simulator's arms; the shipped policy uses "validated".
 """
 from __future__ import annotations
 
@@ -25,7 +35,7 @@ class ClockError(Exception):
 
 
 class _Src:
-    __slots__ = ("t", "g", "v", "d", "lh", "sh", "N", "st", "wk", "vs", "NL", "stL", "wkL", "vsL", "dstc", "acts",
+    __slots__ = ("t", "g", "v", "d", "lh", "sh", "N", "st", "wk", "vs", "NL", "stL", "wkL", "vsL", "nv", "nvL", "dstc", "acts",
                  "offences", "probation_until", "hold_until", "inc", "inc_last", "inc_flags")
 
     def __init__(self):
@@ -33,6 +43,7 @@ class _Src:
         self.lh = 0; self.sh = 0
         self.N = self.st = self.wk = self.vs = 0
         self.NL = self.stL = self.wkL = self.vsL = 0
+        self.nv = self.nvL = 0       # validated flows in the short / long window (the validated sub-stream)
         self.dstc: dict[str, int] = {}
         self.acts: list[dict] = []
         self.offences: list[int] = []
@@ -57,6 +68,10 @@ class Engine:
         self.short, self.long = c["windows"]["short_ms"], c["windows"]["long_ms"]
         self.crit = dict(c["criticality"])
         self.executor = executor
+        self.gate_mode = c.get("l3_gate", "validated")
+        v1 = c.get("l3_gate_v1", {})
+        self.v1_a = v1.get("l3a_valid_min", 2)
+        self.v1_b = v1.get("l3b_valid_min", 4)
         self.last_t: int | None = None
         self.srcs: dict[str, _Src] = {}
         self.active: dict[str, dict] = {}
@@ -145,6 +160,8 @@ class Engine:
     def _add(self, S: _Src, t: int, g: int, v: int, d: str) -> None:
         S.t.append(t); S.g.append(g); S.v.append(v); S.d.append(d)
         S.N += 1; S.NL += 1
+        if v:
+            S.nv += 1; S.nvL += 1
         if g:
             S.dstc[d] = S.dstc.get(d, 0) + 1
         if g == STRONG:
@@ -158,6 +175,8 @@ class Engine:
         while S.sh < len(tt) and tt[S.sh] <= lim_s:
             i = S.sh
             S.N -= 1
+            if S.v[i]:
+                S.nv -= 1
             if S.g[i] == STRONG:
                 S.st -= 1; S.vs -= S.v[i]
             elif S.g[i] == WEAK:
@@ -166,6 +185,8 @@ class Engine:
         while S.lh < len(tt) and tt[S.lh] <= lim_l:
             i = S.lh
             S.NL -= 1
+            if S.v[i]:
+                S.nvL -= 1
             if S.g[i]:
                 c = S.dstc[S.d[i]] - 1
                 if c:
@@ -212,30 +233,41 @@ class Engine:
         if hold:
             cap = min(cap, 1)
 
-        N, st, wk, vs = S.N, S.st, S.wk, S.vs
-        NL, stL, wkL, vsL, dstL = S.NL, S.stL, S.wkL, S.vsL, len(S.dstc)
+        N, st, wk, vs, nv = S.N, S.st, S.wk, S.vs, S.nv
+        NL, stL, wkL, vsL, nvL, dstL = S.NL, S.stL, S.wkL, S.vsL, S.nvL, len(S.dstc)
         score = self.w_s * st + self.w_w * wk
         features = {"N": N, "strong": st, "weak": wk, "valid_strong": vs, "S": score, "N_L": NL, "strong_L": stL,
-                    "weak_L": wkL, "valid_strong_L": vsL, "dst_L": dstL}
+                    "weak_L": wkL, "valid_strong_L": vsL, "dst_L": dstL, "N_v": nv, "N_vL": nvL}
 
-        # criticality and probation
-        crit_max = 1
+        # criticality (D1: for level 3 only validated strong flows count; the all-flow value is kept for gate detection)
+        mode = self.gate_mode
+        cm_all = cm_val = 1
         if st:
             for i in range(S.sh, len(S.t)):
                 if S.g[i] == STRONG:
                     cc = self.crit.get(S.d[i], 1)
-                    if cc > crit_max:
-                        crit_max = cc
+                    if cc > cm_all:
+                        cm_all = cc
+                    if S.v[i] and cc > cm_val:
+                        cm_val = cc
         l3a, l3b = c["l3a"], c["l3b"]
-        smin = max(l3a["strong_floor"], l3a["strong_min"] - (crit_max - 1))
+        probation = t < S.probation_until
+
+        def k_eff(cm: int) -> int:
+            k = max(l3a["strong_floor"], l3a["strong_min"] - (cm - 1))
+            return max(l3a["strong_floor"], (k + 1) // 2) if probation else k
+
         reasons: list[str] = []
-        if smin != l3a["strong_min"] and st:
+        if mode == "validated":
+            crit_max, s_cnt = cm_val, vs
+        else:
+            crit_max, s_cnt = cm_all, st
+        k0 = max(l3a["strong_floor"], l3a["strong_min"] - (crit_max - 1))
+        smin = k_eff(crit_max)
+        if k0 != l3a["strong_min"] and s_cnt:
             reasons.append("CRIT_MODULATED")
-        if t < S.probation_until:
-            half = max(l3a["strong_floor"], (smin + 1) // 2)
-            if half != smin and st:
-                reasons.append("PROBATION")
-            smin = half
+        if smin != k0 and s_cnt:
+            reasons.append("PROBATION")
 
         # required level
         cand: dict[int, list[str]] = {1: [], 2: [], 3: []}
@@ -246,18 +278,36 @@ class Engine:
             cand[2].append("L2_RATIO")
         if dstL >= l2b["dst_min"] and 100 * (stL + wkL) >= l2b["ratio_pct"] * NL:
             cand[2].append("L2_FANOUT")
-        a_cnt = st >= smin and N >= l3a["flows_min"] and 100 * st >= l3a["ratio_pct"] * N
-        b_cnt = stL >= l3b["strong_min"] and 100 * stL >= l3b["ratio_pct"] * NL
+
+        def rule_a(n_, s_, k_):
+            return s_ >= k_ and n_ >= l3a["flows_min"] and 100 * s_ >= l3a["ratio_pct"] * n_
+
+        def rule_b(n_, s_):
+            return s_ >= l3b["strong_min"] and 100 * s_ >= l3b["ratio_pct"] * n_
+
         gate_fail = False
-        if a_cnt or b_cnt:
-            pa = a_cnt and vs >= l3a["valid_min"]
-            pb = b_cnt and vsL >= l3b["valid_min"]
+        if mode == "validated":
+            a_val, b_val = rule_a(nv, vs, smin), rule_b(nvL, vsL)
+            if valid:                       # a new block is decided only on a validated-flow event (I9, see module docstring)
+                if a_val:
+                    cand[3].append("L3_BURST")
+                if b_val:
+                    cand[3].append("L3_SLOW")
+            if not (a_val or b_val):
+                gate_fail = rule_a(N, st, k_eff(cm_all)) or rule_b(NL, stL)
+        elif mode == "off":
+            if rule_a(N, st, smin):
+                cand[3].append("L3_BURST")
+            if rule_b(NL, stL):
+                cand[3].append("L3_SLOW")
+        else:                                # "v1": all-flow counts plus an absolute validated count
+            a_cnt, b_cnt = rule_a(N, st, smin), rule_b(NL, stL)
+            pa, pb = a_cnt and vs >= self.v1_a, b_cnt and vsL >= self.v1_b
             if pa:
                 cand[3].append("L3_BURST")
             if pb:
                 cand[3].append("L3_SLOW")
-            if not (pa or pb):
-                gate_fail = True
+            gate_fail = (a_cnt or b_cnt) and not (pa or pb)
         req = 3 if cand[3] else (2 if cand[2] else (1 if cand[1] else 0))
         reasons += cand[req] if req else []
         if gate_fail:
@@ -332,12 +382,17 @@ class Engine:
                 acts.append(_rec(a, "would_apply"))
         level_after = self._level(S)
 
+        # an automatic level-3 block whose VALIDATED rule passed but that the cap or the breaker withheld (-> block_source suggestion)
+        block_withheld = bool(cand[3]) and eff < 3
+
         # incident bookkeeping (an incident is a run of flagged flows from one source with gaps <= merge_gap)
         opened = False
         gap = c["incident"]["merge_gap_ms"]
         if req >= 1 and (S.inc is None or t - S.inc_last > gap):
             self.n_inc += 1
-            S.inc = {"id": f"i{self.n_inc}", "src": src, "start": t, "last": t, "max_level": 0, "rec": None, "n_flagged": 0}
+            S.inc = {"id": f"i{self.n_inc}", "src": src, "start": t, "last": t, "max_level": 0, "rec": None, "n_flagged": 0,
+                     # D7 incident-level counters, seeded with the short window at the opening event, then +1 per flow of the source
+                     "peak_S": score, "n": N, "n_strong": st, "n_v": nv, "n_vs": vs}
             S.inc_flags = set()
             self.incidents.append(S.inc)
             opened = True
@@ -346,8 +401,20 @@ class Engine:
             S.inc["last"] = t
             if grade:
                 S.inc["n_flagged"] += 1
-        if S.inc is not None and t - S.inc_last <= gap and level_after > S.inc["max_level"]:
-            S.inc["max_level"] = level_after
+        if S.inc is not None and t - S.inc_last <= gap:
+            if not opened:
+                inc = S.inc
+                inc["n"] += 1
+                if grade == STRONG:
+                    inc["n_strong"] += 1
+                if valid:
+                    inc["n_v"] += 1
+                    if grade == STRONG:
+                        inc["n_vs"] += 1
+                if score > inc["peak_S"]:
+                    inc["peak_S"] = score
+            if level_after > S.inc["max_level"]:
+                S.inc["max_level"] = level_after
         if eff >= 2:
             pref = prefix_of(src)
             self.l2_seen.setdefault(pref, {})[src] = t
@@ -364,7 +431,7 @@ class Engine:
                 S.inc_flags.add(f)
                 trig.append(f)
         if trig and S.inc is not None:
-            sug_out = self._suggest(S, src, dst, t, features, crit_max, typ, level_after, bool(flags))
+            sug_out = self._suggest(S, src, dst, t, features, crit_max, typ, level_after, block_withheld, gate_fail)
 
         dec = {"t": t, "src": src, "grade": ("none", "weak", "strong")[grade], "level_before": level_before,
                "level_after": level_after, "actions": acts, "suggestions": sug_out, "reasons": _dedupe(reasons),
@@ -375,15 +442,21 @@ class Engine:
         return dec
 
     # ------------------------------------------------------------------ suggestions
-    def _suggest(self, S: _Src, src: str, dst: str, t: int, features: dict, crit_max: int, typ, level: int, withheld: bool) -> list[dict]:
+    def _suggest(self, S: _Src, src: str, dst: str, t: int, features: dict, crit_max: int, typ, level: int, withheld: bool,
+                 gate_withheld: bool = False) -> list[dict]:
         c = self.cfg
         pref = prefix_of(src)
         seen = self.l2_seen.get(pref, {})
         subnet_sources = sum(1 for s, tt in seen.items() if t - tt <= c["budget"]["window_ms"])
-        ctx = {"level": level, "type": typ, "crit": crit_max, "features": features,
+        inc = S.inc
+        feats = dict(features)       # D7 incident-level evidence features, computed at the suggestion's decision time
+        feats["inc_S"] = inc["peak_S"]
+        feats["inc_strong_pm"] = 1000 * inc["n_strong"] // inc["n"] if inc["n"] else 0
+        feats["inc_valid"] = 1 if (inc["n_vs"] >= 1 and 2 * inc["n_vs"] >= inc["n_v"]) else 0
+        ctx = {"level": level, "type": typ, "crit": crit_max, "features": feats,
                "has_l3": any(a["level"] == 3 for a in S.acts) or bool(S.offences),
                "auto_active": any(a["level"] >= 2 and a["auto"] for a in S.acts),
-               "subnet_sources": subnet_sources, "withheld": withheld}
+               "subnet_sources": subnet_sources, "withheld": withheld, "gate_withheld": gate_withheld}
         ranked = recommend(c, ctx)
         S.inc["rec"] = {"t": t, "ctx": ctx, "ranked": ranked}
         sc = c["suggestions"]

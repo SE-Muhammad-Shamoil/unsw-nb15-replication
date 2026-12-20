@@ -19,6 +19,7 @@ MODEL = ROOT / "ml-service/model"
 PUB = ROOT / "frontend/public/model"
 A, D = "198.51.100.5", "203.0.113.1"
 NO_SLOW = {"l3b": {"strong_min": 10**6}}
+V1 = {"l3_gate": "v1", "l3b": {"strong_min": 8}}
 
 
 def ev(t, src=A, p=0.9, v=True, dst=D, typ=None):
@@ -38,7 +39,16 @@ def handcrafted():
     add("burst_ladder_types", burst(0, n=6, typ="DoS"))
     add("dilution", [ev(1000 * i, p=0.05) for i in range(20)] + burst(30000, n=4, gap=100))
     add("gate_unvalidated", burst(0, n=7, v=False))
-    add("gate_off", burst(0, n=5, v=False), l3a={"valid_min": 0})
+    add("gate_off", burst(0, n=5, v=False), l3_gate="off")
+    add("gate_v1_arm", burst(0, n=7, v=False) + [ev(20_000 + 1000 * i) for i in range(2)], **V1)
+    add("verify_source", burst(0, n=7, v=False), suggestions={"max_open_per_source": 5})
+    victim = ([ev(600_000 * k + 1, src="192.0.2.50") for k in range(4)] + [ev(150_000 * j + 7, src="192.0.2.50", p=0.05) for j in range(22)]
+              + [ev(1000 * i + 3, src="192.0.2.50", v=False, p=0.99) for i in range(1, 400)])
+    add("spoof_victim_flood", sorted(victim, key=lambda o: o["event"]["t"]))
+    add("spoof_victim_flood_v1_arm", sorted(victim, key=lambda o: o["event"]["t"]), **V1)
+    add("crit_validated_only", [ev(1000 * i, v=False) for i in range(6)] + [ev(10_000 + 1000 * i, dst="203.0.113.9") for i in range(3)],
+        criticality={D: 3}, l3a={"strong_min": 5}, **NO_SLOW)
+    add("validated_dilution", [ev(0), ev(1000), ev(2000, p=0.1), ev(3000, p=0.1)] + [ev(4000 + 100 * i, v=False) for i in range(20)])
     add("fanout_l2b", [ev(10000 * i, p=0.5, dst=f"203.0.113.{i + 1}") for i in range(7)])
     add("slow_l3b", [ev(40000 * i, p=0.9, dst=f"203.0.113.{i % 9 + 1}") for i in range(10)])
     add("cap_level2", burst(0, n=6), max_auto_level=2)
@@ -97,7 +107,8 @@ def random_cases(n=64):
     for seed in range(n):
         r = random.Random(7000 + seed)
         ov = {"max_auto_level": r.choice([1, 2, 3, 3, 3]), "windows": {"short_ms": r.choice([30000, 60000, 120000])},
-              "l3a": {"strong_min": r.choice([2, 3, 4, 5]), "ratio_pct": r.choice([40, 60, 70]), "valid_min": r.choice([1, 2])},
+              "l3a": {"strong_min": r.choice([2, 3, 4, 5]), "ratio_pct": r.choice([40, 60, 70])},
+              "l3_gate": r.choice(["validated", "validated", "validated", "off", "v1"]),
               "l2a": {"score_min": r.choice([3, 4, 6])}}
         if r.random() < 0.4:
             ov["protected"] = {"allow_list": [{"entry": "192.0.2.0/24"}], "gateway": ["198.51.100.1"]}
@@ -201,8 +212,12 @@ def rec_cases():
         f = {"N": strong + weak + r.choice([0, 3, 9]), "strong": strong, "weak": weak, "valid_strong": min(strong, r.choice([0, 1, 2, 4])), "S": 0,
              "N_L": strong_l + weak_l + r.choice([0, 5]), "strong_L": strong_l, "weak_L": weak_l, "valid_strong_L": min(strong_l, r.choice([0, 1, 3, 6])), "dst_L": r.choice([1, 2, 6])}
         f["S"] = 2 * strong + weak
+        f["N_v"] = min(f["N"], f["valid_strong"] + r.choice([0, 1, 3])); f["N_vL"] = min(f["N_L"], f["valid_strong_L"] + r.choice([0, 2, 5]))
+        f["inc_S"] = r.choice([0, 1, 2, 3, 4, 7, 8, 12, 16, 30]); f["inc_strong_pm"] = r.choice([0, 50, 100, 299, 300, 450, 600, 1000])
+        f["inc_valid"] = r.choice([0, 1])
         ctx = {"level": r.choice([0, 1, 2, 3]), "type": r.choice(types), "crit": r.choice([1, 2, 3]), "features": f, "has_l3": r.random() < 0.4,
-               "auto_active": r.random() < 0.5, "subnet_sources": r.choice([0, 1, 3, 5]), "withheld": r.random() < 0.3}
+               "auto_active": r.random() < 0.5, "subnet_sources": r.choice([0, 1, 3, 5]), "withheld": r.random() < 0.3,
+               "gate_withheld": r.random() < 0.3}
         cases.append({"name": f"rec_{i:02d}", "ctx": ctx, "expected": recommend(cfg, ctx)})
     return cases
 

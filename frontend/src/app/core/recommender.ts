@@ -15,7 +15,7 @@ export interface CatalogueItem {
 export interface EvidenceTable {
   fitted: boolean;
   score_edges: number[];
-  strong_edges: number[];
+  strong_pm_edges: number[];
   q_permille: number[][][];
 }
 
@@ -42,17 +42,27 @@ export interface Features {
   weak_L: number;
   valid_strong_L: number;
   dst_L: number;
+  N_v: number;
+  N_vL: number;
+}
+
+/** Window features plus the D7 incident-level evidence features. */
+export interface RecFeatures extends Features {
+  inc_S: number;
+  inc_strong_pm: number;
+  inc_valid: number;
 }
 
 export interface RecContext {
   level: number;
   type: string | null;
   crit: number;
-  features: Features;
+  features: RecFeatures;
   has_l3: boolean;
   auto_active: boolean;
   subnet_sources: number;
   withheld: boolean;
+  gate_withheld: boolean;
 }
 
 export interface Recommendation {
@@ -81,13 +91,14 @@ export interface RecCfg {
   recommender: RecommenderConfig;
 }
 
-export function qIncident(cfg: RecCfg, f: Features): number {
+export function evidenceCell(cfg: RecCfg, f: RecFeatures): [number, number, number] {
   const tab = cfg.recommender.evidence_table;
-  const sL = cfg.weights.strong * f.strong_L + cfg.weights.weak * f.weak_L;
-  const i = bucket(tab.score_edges, sL);
-  const j = bucket(tab.strong_edges, f.strong_L);
-  const k = f.valid_strong_L > 0 ? 1 : 0;
-  return tab.q_permille[i][j][k];
+  return [bucket(tab.score_edges, f.inc_S), bucket(tab.strong_pm_edges, f.inc_strong_pm), f.inc_valid ? 1 : 0];
+}
+
+export function qIncident(cfg: RecCfg, f: RecFeatures): number {
+  const [i, j, k] = evidenceCell(cfg, f);
+  return cfg.recommender.evidence_table.q_permille[i][j][k];
 }
 
 function reasonText(cfg: RecCfg, ctx: RecContext): string {
@@ -118,6 +129,7 @@ export function recommend(cfg: RecCfg, ctx: RecContext): Recommendation[] {
       case 'upstream': ok = typ === 'DoS' && ctx.level >= 2; break;
       case 'extend_block': ok = ctx.has_l3 && f.valid_strong_L >= 3; break;
       case 'block_source': ok = ctx.withheld; break;
+      case 'verify_source': ok = !!ctx.gate_withheld; break;
       case 'block_subnet': ok = ctx.subnet_sources >= 3; break;
       case 'isolate_host': ok = ctx.crit >= 2 && typ !== null && rc.type_isolate.includes(typ) && f.valid_strong >= 3; break;
       case 'dismiss': ok = q < rc.dismiss_q_permille || onlyWeak; break;
