@@ -18,9 +18,10 @@
 | 2026-12-20 | Hold the build phases until the UI direction is chosen | User instruction |
 | 2026-12-20 | **UI = Direction C "Ops product" (v2); product name "Flowwatch"**. Spec: `docs/handoff/01_ui_design_DECISION.md`. Built by a execution assistant session | User confirmed in chat |
 | 2026-12-20 | **Paper 1 design approved** (`docs/handoff/02_paper1_design_DECISION.md`): calibrated, abstaining, type-aware detector; 4 iterations + frozen confirmatory run; full data with learning curve; seeds dev 100-102 / confirm 0-9; ~260 fits | User approved |
+| 2026-12-21 | **Paper format = IEEE** (IEEEtran / `ieeeaccess` class); AWS account exists (logged in on the user's Firefox) | User instruction |
 
 ## Open questions
 - Real deadline (stated 2026-12-19 has passed).
-- Template: ask Sir whether he mandates a template other than IEEE Access (design note's first choice, scope/fees unverified).
+- Template: IEEE chosen by the user (2026-12-21); journal scope/fees of IEEE Access still unverified.
 - AWS account and budget (free tier t3.micro vs t3.small).
 - Which UNSW features can a live flow exporter honestly reproduce? (Phase 3, design assistant.)

@@ -22,8 +22,8 @@ Last updated: 2026-12-20 (late). Usage limit reached; four execution assistant s
 | 9 | Final README, evidence screenshots, viva update | waiting | |
 
 ## Open items for the user
-1. Create the AWS account (and a key pair when asked). Nothing else is required of you yet. design assistant design sessions were told to decide themselves, so you do not need to talk to them.
-2. Ask Sir whether he mandates a paper template other than IEEE Access.
+1. (account done) Create the EC2 key pair and launch the instance when the runbook is ready; or approve me to do it. Nothing else is required of you yet. design assistant design sessions were told to decide themselves, so you do not need to talk to them.
+2. (done) Paper format: IEEE.
 3. Confirm the real capstone deadline (the brief said 2026-12-19).
 4. After the AWS account exists: I prepare Ansible/deploy. Also: Sudo steps for live capture will be listed in `docs/handoff/03_live_build_NOTES.md`.
 5. Tell me when to push to GitHub (repo is public; nothing has been pushed since the work started).
