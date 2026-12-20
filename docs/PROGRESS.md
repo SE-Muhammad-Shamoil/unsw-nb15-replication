@@ -29,6 +29,7 @@ Last updated: 2026-12-20 (late). Usage limit reached; four execution assistant s
 5. Tell me when to push to GitHub (repo is public; nothing has been pushed since the work started).
 
 ## Log (newest first)
+- 2026-12-21: limit reset; four sessions resumed (`p1-dev-runs` has its 48 learning-curve and 84 dev runs on disk; `p2-build-a`, `livecap-build-a`, `frontend-switch` restarted from scratch). Answers given: Paper 1 dev gates use VAL of dev seeds only; imbalance gate first, then tuning.
 - 2026-12-20 (late): all work committed locally in 4 commits on `main` (`develop` aligned, nothing pushed). Four execution assistant sessions started: `p1-dev-runs`, `frontend-switch`, `p2-build-a`, `livecap-build-a`. Their changes are NOT committed; review and commit when each reports. Usage limit hit: resume by reading this file.
 - 2026-12-20: Decisions delegated to the main chat. Started in parallel: live-capture design, Paper 2 design (design assistant, deciding on their own), PHP backend build (execution assistant), alongside the Paper 1 prep build.
 - 2026-12-20: Paper 1 design approved; execution assistant session started for steps 0-2.
