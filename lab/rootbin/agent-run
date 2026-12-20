@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Starts the Flowwatch capture agent as YOUR user with ONLY CAP_NET_RAW (see scripts/live-agent.sh).
+# Usage: sudo /usr/local/lib/ids-lab/agent-run [agent options]
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "run through sudo" >&2; exit 1; }
+uid="${SUDO_UID:-}"; gid="${SUDO_GID:-}"
+{ [ -n "$uid" ] && [ "$uid" != 0 ] && [ -n "$gid" ]; } || { echo "needs sudo from a normal user" >&2; exit 1; }
+agent="@PROJECT@/capture-agent/flowagent.py"
+exec setpriv --reuid="$uid" --regid="$gid" --init-groups \
+  --inh-caps=+net_raw --ambient-caps=+net_raw --bounding-set=-all,+net_raw --no-new-privs \
+  env PYTHONDONTWRITEBYTECODE=1 python3 -I "$agent" "$@"

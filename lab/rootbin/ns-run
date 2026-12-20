@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Runs a command INSIDE the lab namespace flowlab-a as YOUR user (never root). The namespace has no route out.
+# Usage: sudo /usr/local/lib/ids-lab/ns-run COMMAND ARGS...
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "run through sudo" >&2; exit 1; }
+uid="${SUDO_UID:-}"; gid="${SUDO_GID:-}"
+{ [ -n "$uid" ] && [ "$uid" != 0 ] && [ -n "$gid" ]; } || { echo "needs sudo from a normal user" >&2; exit 1; }
+ip netns list | grep -qw flowlab-a || { echo "lab not up: run netns_up.sh first" >&2; exit 1; }
+exec ip netns exec flowlab-a setpriv --reuid="$uid" --regid="$gid" --init-groups --bounding-set=-all --no-new-privs -- "$@"

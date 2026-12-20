@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Records the LAB interface only (fl-h), headers only (96 bytes), into the project's results/live/pcaps/ folder.
+# Usage: sudo /usr/local/lib/ids-lab/lab-tcpdump OUTPUT.pcap [SECONDS<=3600]
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "run through sudo" >&2; exit 1; }
+base="@PROJECT@/results/live/pcaps/"
+out="${1:-}"; secs="${2:-600}"
+case "$out" in "$base"*.pcap) ;; *) echo "output must be $base<name>.pcap" >&2; exit 1;; esac
+case "$out" in *..*) echo "no .. in path" >&2; exit 1;; esac
+case "$secs" in ''|*[!0-9]*) echo "seconds must be a number" >&2; exit 1;; esac
+[ "$secs" -ge 1 ] && [ "$secs" -le 3600 ] || { echo "seconds must be 1..3600" >&2; exit 1; }
+ip link show fl-h >/dev/null 2>&1 || { echo "lab interface fl-h not found: lab not up" >&2; exit 1; }
+user="$(getent passwd "${SUDO_UID:-0}" | cut -d: -f1)"
+[ -n "$user" ] && [ "$user" != root ] || { echo "needs sudo from a normal user" >&2; exit 1; }
+exec timeout "$secs" tcpdump -n -U -i fl-h -s 96 -Z "$user" -w "$out"
