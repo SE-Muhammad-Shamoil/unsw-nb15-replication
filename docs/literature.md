@@ -25,7 +25,7 @@ FULL TEXT so far: the target paper, arXiv:2108.12732 and arXiv:2611.36399.
 
 ## What exists (mixed read levels — see table; the Computers & Security paper is still SNIPPET level)
 
-- Duplicate/leakage problems in UNSW-NB15 are already reported by several sources; our own counts (67,601 train and 26,387 test exact duplicates; 940 test rows identical to a train row) are first-hand and can be cited as ours.
+- Duplicate/leakage problems in UNSW-NB15 are already reported by several sources; our own counts (74,072 train and 28,380 test exact duplicates; 8,245 test rows identical to a train row; corrected 2026-12-20, see `docs/LOG.md`) are first-hand and can be cited as ours.
 - Protocol inflation from validation-split choices has a 2026 journal study.
 - TTL features (`sttl`, `dttl`, `ct_state_ttl`) dominating UNSW-NB15 predictions, with a single TTL feature nearly matching the full feature set, was reported by Sarhan et al. (arXiv:2108.12732; read in full). Their cause is a stated belief about testbed design, not a tested result.
 - Campaign-level (ELOOCV) evaluation on the full 2.5M-row UNSW-NB15 shows large drops from 70/30 splits, especially multiclass (arXiv:2611.36399; read in full, preprint).

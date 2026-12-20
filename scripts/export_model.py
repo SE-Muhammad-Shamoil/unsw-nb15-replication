@@ -1,6 +1,6 @@
 """Export the light demo model (shallow XGBoost, Protocol B seed 0) to JSON plus golden outputs.
 
-Writes backend/model/light_model.json (preprocessing + trees) and backend/model/golden.json
+Writes ml-service/model/light_model.json (preprocessing + trees) and ml-service/model/golden.json
 (200 raw test flows with the ORIGINAL library's probabilities). Both the Python scorer and the
 TypeScript scorer are tested against golden.json in CI.
 """
@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from ids import data  # noqa: E402
 
-OUT = ROOT / "backend" / "model"
+OUT = ROOT / "ml-service" / "model"
 OUT.mkdir(parents=True, exist_ok=True)
 SEED = 0
 N_TREES, DEPTH, N_GOLDEN = 50, 4, 200

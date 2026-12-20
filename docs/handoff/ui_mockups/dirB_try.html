@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction B · Timetable · Try it</title><meta name="color-scheme" content="light dark">
+<script>(function(){var r=document.documentElement,k='mockup-theme',s=null;try{s=localStorage.getItem(k)}catch(e){}
+r.dataset.theme=s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+document.addEventListener('click',function(e){var b=e.target.closest('[data-theme-toggle]');if(!b)return;var n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem(k,n)}catch(e){}});})();</script>
+<style>
+/* B · Timetable: Swiss print grid, departure-board table, FT-style charts.
+   Black and white with one signal red. Review is shown by hatching, never by a third colour. No boxes, no radius: structure comes from rules and alignment. */
+:root{--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;--paper:#FFFFFF;--ink:#111111;--muted:#555555;--hair:#D4D4D4;--tint:#F2F2F2;--red:#D70F0D;--band:#D70F0D;--band-ink:#FFFFFF;color-scheme:light}
+[data-theme=dark]{--paper:#111111;--ink:#F0F0F0;--muted:#A8A8A8;--hair:#363636;--tint:#1C1C1C;--red:#FF5544;--band:#D70F0D;--band-ink:#FFFFFF;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}.num{font-variant-numeric:tabular-nums}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mast{display:flex;align-items:baseline;gap:28px;padding:14px 40px 12px;border-top:8px solid var(--ink);border-bottom:1px solid var(--ink)}
+.name{font-weight:700;font-size:18px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.mast nav{display:flex;gap:18px;flex-wrap:wrap}.mast nav a{color:var(--ink);text-decoration:none}.mast nav a:hover{text-decoration:underline}
+.mast nav a[aria-current=page]{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.txtbtn{font:inherit;color:var(--ink);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.mast .txtbtn{margin-left:auto}
+.liveband{display:flex;align-items:center;gap:16px;padding:0 40px;max-height:0;overflow:hidden;background:var(--band);color:var(--band-ink);transition:max-height .25s ease-out,padding .25s ease-out}
+.liveband b{font-size:15px;letter-spacing:.08em;text-transform:uppercase}.liveband .txtbtn{color:var(--band-ink);margin-left:auto;font-weight:700}
+[data-mode=live] .liveband{max-height:60px;padding:12px 40px}
+main{padding:36px 40px 64px;max-width:1360px}
+.r1{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:end;margin-bottom:36px}
+h1{grid-column:1/6;font-size:48px;line-height:1;font-weight:700;letter-spacing:-.03em}
+.src{grid-column:6/-1}.lbl{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.modebtn{font:inherit;color:var(--ink);background:none;border:0;padding:4px 0;margin-right:22px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.modebtn::before{content:"";width:13px;height:13px;border:2px solid var(--ink);flex:none}.modebtn[aria-checked=true]::before{background:var(--ink)}.modebtn[aria-checked=true]{font-weight:700}
+[data-mode=live] .modebtn[data-mode=live]::before{background:var(--red);border-color:var(--red)}
+.srcnote{color:var(--muted);font-size:14px;margin-top:6px}
+.figs{display:grid;grid-template-columns:repeat(5,1fr);column-gap:24px;border-top:2px solid var(--ink);padding-top:8px;margin-bottom:48px}
+.figs b{display:block;font-size:56px;line-height:1.05;font-weight:700;letter-spacing:-.03em}.figs .lbl{margin:0}.figs .atk{color:var(--red)}
+.bump{animation:up .3s ease-out}@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.r2{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}.board{grid-column:1/9}.aside{grid-column:9/-1;display:flex;flex-direction:column;gap:40px}
+.sh{display:flex;align-items:baseline;gap:16px;border-top:2px solid var(--ink);padding-top:8px;margin-bottom:12px}.sh h2{font-size:15px;font-weight:700}.sh .ctrl{margin-left:auto}
+.key{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}.key i{width:11px;height:11px;display:inline-block;margin-left:8px}.k-a{background:var(--red)}
+.k-r,.flows tr.review .c-v::before{background:repeating-linear-gradient(45deg,var(--ink) 0 1.5px,transparent 1.5px 4px);outline:1px solid var(--ink);outline-offset:-1px}
+table.flows{width:100%;border-collapse:collapse}.flows .c-no,.flows .c-proto,.flows .c-bytes{display:none}
+.flows th{text-align:left;font-size:13px;font-weight:700;padding:0 12px 6px 0;border-bottom:1px solid var(--ink)}.flows th.c-p{text-align:right;padding-right:0}
+.flows td{padding:0 12px 0 0;height:38px;border-bottom:1px solid var(--hair);white-space:nowrap}.flows td.c-p{text-align:right;padding-right:0;font-weight:700}
+.flows td.c-time{color:var(--muted)}.flows td.c-v{font-weight:700}.flows td.c-v::before{content:"";display:inline-block;width:11px;height:11px;margin-right:8px;vertical-align:-1px}
+.flows tr.attack .c-v,.flows tr.attack .c-p{color:var(--red)}.flows tr.attack .c-v::before{background:var(--red)}
+.flows tbody tr{cursor:pointer}.flows tbody tr:hover,.flows tbody tr[aria-selected=true]{background:var(--tint)}
+.flows tr.new td{animation:slot .35s ease-out}@keyframes slot{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.dek{color:var(--muted);font-size:14px;margin-bottom:10px}.dek b{color:var(--ink)}
+#spark{width:100%;height:auto;display:block;overflow:visible}.sp-band{fill:url(#hatch)}.sp-hatch{stroke:var(--ink);stroke-width:1;opacity:.45}.sp-th{stroke:var(--ink);stroke-width:.75}.sp-axis{stroke:var(--ink)}
+.sp-lbl{font:11px var(--sans);fill:var(--muted)}.sp-line{fill:none;stroke:var(--ink);stroke-width:1.6}.sp-dot{fill:var(--ink)}.sp-dot.attack{fill:var(--red)}
+.brow{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;height:26px;font-size:14px}.brow .btrack{display:block}
+.bfill{display:block;height:13px;background:var(--ink);transition:width .4s ease-out;min-width:0}.brow{grid-template-columns:120px minmax(0,1fr) 30px}.bcount{font-weight:700;text-align:right}.brow.zero{color:var(--muted)}
+#scrim{position:fixed;inset:0;background:color-mix(in srgb,var(--paper) 60%,transparent);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}.drawer-open #scrim{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--paper);border-left:2px solid var(--ink);z-index:30;padding:24px 28px;overflow:auto;transform:translateX(100%);visibility:hidden;transition:transform .3s ease-out,visibility 0s .3s}
+#drawer[data-open=true]{transform:none;visibility:visible;transition:transform .3s ease-out}#drawer .sh{border-top:0;padding-top:0}#drawer h2{font-size:24px;letter-spacing:-.02em}#drawer .txtbtn{margin-left:auto}
+.kv{width:100%;border-collapse:collapse;font-size:14px}.kv th{text-align:left;font-weight:400;color:var(--muted);padding:6px 12px 6px 0;border-bottom:1px solid var(--hair);width:44%}.kv td{padding:6px 0;border-bottom:1px solid var(--hair)}
+.v-attack{color:var(--red);font-weight:700}.v-review,.v-normal{font-weight:700}
+h4,h3{font-size:13px;font-weight:700;margin:24px 0 8px}.act{font-size:15px}.dactions{display:flex;gap:10px;margin-top:20px}
+.btn{font:inherit;font-size:14px;color:var(--ink);background:none;border:1.5px solid var(--ink);border-radius:0;padding:7px 14px;cursor:pointer}.btn:hover,.btn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.btn.primary{background:var(--ink);color:var(--paper)}.btn.danger{background:var(--band);border-color:var(--band);color:var(--band-ink)}
+.wrow{line-height:1.2;display:grid;grid-template-columns:150px 1fr 50px;gap:10px;align-items:center;min-height:26px;font-size:14px}.wval{text-align:right;font-variant-numeric:tabular-nums}
+.wtrack{position:relative;height:13px}.wfill{position:absolute;top:0;bottom:0;transition:left .3s ease-out,width .3s ease-out}.wfill.pos{background:var(--red)}.wfill.neg{background:var(--muted)}
+#why .wtrack::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:1px;background:var(--ink)}
+dialog{border:2px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);padding:24px;max-width:460px}dialog::backdrop{background:color-mix(in srgb,var(--paper) 70%,transparent)}
+dialog h3{font-size:22px;letter-spacing:-.02em;margin:0 0 12px}dialog p{margin-bottom:8px}dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+/* try */
+.src .presets{display:flex;flex-wrap:wrap;gap:8px}
+.tr .inputs{grid-column:1/6}.tr .answer{grid-column:7/-1}
+.fld{padding:12px 0;border-bottom:1px solid var(--hair)}.fld label{display:flex;justify-content:space-between;align-items:baseline}.fl{font-weight:700}.fv{font-variant-numeric:tabular-nums;font-weight:700}.fh{display:block;color:var(--muted);font-size:13px}
+input[type=range]{width:100%;height:26px;background:transparent;-webkit-appearance:none;appearance:none;margin:4px 0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink)}input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;background:var(--ink);border:0;border-radius:0;margin-top:-10px}input[type=range]::-moz-range-thumb{width:14px;height:22px;background:var(--ink);border:0;border-radius:0}
+.vline{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+#verdict{font-size:76px;line-height:.95;font-weight:700;letter-spacing:-.04em}[data-v=attack] #verdict{color:var(--red)}
+.pbig{text-align:right}#ptext{display:block;font-size:56px;line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.pbig small{font-size:13px;color:var(--muted)}
+.flip{animation:up .25s ease-out}
+.gauge{margin-bottom:6px}.g-track{position:relative;display:flex;height:16px;border-bottom:2px solid var(--ink)}.z{height:100%}.z-n{width:30%}.z-r{width:40%;background:repeating-linear-gradient(45deg,var(--ink) 0 1px,transparent 1px 5px);opacity:.5}.z-a{width:30%;background:var(--red);opacity:.18}
+.g-mark{position:absolute;bottom:-8px;left:calc(var(--p)*1%);width:3px;height:30px;margin-left:-1.5px;background:var(--ink);transition:left .4s ease-out}
+.g-scale{position:relative;height:20px;margin-top:10px;font-size:12px;color:var(--muted)}.g-scale span{position:absolute;transform:translateX(-50%)}.g-scale span:first-child{transform:none}.g-scale span:last-child{transform:translateX(-100%)}
+.sentence{font-size:19px;line-height:1.4;margin:18px 0 6px;max-width:44ch}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:24px}.atype{font-size:22px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+.trow{display:grid;grid-template-columns:120px 1fr 40px;gap:8px;align-items:center;height:22px;font-size:13px}.tfill{display:block;height:9px;background:var(--ink);transition:width .3s ease-out}.tpct{text-align:right;font-variant-numeric:tabular-nums}.muted{color:var(--muted)}
+@media (max-width:960px){.mast,main{padding-left:20px;padding-right:20px}[data-mode=live] .liveband{padding:12px 20px}.r1>*,.board,.aside,.tr .inputs,.tr .answer{grid-column:1/-1!important}.src{margin-top:20px}.aside{margin-top:40px}.figs{grid-template-columns:repeat(3,1fr);row-gap:16px}.tr .answer{order:-1;margin-bottom:40px}}
+@media (max-width:560px){.mast{flex-wrap:wrap;gap:8px 16px}.mast nav{order:3;width:100%;gap:14px}h1{font-size:38px}.figs{grid-template-columns:1fr 1fr}.figs b{font-size:42px}.flows .c-src,.flows .c-time,.flows .c-dst{display:none}.key{display:none}
+#verdict{font-size:52px}#ptext{font-size:40px}.cols2{grid-template-columns:1fr}.wrow{grid-template-columns:118px 1fr 44px}.liveband span{font-size:13px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+</style></head>
+<body data-mode="mock"><header class="mast"><a class="name" href="#">Flowwatch</a><nav aria-label="Main"><a href="#">Overview</a><a href="dirB_try.html" aria-current=page>Try a flow</a><a href="dirB_live.html">Live</a><a href="#">Prevention</a><a href="#">Alerts</a><a href="#">Results</a><a href="#">Method</a></nav><button class="txtbtn" type="button" data-theme-toggle>Light / dark</button></header>
+<div class="liveband" role="status"><b>Live</b><span>Capturing on this PC, interface wlan0. Metadata only, kept on this machine.</span><button class="txtbtn" id="stopLive" type="button">Stop</button></div>
+<main><div class="r1"><h1>Try a flow</h1><div class="src"><span class="lbl">Start from a recorded flow</span><div class="presets"><button class="btn preset" type="button" data-p="web" aria-pressed="false">Web page load</button><button class="btn preset" type="button" data-p="dns" aria-pressed="false">DNS lookup</button><button class="btn preset" type="button" data-p="scan" aria-pressed="false">Port scan</button><button class="btn preset" type="button" data-p="flood" aria-pressed="false">SYN flood</button><button class="btn preset" type="button" data-p="exp" aria-pressed="false">Exploit attempt</button><button class="btn preset" type="button" data-p="gray" aria-pressed="false">Unclear one</button></div><p class="srcnote">Recorded as <b id="truth">-</b>. The model does not see this label.</p></div></div>
+<div class="r2 tr"><section class="inputs" aria-label="Flow fields"><div class="sh"><h2>Fields</h2></div><div id="sliders"></div></section>
+<section class="answer" aria-live="polite"><div class="sh"><h2>Answer</h2></div><div class="vline"><span id="verdict">Needs review</span><span class="pbig"><span id="ptext">50%</span><small>probability of attack</small></span></div>
+<div id="gauge" class="gauge" style="--p:50"><div class="g-track" aria-hidden="true"><span class="z z-n"></span><span class="z z-r"></span><span class="z z-a"></span><span class="g-mark"></span></div><div class="g-scale" aria-hidden="true"><span style="left:0">0</span><span style="left:30%">30</span><span style="left:70%">70</span><span style="left:100%">100</span></div></div><p id="sentence" class="sentence"></p>
+<div class="cols2"><div><h3>Type</h3><p id="atype" class="atype">-</p><div id="alts"></div></div><div><h3>Response</h3><p id="policy"></p></div></div>
+<h3>What moved the score</h3><div id="why" class="why"></div><p class="dek">Bars to the right push toward attack, to the left toward normal.</p></section></div></main>
+<script>
+/* Mockup engine: a toy scorer so sliders respond. It is NOT the trained model; the real app calls the model. */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LO = 0.30, HI = 0.70;
+  const F = [
+    { k: 'dur', l: 'Duration', help: 'How long the connection lasted', log: [0.0001, 60], unit: 's' },
+    { k: 'sbytes', l: 'Bytes sent', help: 'Bytes sent by the source', log: [20, 1e6], unit: 'B' },
+    { k: 'dbytes', l: 'Bytes returned', help: 'Bytes sent back by the target', log: [1, 1e6], unit: 'B' },
+    { k: 'rate', l: 'Packets per second', help: 'How fast packets arrived', log: [1, 200000], unit: '/s' },
+    { k: 'sttl', l: 'Source TTL', help: 'Time-to-live set by the sender', lin: [0, 255, 1], unit: '' },
+    { k: 'ct_state_ttl', l: 'State + TTL count', help: 'Recent connections with the same state and TTL', lin: [0, 6, 1], unit: '' },
+    { k: 'ct_srv_dst', l: 'Same-service count', help: 'Recent connections to the same service and host', lin: [1, 60, 1], unit: '' },
+  ];
+  const PRE = {
+    web:   { name: 'Web page load', truth: 'Normal', v: { dur: 0.8, sbytes: 1800, dbytes: 24000, rate: 40, sttl: 62, ct_state_ttl: 2, ct_srv_dst: 3 } },
+    dns:   { name: 'DNS lookup', truth: 'Normal', v: { dur: 0.002, sbytes: 74, dbytes: 140, rate: 500, sttl: 31, ct_state_ttl: 2, ct_srv_dst: 2 } },
+    scan:  { name: 'Port scan', truth: 'Reconnaissance', v: { dur: 0.001, sbytes: 44, dbytes: 1, rate: 1000, sttl: 254, ct_state_ttl: 1, ct_srv_dst: 40 } },
+    flood: { name: 'SYN flood', truth: 'DoS', v: { dur: 0.0002, sbytes: 40, dbytes: 1, rate: 90000, sttl: 254, ct_state_ttl: 1, ct_srv_dst: 55 } },
+    exp:   { name: 'Exploit attempt', truth: 'Exploits', v: { dur: 2.4, sbytes: 9800, dbytes: 380, rate: 90, sttl: 254, ct_state_ttl: 1, ct_srv_dst: 6 } },
+    gray:  { name: 'Unclear one', truth: 'Normal', v: { dur: 0.35, sbytes: 600, dbytes: 900, rate: 300, sttl: 254, ct_state_ttl: 2, ct_srv_dst: 5 } },
+  };
+  const NICE = { dur: ['the connection was extremely short', 'the connection lasted a normal time'], sbytes: ['the sender pushed a lot of data', 'the sender sent little data'], dbytes: ['the target sent almost nothing back', 'the target answered with plenty of data'], rate: ['packets arrived very fast', 'the packet rate was ordinary'], sttl: ['the sender TTL looks like a crafted packet', 'the sender TTL looks like an ordinary host'], ct_state_ttl: ['the connection state pattern is unusual', 'the connection state pattern is common'], ct_srv_dst: ['the same service was hit many times in a row', 'few repeated hits on the same service'] };
+  const sig = (x) => 1 / (1 + Math.exp(-x));
+  function score(v) {
+    const a = Math.log(v.rate), b = Math.log(v.sbytes), c = Math.log(v.dbytes + 1), d = Math.log(v.dur);
+    const con = {
+      rate: 0.3 * (a - 6.2), sttl: 2.3 * sig((v.sttl - 150) / 22) - 1.0, ct_state_ttl: 0.25 * (v.ct_state_ttl - 2),
+      ct_srv_dst: 0.075 * (v.ct_srv_dst - 8), dbytes: -0.33 * (c - 6), sbytes: 0.3 * (b - 6), dur: -0.05 * (d + 1.5),
+    };
+    const z = -0.2 + Object.values(con).reduce((s, x) => s + x, 0);
+    return { p: sig(z), con };
+  }
+  function types(v) {
+    const a = Math.log(v.rate), b = Math.log(v.sbytes), c = Math.log(v.dbytes + 1);
+    const s = {
+      DoS: 1.5 * (a - 8), Reconnaissance: 0.16 * (v.ct_srv_dst - 20) - 0.3 * c + 1 - 0.8 * Math.max(0, a - 8), Exploits: 0.5 * (b - 7) - 0.25 * (c - 6) + (v.sttl > 200 ? 0.4 : -0.6),
+      Generic: (v.sttl > 200 ? 0.5 : -1) - 0.2 * (b - 4.5) - 0.1 * c, Fuzzers: 0.45 * v.ct_state_ttl - 1.2, Backdoor: -2.2, Worms: -2.6,
+    };
+    const e = Object.entries(s).map(([k, x]) => [k, Math.exp(x)]); const sum = e.reduce((q, r) => q + r[1], 0);
+    return e.map(([k, x]) => [k, x / sum]).sort((x, y) => y[1] - x[1]).slice(0, 3);
+  }
+  const fromSlider = (f, s) => (f.log ? f.log[0] * Math.pow(f.log[1] / f.log[0], s / 100) : +s);
+  const toSlider = (f, v) => (f.log ? 100 * Math.log(v / f.log[0]) / Math.log(f.log[1] / f.log[0]) : v);
+  const show = (f, v) => { if (f.k === 'dur') return v < 1 ? (v * 1000).toFixed(v < 0.01 ? 2 : 0) + ' ms' : v.toFixed(2) + ' s'; if (f.unit === 'B') return Math.round(v).toLocaleString('en-US') + ' B'; if (f.k === 'rate') return Math.round(v).toLocaleString('en-US') + ' /s'; return Math.round(v); };
+
+  const cur = {};
+  const box = $('#sliders');
+  box.innerHTML = F.map((f) => `<div class="fld"><label for="s-${f.k}"><span class="fl">${f.l}</span><output class="fv num" id="o-${f.k}"></output></label><input id="s-${f.k}" type="range" data-k="${f.k}" min="${f.log ? 0 : f.lin[0]}" max="${f.log ? 100 : f.lin[1]}" step="${f.log ? 0.5 : f.lin[2]}"><small class="fh">${f.help}</small></div>`).join('');
+
+  let shown = null;
+  function render(animate = true) {
+    const { p, con } = score(cur); const v = p >= HI ? 'attack' : p >= LO ? 'review' : 'normal';
+    const t = types(cur);
+    const g = $('#gauge'); g.style.setProperty('--p', (p * 100).toFixed(1)); g.dataset.v = v;
+    const arc = $('#arc'); if (arc) { const L = arc.getTotalLength ? arc.getTotalLength() : 1; arc.style.strokeDasharray = L; arc.style.strokeDashoffset = L * (1 - p); }
+    document.body.dataset.v = v;
+    const word = v === 'attack' ? 'Attack' : v === 'review' ? 'Needs review' : 'Normal';
+    const vt = $('#verdict'); if (vt.textContent !== word) { vt.textContent = word; if (!RM) { vt.classList.remove('flip'); void vt.offsetWidth; vt.classList.add('flip'); } }
+    $('#ptext').textContent = p > 0.995 ? '>99%' : p < 0.005 ? '<1%' : Math.round(p * 100) + '%';
+    const at = $('#atype'); at.textContent = v === 'normal' ? 'Not an attack' : (v === 'review' ? 'Maybe ' : '') + t[0][0];
+    $('#alts').innerHTML = v === 'normal' ? '<span class="muted">Not classified: the flow looks normal.</span>' : t.map(([k, q]) => `<div class="trow"><span class="tname">${k}</span><span class="ttrack"><i class="tfill" style="width:${(q * 100).toFixed(0)}%"></i></span><span class="tpct num">${Math.round(q * 100)}%</span></div>`).join('');
+    const ents = Object.entries(con); const mx = Math.max(0.8, ...ents.map((e) => Math.abs(e[1])));
+    const wy = $('#why');
+    if (!wy.children.length) wy.innerHTML = ents.map(([k]) => `<div class="wrow" data-k="${k}"><span class="wname">${F.find((f) => f.k === k).l}</span><span class="wtrack"><i class="wfill"></i></span><span class="wval num"></span></div>`).join('');
+    ents.forEach(([k, x]) => { const r = wy.querySelector(`[data-k="${k}"]`), f = r.querySelector('.wfill'); const w = Math.min(50, Math.abs(x) / mx * 50); f.style.width = w + '%'; f.style.left = x >= 0 ? '50%' : (50 - w) + '%'; f.className = 'wfill ' + (x >= 0 ? 'pos' : 'neg'); r.querySelector('.wval').textContent = (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2); });
+    const top = ents.slice().sort((a, b) => (p >= 0.5 ? b[1] - a[1] : a[1] - b[1]));
+    const reasons = top.slice(0, 2).map(([k, x]) => NICE[k][x >= 0 ? 0 : 1]);
+    $('#sentence').textContent = v === 'attack' ? `Flagged because ${reasons[0]} and ${reasons[1]}.` : v === 'review' ? `The signals disagree: ${NICE[top[0][0]][top[0][1] >= 0 ? 0 : 1]}, but ${NICE[top[top.length - 1][0]][top[top.length - 1][1] >= 0 ? 0 : 1]}. A person should look at this one.` : `Looks normal because ${reasons[0]} and ${reasons[1]}.`;
+    const js = $('#json'); if (js) js.textContent = JSON.stringify({ verdict: v, probability: +p.toFixed(3), band: [LO, HI], attack_type: v === 'normal' ? null : t[0][0], type_probabilities: Object.fromEntries(t.map(([k, q]) => [k, +q.toFixed(2)])), top_contributions: ents.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3).map(([k, x]) => ({ feature: k, value: +cur[k].toPrecision(3), contribution: +x.toFixed(2) })), action: v === 'attack' ? (p >= 0.95 ? 'block_15m' : p >= 0.8 ? 'rate_limit' : 'log') : 'none', dry_run: true }, null, 2);
+    $('#policy').textContent = v === 'normal' ? 'Nothing.' : v === 'review' ? 'Nothing automatic. Held for an analyst.' : p >= 0.95 ? 'Would block the source for 15 minutes. Dry run: logged, not enforced.' : p >= 0.8 ? 'Would rate-limit the source. Dry run: logged, not enforced.' : 'Would keep logging this source.';
+  }
+  function load(key) {
+    const pr = PRE[key]; F.forEach((f) => { cur[f.k] = pr.v[f.k]; });
+    document.querySelectorAll('.preset').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === key));
+    $('#truth').textContent = pr.truth; sync(); render();
+  }
+  function sync() { F.forEach((f) => { $('#s-' + f.k).value = toSlider(f, cur[f.k]); $('#o-' + f.k).textContent = show(f, cur[f.k]); }); }
+  box.addEventListener('input', (e) => { const k = e.target.dataset.k; if (!k) { return; } const f = F.find((x) => x.k === k); cur[k] = fromSlider(f, e.target.value); $('#o-' + k).textContent = show(f, cur[k]); document.querySelectorAll('.preset').forEach((b) => b.setAttribute('aria-pressed', 'false')); $('#truth').textContent = 'Edited by you'; render(); });
+  document.querySelectorAll('.preset').forEach((b) => b.addEventListener('click', () => load(b.dataset.p)));
+  load('gray');
+})();
+
+</script></body></html>

@@ -8,7 +8,7 @@ PY=".venv/bin/python"
 [ -d frontend/node_modules ] || (cd frontend && npm ci)
 
 echo "Starting backend on http://127.0.0.1:5000 ..."
-(cd backend && "../$PY" app.py) &
+(cd ml-service && "../$PY" app.py) &
 BACK=$!
 trap 'echo; echo "Stopping..."; kill $BACK 2>/dev/null || true; kill $FRONT 2>/dev/null || true' EXIT INT TERM
 

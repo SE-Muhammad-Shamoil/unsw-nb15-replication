@@ -1,0 +1,283 @@
+{
+ "machine": {
+  "cpu_count": 12,
+  "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+  "n_jobs": 6,
+  "loadavg_at_start": [
+   2.28173828125,
+   2.2705078125,
+   2.10498046875
+  ],
+  "mem_total_gb": 7.5048,
+  "mem_available_gb_at_start": 2.400648
+ },
+ "split": "Protocol A, seed 100, full data, FIT = 60% of official train",
+ "configs": {
+  "prepare_only": {
+   "label": "prepare_only",
+   "returncode": 0,
+   "wall_seconds": 3.8887286969984416,
+   "prepare_seconds": 1.1013963549921755,
+   "n_fit": 105204,
+   "n_features": 192,
+   "peak_rss_mb": 979.8359375
+  },
+  "gaussian_nb/multi": {
+   "label": "gaussian_nb/multi",
+   "returncode": 0,
+   "wall_seconds": 5.461918567001703,
+   "prepare_seconds": 1.030079026997555,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 1.606195877000573,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 981.73828125
+  },
+  "decision_tree/multi": {
+   "label": "decision_tree/multi",
+   "returncode": 0,
+   "wall_seconds": 5.740727488999255,
+   "prepare_seconds": 1.1316153070074506,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 1.841212412007735,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 983.27734375
+  },
+  "mlp/multi": {
+   "label": "mlp/multi",
+   "returncode": 0,
+   "wall_seconds": 30.97360428298998,
+   "prepare_seconds": 1.1598627879866399,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 26.922923268997693,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 982.5
+  },
+  "xgboost/bin": {
+   "label": "xgboost/bin",
+   "returncode": 0,
+   "wall_seconds": 5.035084225994069,
+   "prepare_seconds": 1.0338777669967385,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 1.0312944739998784,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 984.3203125
+  },
+  "xgboost/multi": {
+   "label": "xgboost/multi",
+   "returncode": 0,
+   "wall_seconds": 11.581039094991866,
+   "prepare_seconds": 1.0400463080004556,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 7.755354244000046,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 979.1328125
+  },
+  "xgboost/multi-sqrt": {
+   "label": "xgboost/multi-sqrt",
+   "returncode": 0,
+   "wall_seconds": 12.737392153998371,
+   "prepare_seconds": 0.9975765120034339,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 8.926618926998344,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 982.0234375
+  },
+  "xgboost/multi-smote": {
+   "label": "xgboost/multi-smote",
+   "returncode": 0,
+   "wall_seconds": 51.88027519600291,
+   "prepare_seconds": 1.0785594229964772,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 11.94144119900011,
+   "n_fit_rows": 155960,
+   "peak_rss_mb": 2349.46875
+  },
+  "xgboost/hier": {
+   "label": "xgboost/hier",
+   "returncode": 0,
+   "wall_seconds": 11.729541769003845,
+   "prepare_seconds": 0.8312655579939019,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 7.466064865991939,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 980.96484375
+  },
+  "catboost/multi": {
+   "label": "catboost/multi",
+   "returncode": 0,
+   "wall_seconds": 137.30349918000866,
+   "prepare_seconds": 0.8977604819956468,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 133.52977142900636,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 1067.23046875
+  },
+  "xgboost/multi+shap": {
+   "label": "xgboost/multi+shap",
+   "returncode": 0,
+   "wall_seconds": 16.60038519000227,
+   "prepare_seconds": 0.8781464909989154,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 11.104651696994551,
+   "n_fit_rows": 105204,
+   "shap_seconds": 1.7688017390028108,
+   "shap_rows": 5000,
+   "shap_shape": [
+    5000,
+    10,
+    193
+   ],
+   "peak_rss_mb": 984.19921875
+  }
+ },
+ "tune_configs": {
+  "xgboost/multi-tune5": {
+   "label": "xgboost/multi-tune5",
+   "returncode": 0,
+   "wall_seconds": 22.974812179003493,
+   "prepare_seconds": 0.9162678650027374,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 19.192756969001493,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 979.234375,
+   "params": {
+    "max_depth": 5,
+    "learning_rate": 0.23925880112285358,
+    "n_estimators": 200,
+    "subsample": 0.7689868892051668,
+    "colsample_bytree": 0.7949655417485367,
+    "min_child_weight": 5,
+    "reg_lambda": 1.9114442884236644
+   }
+  },
+  "xgboost/multi-tune2": {
+   "label": "xgboost/multi-tune2",
+   "returncode": 0,
+   "wall_seconds": 41.16593492600077,
+   "prepare_seconds": 0.9167619189975085,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 37.34310756099876,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 985.1953125,
+   "params": {
+    "max_depth": 4,
+    "learning_rate": 0.14444715624806273,
+    "n_estimators": 500,
+    "subsample": 0.9502079859331377,
+    "colsample_bytree": 0.6813325764148772,
+    "min_child_weight": 1,
+    "reg_lambda": 1.1672082417223104
+   }
+  },
+  "xgboost/multi-tune0": {
+   "label": "xgboost/multi-tune0",
+   "returncode": 0,
+   "wall_seconds": 65.53148445500119,
+   "prepare_seconds": 0.8901837640005397,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 61.81129098199017,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 980.58984375,
+   "params": {
+    "max_depth": 9,
+    "learning_rate": 0.2210358718756873,
+    "n_estimators": 500,
+    "subsample": 0.8419271785465623,
+    "colsample_bytree": 0.8786409052325399,
+    "min_child_weight": 1,
+    "reg_lambda": 1.2263463676712392
+   }
+  },
+  "catboost/multi-tune7": {
+   "label": "catboost/multi-tune7",
+   "returncode": 0,
+   "wall_seconds": 20.902652290998958,
+   "prepare_seconds": 0.9083691199921304,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 17.10251787699235,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 1043.84375,
+   "params": {
+    "depth": 4,
+    "learning_rate": 0.07318042099046533,
+    "iterations": 300,
+    "l2_leaf_reg": 1.287553004047777
+   }
+  },
+  "catboost/multi-tune2": {
+   "label": "catboost/multi-tune2",
+   "returncode": 0,
+   "wall_seconds": 55.078432101989165,
+   "prepare_seconds": 0.8919571430014912,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 51.329305469000246,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 1080.29296875,
+   "params": {
+    "depth": 7,
+    "learning_rate": 0.03195016441449442,
+    "iterations": 300,
+    "l2_leaf_reg": 2.0695558422724023
+   }
+  },
+  "catboost/multi-tune5": {
+   "label": "catboost/multi-tune5",
+   "returncode": 0,
+   "wall_seconds": 315.61368457600474,
+   "prepare_seconds": 0.9045691850042203,
+   "n_fit": 105204,
+   "n_features": 192,
+   "fit_predict_seconds": 310.4694487169909,
+   "n_fit_rows": 105204,
+   "peak_rss_mb": 1339.4609375,
+   "params": {
+    "depth": 9,
+    "learning_rate": 0.04431108483094514,
+    "iterations": 800,
+    "l2_leaf_reg": 2.960670716587234
+   }
+  }
+ },
+ "peak_rss_mb_max_over_all_children": 2349.46875,
+ "estimate": {
+  "assumptions": [
+   "Times scale linearly with FIT rows (learning-curve fractions).",
+   "Block counts follow design note section 7 (48 / 75 / 6 / 78 / 260 fits); I1 tuning = 12 XGBoost + 8 CatBoost configs on one split, costed at the mean of the measured tune configs.",
+   "I4 compact fits are costed at full-width XGBoost multi time (upper bound); SHAP costed once per split on 5,000 rows.",
+   "Confirmatory per (protocol, seed): 2 binary XGB + 7 multi XGB (L2, compact, 5 random-k) + DT + GNB + MLP + CatBoost = 13 fits; 20 splits.",
+   "Run one job at a time with n_jobs=6; two concurrent jobs share the 12 cores and the ~7 GB RAM.",
+   "Protocol B prepare time and fit time are taken equal to A (B has 108k pooled-train rows after dedup, i.e. less data than A, so this is conservative)."
+  ],
+  "block_seconds": {
+   "learning_curve": 217.2805350124254,
+   "I1": 2743.8975992458777,
+   "I2_I3_V2": 53.140503593953326,
+   "I4": 622.1388195959735,
+   "confirmatory": 4427.031359960092
+  },
+  "block_hours": {
+   "learning_curve": 0.060355704170118166,
+   "I1": 0.7621937775682993,
+   "I2_I3_V2": 0.01476125099832037,
+   "I4": 0.1728163387766593,
+   "confirmatory": 1.229730933322248
+  },
+  "total_hours": 2.239858004835645,
+  "confirmatory_catboost_mlp_hours": 0.8914038594333559
+ }
+}

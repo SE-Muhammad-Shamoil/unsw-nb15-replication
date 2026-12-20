@@ -31,7 +31,7 @@ Repository: https://github.com/SE-Muhammad-Shamoil/unsw-nb15-replication
 | Paper 1: replication and gap study (PDF, LaTeX, Word) | `paper/build/paper1.pdf`, `.tex`, `.docx` |
 | Paper 2: live-monitor response policy (PDF, LaTeX, Word) | `paper/build/paper2.pdf`, `.tex`, `.docx` |
 | Website (Home, Try it, Live, Results, Method) | live URL above; source in `frontend/` |
-| Flask API, scorer, policy | `backend/` |
+| Flask API, scorer, policy | `ml-service/` |
 | One-command start | `./start.sh` |
 | Lab 13 report with evidence | `docs/lab13_report.md` |
 | Plain-words briefing for the instructor | `docs/EXPLAIN_TO_SIR.md` |

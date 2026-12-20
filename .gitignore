@@ -14,7 +14,18 @@ models/*.pt
 models/*.cbm
 
 # course material
-DevOps_Full_Stack_Lab13_Manual.pdf
+docs/course/
 logs/
 results/gap_smoke/
 paper/build/*.png
+
+# local environment
+.env
+
+# Paper 1 run outputs (docs: results/paper1/README.md): big arrays, models and archives stay out of git;
+# small json/csv (sidecars, MANIFEST.json, tables, timing, FROZEN.json) are tracked
+results/paper1/**/*.npz
+results/paper1/*/models/
+results/paper1/smoke/
+results/paper1/**/.tmp-*
+results/archive/paper1_*

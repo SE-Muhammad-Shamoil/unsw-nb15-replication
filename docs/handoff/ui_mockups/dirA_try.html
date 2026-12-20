@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction A · Workbench · Try it</title><meta name="color-scheme" content="light dark">
+<script>(function(){var r=document.documentElement,k='mockup-theme',s=null;try{s=localStorage.getItem(k)}catch(e){}
+r.dataset.theme=s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+document.addEventListener('click',function(e){var b=e.target.closest('[data-theme-toggle]');if(!b)return;var n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem(k,n)}catch(e){}});})();</script>
+<style>
+/* A · Workbench: modelled on native analyst tools (Wireshark packet list, docked panes, status bar).
+   Colour lives in row tints like Wireshark colouring rules; the chrome stays grey. */
+:root{--ui:system-ui,-apple-system,"Segoe UI",Cantarell,"Noto Sans",sans-serif;--mono:"DejaVu Sans Mono",Consolas,Menlo,"Liberation Mono",monospace;
+--chrome:#ECECEC;--chrome-2:#E2E2E2;--surface:#FFFFFF;--border:#C6C6C6;--grid:#E6E6E6;--text:#1E1E1E;--muted:#585858;--sel:#2F65CA;--sel-ink:#FFFFFF;
+--atk-row:#FCD9D9;--rev-row:#FFF0B3;--atk:#B3261E;--rev:#7D5200;--ok:#1E7A3C;--live:#C4161C;--live-ink:#FFFFFF;--btn:#F8F8F8;--btn-b:#B9B9B9;color-scheme:light}
+[data-theme=dark]{--chrome:#2B2B2B;--chrome-2:#333333;--surface:#1D1D1D;--border:#444444;--grid:#2E2E2E;--text:#E6E6E6;--muted:#ABABAB;--sel:#3A6BC8;--sel-ink:#FFFFFF;
+--atk-row:#4A2224;--rev-row:#433816;--atk:#FF8A80;--rev:#E8C065;--ok:#7CCB8E;--live:#E5484D;--live-ink:#140303;--btn:#3A3A3A;--btn-b:#555555;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--chrome);color:var(--text);font:13px/1.45 var(--ui)}
+h1,h2,h3,h4,p{margin:0}.num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px}.muted{color:var(--muted)}
+:focus-visible{outline:2px solid var(--sel);outline-offset:-2px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.win{display:grid;grid-template-rows:auto auto 1fr auto;height:100vh;transition:box-shadow .2s ease-out}
+[data-mode=live] .win{box-shadow:inset 0 0 0 3px var(--live)}
+.menubar{display:flex;align-items:center;gap:16px;padding:0 10px;height:34px;background:var(--chrome);border-bottom:1px solid var(--border)}
+.app{font-weight:700}.menubar nav{display:flex;height:100%;overflow-x:auto}.menubar nav a{display:flex;align-items:center;padding:0 10px;color:var(--text);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent}
+.menubar nav a:hover{background:var(--chrome-2)}.menubar nav a[aria-current=page]{border-bottom-color:var(--sel);font-weight:600}.menubar .btn{margin-left:auto}
+.btn{font:inherit;color:var(--text);background:var(--btn);border:1px solid var(--btn-b);border-radius:3px;padding:2px 10px;min-height:24px;cursor:default}
+.btn:hover{background:var(--chrome-2)}.btn:active{background:var(--border)}.btn.primary{background:var(--sel);border-color:var(--sel);color:var(--sel-ink)}.btn.danger{background:var(--live);border-color:var(--live);color:var(--live-ink)}
+.btn[aria-pressed=true]{background:var(--border)}
+.toolbar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--chrome);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.tlabel{color:var(--muted);margin-right:2px}.group{display:inline-flex;flex-wrap:wrap}.group .btn,.modebtn{border-radius:0;margin-left:-1px}.group>:first-child{border-radius:3px 0 0 3px;margin-left:0}.group>:last-child{border-radius:0 3px 3px 0}
+.modebtn{font:inherit;color:var(--text);background:var(--btn);border:1px solid var(--btn-b);padding:2px 10px;min-height:24px}.modebtn[aria-checked=true]{background:var(--sel);border-color:var(--sel);color:var(--sel-ink);position:relative;z-index:1}
+[data-mode=live] .modebtn[data-mode=live]{background:var(--live);border-color:var(--live);color:var(--live-ink)}
+.sep{width:1px;height:20px;background:var(--border);margin:0 4px}.flex{flex:1}.hint{color:var(--muted)}
+.stop{display:none;align-items:center;gap:6px}.stop i{width:9px;height:9px;background:var(--live)}[data-mode=live] .stop{display:inline-flex}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:6px;padding:6px;min-height:0}
+.leftpanes{display:grid;grid-template-rows:minmax(0,1fr) 260px;gap:6px;min-height:0}.sidepanes{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
+.pane{background:var(--surface);border:1px solid var(--border);min-height:0;display:flex;flex-direction:column}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 8px;background:var(--chrome-2);border-bottom:1px solid var(--border);min-height:26px}.ph h3{font-size:12px;font-weight:600}
+.pb{padding:8px}.scroll{overflow:auto;flex:1}
+table.flows{width:100%;border-collapse:collapse}
+.flows th{position:sticky;top:0;z-index:1;text-align:left;font-weight:600;font-size:12px;background:var(--chrome-2);border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:2px 6px;white-space:nowrap}
+.flows td{padding:1px 6px;height:21px;white-space:nowrap;border-right:1px solid var(--grid);font-family:var(--mono);font-size:12px}
+.flows td.c-v,.flows td.c-type,.flows td.c-proto{font-family:var(--ui);font-size:13px}.flows .c-p,.flows .c-no,.flows .c-bytes{text-align:right}
+.flows tr.attack{background:var(--atk-row)}.flows tr.review{background:var(--rev-row)}
+.flows tbody tr{cursor:default}.flows tbody tr[aria-selected=true]{background:var(--sel);color:var(--sel-ink)}
+.flows tr.new td{animation:rowflash .9s ease-out}@keyframes rowflash{from{background:color-mix(in srgb,var(--text) 14%,transparent)}to{background:transparent}}
+.dbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;padding:8px;overflow:auto;align-content:start}
+.dbody>p.muted{grid-column:1/-1}.dbody>table{grid-row:1/span 8}.dbody>:not(table){grid-column:2}
+.kv{border-collapse:collapse;width:100%;font-size:12px}.kv th{text-align:left;font-weight:400;color:var(--muted);padding:2px 10px 2px 0;width:42%;vertical-align:top}.kv td{padding:2px 0;border-bottom:1px solid var(--grid)}
+.v-attack{color:var(--atk);font-weight:700}.v-review{color:var(--rev);font-weight:700}.v-normal{color:var(--ok);font-weight:700}
+h4{font-size:12px;font-weight:600;margin:10px 0 4px}h4:first-child{margin-top:0}.act{font-size:12px}.dactions{display:flex;gap:6px;margin-top:10px}
+.wrow{line-height:1.2;display:grid;grid-template-columns:130px 1fr 46px;gap:8px;align-items:center;min-height:20px;font-size:12px}.wval{text-align:right;color:var(--muted)}
+.wtrack{position:relative;height:10px;background:var(--grid)}.wfill{position:absolute;top:0;bottom:0;transition:left .25s ease-out,width .25s ease-out}.wfill.pos{background:var(--atk)}.wfill.neg{background:var(--ok)}
+#why .wtrack::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--text)}
+.brow{display:grid;grid-template-columns:110px 1fr 28px;gap:8px;align-items:center;height:20px;font-size:12px}.btrack{height:10px;background:var(--grid)}.bfill{display:block;height:100%;background:var(--atk);transition:width .3s ease-out}.bcount{text-align:right;font-family:var(--mono)}.brow.zero{color:var(--muted)}
+#spark{width:100%;height:auto;display:block;overflow:visible}.sp-band{fill:url(#hatch)}.sp-hatch{stroke:var(--rev);stroke-width:1.2;opacity:.6}.sp-th{stroke:var(--rev);stroke-width:1}.sp-axis{stroke:var(--border)}
+.sp-lbl{font:10px var(--mono);fill:var(--muted)}.sp-line{fill:none;stroke:var(--text);stroke-width:1.4}.sp-dot{fill:var(--text)}
+.cap{font-size:11px;color:var(--muted);margin-top:4px}
+.statusbar{display:flex;align-items:center;gap:0;height:24px;padding:0 8px;background:var(--chrome);border-top:1px solid var(--border);font-size:12px;overflow:hidden;white-space:nowrap;transition:background-color .2s ease-out,color .2s ease-out}
+.statusbar>span{padding:0 10px;border-left:1px solid var(--border)}.statusbar>span:first-child{border-left:0;padding-left:0;overflow:hidden;text-overflow:ellipsis;flex:1}.st-c b{font-weight:600}
+[data-mode=live] .statusbar{background:var(--live);color:var(--live-ink);border-top-color:var(--live)}[data-mode=live] .statusbar>span{border-left-color:color-mix(in srgb,var(--live-ink) 35%,transparent)}
+.bump{animation:cell .7s ease-out}@keyframes cell{from{background:color-mix(in srgb,var(--sel) 30%,transparent)}to{background:transparent}}
+dialog{border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text);padding:14px 16px;max-width:420px;box-shadow:0 8px 30px rgb(0 0 0/35%)}dialog::backdrop{background:rgb(0 0 0/30%)}
+dialog h3{font-size:14px;margin-bottom:8px}dialog p{margin-bottom:6px}dialog .row{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
+/* try */
+.tryp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tryp .pane{overflow:auto}
+.fld{display:grid;grid-template-columns:150px minmax(0,1fr) 84px;grid-template-areas:"n s v" "h s v";column-gap:10px;align-items:center;padding:4px 8px;border-bottom:1px solid var(--grid)}
+.fld label{display:contents}.fl{grid-area:n;font-weight:600}.fh{grid-area:h;color:var(--muted);font-size:11px;line-height:1.3}.fv{grid-area:v;text-align:right;font-family:var(--mono);font-size:12px}.fld input{grid-area:s;width:100%;margin:0;accent-color:var(--sel)}
+.fld:nth-child(even){background:color-mix(in srgb,var(--chrome) 45%,var(--surface))}
+.vbox{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--border);margin-bottom:10px;transition:background-color .2s ease-out}
+[data-v=attack] .vbox{background:var(--atk-row)}[data-v=review] .vbox{background:var(--rev-row)}
+#verdict{font-size:20px;font-weight:700}[data-v=attack] #verdict{color:var(--atk)}[data-v=review] #verdict{color:var(--rev)}[data-v=normal] #verdict{color:var(--ok)}
+.vp{color:var(--muted)}#ptext{font:700 20px var(--mono);color:var(--text)}
+.flip{animation:fade .2s ease-out}@keyframes fade{from{opacity:.2}to{opacity:1}}
+.gauge{padding:4px 0 18px;position:relative}.g-track{position:relative;height:14px;display:flex;border:1px solid var(--border)}.z{height:100%}.z-n{width:30%;background:color-mix(in srgb,var(--ok) 22%,var(--surface))}.z-r{width:40%;background:var(--rev-row)}.z-a{width:30%;background:var(--atk-row)}
+.tick{position:absolute;bottom:0;width:1px;height:5px;background:var(--text);opacity:.6}
+.g-mark{position:absolute;top:-6px;left:calc(var(--p)*1%);width:2px;height:24px;margin-left:-1px;background:var(--text);transition:left .35s ease-out}
+.g-mark::before{content:"";position:absolute;top:-1px;left:-4px;border:5px solid transparent;border-top-color:var(--text)}
+.g-scale{position:relative;height:14px;margin-top:2px}.g-scale span{position:absolute;transform:translateX(-50%);font:10px var(--mono);color:var(--muted)}
+#sentence{margin:6px 0 8px}#atype{font-weight:700}
+.trow{display:grid;grid-template-columns:120px 1fr 40px;gap:8px;align-items:center;height:20px;font-size:12px}.ttrack{height:10px;background:var(--grid)}.tfill{display:block;height:100%;background:var(--text);transition:width .3s ease-out}.tpct{text-align:right;font-family:var(--mono)}
+#policy{padding:4px 8px;border:1px solid var(--border);background:var(--chrome)}
+@media (max-width:900px){.win{height:auto;min-height:100vh;grid-template-columns:minmax(0,1fr)}.panes,.tryp{grid-template-columns:minmax(0,1fr)}.leftpanes,.pane{min-width:0}.leftpanes{grid-template-rows:auto auto}.listpane .scroll{max-height:360px}.sidepanes{overflow:visible}
+.c-no,.c-src,.c-proto,.c-bytes{display:none}.dbody{grid-template-columns:1fr}.dbody>*{grid-column:1!important}.dbody>table{grid-row:auto}.tryp .resultpane{order:-1}
+.statusbar{height:auto;flex-wrap:wrap;white-space:normal;padding:4px 8px;position:sticky;bottom:0}.statusbar>span:first-child{flex-basis:100%}.statusbar>span{border:0!important;padding:0 10px 0 0}.hint{display:none}}
+@media (max-width:480px){.fld{grid-template-columns:1fr 84px;grid-template-areas:"n v" "s s" "h h"}.c-time{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+</style></head>
+<body data-mode="mock"><div class="win">
+<header class="menubar"><span class="app">Flowwatch</span><nav aria-label="Main"><a href="#">Overview</a><a href="dirA_try.html" aria-current=page>Try a flow</a><a href="dirA_live.html">Live</a><a href="#">Prevention</a><a href="#">Alerts</a><a href="#">Results</a><a href="#">Method</a></nav><button class="btn tb" type="button" data-theme-toggle>Theme</button></header>
+<div class="toolbar" role="toolbar" aria-label="Samples"><span class="tlabel">Load sample</span><span class="group"><button class="btn preset" type="button" data-p="web" aria-pressed="false">Web page load</button><button class="btn preset" type="button" data-p="dns" aria-pressed="false">DNS lookup</button><button class="btn preset" type="button" data-p="scan" aria-pressed="false">Port scan</button><button class="btn preset" type="button" data-p="flood" aria-pressed="false">SYN flood</button><button class="btn preset" type="button" data-p="exp" aria-pressed="false">Exploit attempt</button><button class="btn preset" type="button" data-p="gray" aria-pressed="false">Unclear one</button></span><span class="flex"></span><span class="hint">Recorded label: <b id="truth">-</b></span></div>
+<div class="panes tryp"><section class="pane" aria-label="Flow fields"><div class="ph"><h3>Flow fields</h3><span class="muted">drag to edit</span></div><div id="sliders" class="pgrid"></div></section>
+<section class="pane resultpane" aria-label="Model output"><div class="ph"><h3>Model output</h3></div><div class="pb">
+<div class="vbox" aria-live="polite"><span id="verdict">Needs review</span><span class="vp"><span id="ptext">50%</span> P(attack)</span></div>
+<div id="gauge" class="gauge" style="--p:50"><div class="g-track" aria-hidden="true"><span class="z z-n"></span><span class="z z-r"></span><span class="z z-a"></span><span class="tick" style="left:0%"></span><span class="tick" style="left:10%"></span><span class="tick" style="left:20%"></span><span class="tick" style="left:30%"></span><span class="tick" style="left:40%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:60%"></span><span class="tick" style="left:70%"></span><span class="tick" style="left:80%"></span><span class="tick" style="left:90%"></span><span class="tick" style="left:100%"></span><span class="g-mark"></span></div><div class="g-scale" aria-hidden="true"><span style="left:0%">0</span><span style="left:20%">20</span><span style="left:40%">40</span><span style="left:60%">60</span><span style="left:80%">80</span><span style="left:100%">100</span></div></div><p class="cap">0 to 30 normal · 30 to 70 review · 70 to 100 attack</p>
+<p id="sentence"></p>
+<h4>Most likely type: <span id="atype">-</span></h4><div id="alts"></div>
+<h4>Contribution to the score</h4><div id="why" class="why"></div><p class="cap">Right of the line pushes toward attack, left toward normal.</p>
+<h4>Response</h4><p id="policy" class="act"></p></div></section></div>
+<footer class="statusbar" role="status"><span class="st-mode"><b>Toy scorer</b> Sample flows for the mockup. The app calls the trained model.</span></footer></div>
+<script>
+/* Mockup engine: a toy scorer so sliders respond. It is NOT the trained model; the real app calls the model. */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LO = 0.30, HI = 0.70;
+  const F = [
+    { k: 'dur', l: 'Duration', help: 'How long the connection lasted', log: [0.0001, 60], unit: 's' },
+    { k: 'sbytes', l: 'Bytes sent', help: 'Bytes sent by the source', log: [20, 1e6], unit: 'B' },
+    { k: 'dbytes', l: 'Bytes returned', help: 'Bytes sent back by the target', log: [1, 1e6], unit: 'B' },
+    { k: 'rate', l: 'Packets per second', help: 'How fast packets arrived', log: [1, 200000], unit: '/s' },
+    { k: 'sttl', l: 'Source TTL', help: 'Time-to-live set by the sender', lin: [0, 255, 1], unit: '' },
+    { k: 'ct_state_ttl', l: 'State + TTL count', help: 'Recent connections with the same state and TTL', lin: [0, 6, 1], unit: '' },
+    { k: 'ct_srv_dst', l: 'Same-service count', help: 'Recent connections to the same service and host', lin: [1, 60, 1], unit: '' },
+  ];
+  const PRE = {
+    web:   { name: 'Web page load', truth: 'Normal', v: { dur: 0.8, sbytes: 1800, dbytes: 24000, rate: 40, sttl: 62, ct_state_ttl: 2, ct_srv_dst: 3 } },
+    dns:   { name: 'DNS lookup', truth: 'Normal', v: { dur: 0.002, sbytes: 74, dbytes: 140, rate: 500, sttl: 31, ct_state_ttl: 2, ct_srv_dst: 2 } },
+    scan:  { name: 'Port scan', truth: 'Reconnaissance', v: { dur: 0.001, sbytes: 44, dbytes: 1, rate: 1000, sttl: 254, ct_state_ttl: 1, ct_srv_dst: 40 } },
+    flood: { name: 'SYN flood', truth: 'DoS', v: { dur: 0.0002, sbytes: 40, dbytes: 1, rate: 90000, sttl: 254, ct_state_ttl: 1, ct_srv_dst: 55 } },
+    exp:   { name: 'Exploit attempt', truth: 'Exploits', v: { dur: 2.4, sbytes: 9800, dbytes: 380, rate: 90, sttl: 254, ct_state_ttl: 1, ct_srv_dst: 6 } },
+    gray:  { name: 'Unclear one', truth: 'Normal', v: { dur: 0.35, sbytes: 600, dbytes: 900, rate: 300, sttl: 254, ct_state_ttl: 2, ct_srv_dst: 5 } },
+  };
+  const NICE = { dur: ['the connection was extremely short', 'the connection lasted a normal time'], sbytes: ['the sender pushed a lot of data', 'the sender sent little data'], dbytes: ['the target sent almost nothing back', 'the target answered with plenty of data'], rate: ['packets arrived very fast', 'the packet rate was ordinary'], sttl: ['the sender TTL looks like a crafted packet', 'the sender TTL looks like an ordinary host'], ct_state_ttl: ['the connection state pattern is unusual', 'the connection state pattern is common'], ct_srv_dst: ['the same service was hit many times in a row', 'few repeated hits on the same service'] };
+  const sig = (x) => 1 / (1 + Math.exp(-x));
+  function score(v) {
+    const a = Math.log(v.rate), b = Math.log(v.sbytes), c = Math.log(v.dbytes + 1), d = Math.log(v.dur);
+    const con = {
+      rate: 0.3 * (a - 6.2), sttl: 2.3 * sig((v.sttl - 150) / 22) - 1.0, ct_state_ttl: 0.25 * (v.ct_state_ttl - 2),
+      ct_srv_dst: 0.075 * (v.ct_srv_dst - 8), dbytes: -0.33 * (c - 6), sbytes: 0.3 * (b - 6), dur: -0.05 * (d + 1.5),
+    };
+    const z = -0.2 + Object.values(con).reduce((s, x) => s + x, 0);
+    return { p: sig(z), con };
+  }
+  function types(v) {
+    const a = Math.log(v.rate), b = Math.log(v.sbytes), c = Math.log(v.dbytes + 1);
+    const s = {
+      DoS: 1.5 * (a - 8), Reconnaissance: 0.16 * (v.ct_srv_dst - 20) - 0.3 * c + 1 - 0.8 * Math.max(0, a - 8), Exploits: 0.5 * (b - 7) - 0.25 * (c - 6) + (v.sttl > 200 ? 0.4 : -0.6),
+      Generic: (v.sttl > 200 ? 0.5 : -1) - 0.2 * (b - 4.5) - 0.1 * c, Fuzzers: 0.45 * v.ct_state_ttl - 1.2, Backdoor: -2.2, Worms: -2.6,
+    };
+    const e = Object.entries(s).map(([k, x]) => [k, Math.exp(x)]); const sum = e.reduce((q, r) => q + r[1], 0);
+    return e.map(([k, x]) => [k, x / sum]).sort((x, y) => y[1] - x[1]).slice(0, 3);
+  }
+  const fromSlider = (f, s) => (f.log ? f.log[0] * Math.pow(f.log[1] / f.log[0], s / 100) : +s);
+  const toSlider = (f, v) => (f.log ? 100 * Math.log(v / f.log[0]) / Math.log(f.log[1] / f.log[0]) : v);
+  const show = (f, v) => { if (f.k === 'dur') return v < 1 ? (v * 1000).toFixed(v < 0.01 ? 2 : 0) + ' ms' : v.toFixed(2) + ' s'; if (f.unit === 'B') return Math.round(v).toLocaleString('en-US') + ' B'; if (f.k === 'rate') return Math.round(v).toLocaleString('en-US') + ' /s'; return Math.round(v); };
+
+  const cur = {};
+  const box = $('#sliders');
+  box.innerHTML = F.map((f) => `<div class="fld"><label for="s-${f.k}"><span class="fl">${f.l}</span><output class="fv num" id="o-${f.k}"></output></label><input id="s-${f.k}" type="range" data-k="${f.k}" min="${f.log ? 0 : f.lin[0]}" max="${f.log ? 100 : f.lin[1]}" step="${f.log ? 0.5 : f.lin[2]}"><small class="fh">${f.help}</small></div>`).join('');
+
+  let shown = null;
+  function render(animate = true) {
+    const { p, con } = score(cur); const v = p >= HI ? 'attack' : p >= LO ? 'review' : 'normal';
+    const t = types(cur);
+    const g = $('#gauge'); g.style.setProperty('--p', (p * 100).toFixed(1)); g.dataset.v = v;
+    const arc = $('#arc'); if (arc) { const L = arc.getTotalLength ? arc.getTotalLength() : 1; arc.style.strokeDasharray = L; arc.style.strokeDashoffset = L * (1 - p); }
+    document.body.dataset.v = v;
+    const word = v === 'attack' ? 'Attack' : v === 'review' ? 'Needs review' : 'Normal';
+    const vt = $('#verdict'); if (vt.textContent !== word) { vt.textContent = word; if (!RM) { vt.classList.remove('flip'); void vt.offsetWidth; vt.classList.add('flip'); } }
+    $('#ptext').textContent = p > 0.995 ? '>99%' : p < 0.005 ? '<1%' : Math.round(p * 100) + '%';
+    const at = $('#atype'); at.textContent = v === 'normal' ? 'Not an attack' : (v === 'review' ? 'Maybe ' : '') + t[0][0];
+    $('#alts').innerHTML = v === 'normal' ? '<span class="muted">Not classified: the flow looks normal.</span>' : t.map(([k, q]) => `<div class="trow"><span class="tname">${k}</span><span class="ttrack"><i class="tfill" style="width:${(q * 100).toFixed(0)}%"></i></span><span class="tpct num">${Math.round(q * 100)}%</span></div>`).join('');
+    const ents = Object.entries(con); const mx = Math.max(0.8, ...ents.map((e) => Math.abs(e[1])));
+    const wy = $('#why');
+    if (!wy.children.length) wy.innerHTML = ents.map(([k]) => `<div class="wrow" data-k="${k}"><span class="wname">${F.find((f) => f.k === k).l}</span><span class="wtrack"><i class="wfill"></i></span><span class="wval num"></span></div>`).join('');
+    ents.forEach(([k, x]) => { const r = wy.querySelector(`[data-k="${k}"]`), f = r.querySelector('.wfill'); const w = Math.min(50, Math.abs(x) / mx * 50); f.style.width = w + '%'; f.style.left = x >= 0 ? '50%' : (50 - w) + '%'; f.className = 'wfill ' + (x >= 0 ? 'pos' : 'neg'); r.querySelector('.wval').textContent = (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2); });
+    const top = ents.slice().sort((a, b) => (p >= 0.5 ? b[1] - a[1] : a[1] - b[1]));
+    const reasons = top.slice(0, 2).map(([k, x]) => NICE[k][x >= 0 ? 0 : 1]);
+    $('#sentence').textContent = v === 'attack' ? `Flagged because ${reasons[0]} and ${reasons[1]}.` : v === 'review' ? `The signals disagree: ${NICE[top[0][0]][top[0][1] >= 0 ? 0 : 1]}, but ${NICE[top[top.length - 1][0]][top[top.length - 1][1] >= 0 ? 0 : 1]}. A person should look at this one.` : `Looks normal because ${reasons[0]} and ${reasons[1]}.`;
+    const js = $('#json'); if (js) js.textContent = JSON.stringify({ verdict: v, probability: +p.toFixed(3), band: [LO, HI], attack_type: v === 'normal' ? null : t[0][0], type_probabilities: Object.fromEntries(t.map(([k, q]) => [k, +q.toFixed(2)])), top_contributions: ents.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3).map(([k, x]) => ({ feature: k, value: +cur[k].toPrecision(3), contribution: +x.toFixed(2) })), action: v === 'attack' ? (p >= 0.95 ? 'block_15m' : p >= 0.8 ? 'rate_limit' : 'log') : 'none', dry_run: true }, null, 2);
+    $('#policy').textContent = v === 'normal' ? 'Nothing.' : v === 'review' ? 'Nothing automatic. Held for an analyst.' : p >= 0.95 ? 'Would block the source for 15 minutes. Dry run: logged, not enforced.' : p >= 0.8 ? 'Would rate-limit the source. Dry run: logged, not enforced.' : 'Would keep logging this source.';
+  }
+  function load(key) {
+    const pr = PRE[key]; F.forEach((f) => { cur[f.k] = pr.v[f.k]; });
+    document.querySelectorAll('.preset').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === key));
+    $('#truth').textContent = pr.truth; sync(); render();
+  }
+  function sync() { F.forEach((f) => { $('#s-' + f.k).value = toSlider(f, cur[f.k]); $('#o-' + f.k).textContent = show(f, cur[f.k]); }); }
+  box.addEventListener('input', (e) => { const k = e.target.dataset.k; if (!k) { return; } const f = F.find((x) => x.k === k); cur[k] = fromSlider(f, e.target.value); $('#o-' + k).textContent = show(f, cur[k]); document.querySelectorAll('.preset').forEach((b) => b.setAttribute('aria-pressed', 'false')); $('#truth').textContent = 'Edited by you'; render(); });
+  document.querySelectorAll('.preset').forEach((b) => b.addEventListener('click', () => load(b.dataset.p)));
+  load('gray');
+})();
+
+</script></body></html>

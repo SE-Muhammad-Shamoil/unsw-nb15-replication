@@ -3,7 +3,7 @@
 ## 2026-12-11 — setup (design assistant session)
 
 - Identified local data as UNSW-NB15 official partition (175,341 train / 82,332 test, 45 cols).
-- Counted duplicates: 67,601 (train), 26,387 (test); 940 test rows identical to a train row incl. label; 1,302 identical on features.
+- Counted duplicates: 67,601 (train), 26,387 (test); 940 test rows identical to a train row incl. label; 1,302 identical on features. **[STALE, corrected 2026-12-20: see the correction entry at the end of this file]**
 - Chose target paper: Mohale & Obagbuwa 2025, Front. Comput. Sci. 7:1520741 (CC BY, 181 citations on Semantic Scholar). Table 4 verified against PDF text.
 - Could not read (HTTP 403): Computers & Security 2026 protocol-inflation paper (PII S0167404826003949); IJCDS 2026 RF-vs-XGBoost paper; UNSWorks record.
 - Dataset terms (UNSW research page): free for academic research; commercial use by agreement; 5 citations required. SharePoint download login requirement not verified.
@@ -51,3 +51,10 @@
 - 13:1x: live monitor (policy.json, monitor.py, /ingest, /events, TS engine, Live page), start.sh, richer animations, README, paper pipeline (scripts/paperlib.py, build_papers.py, verify_refs.py), monitor evaluation (scripts/eval_monitor.py) added. Local Tier 2 slowed by CPU oversubscription (load 28 on 12 cores); MLP process restarted with thread caps. Colab Tier 1 continues.
 - 13:32: Colab runtime recycled; Tier 1 Colab results lost (not archived). Tier 1 Study 1 rerun locally on CPU. See gap_design.md D5.
 - 13:46 final assembly: Study 1 analysed on finished runs (Decision Tree 6 seeds, XGBoost 5 seeds per split; CatBoost and MLP partial, exploratory). Study 2 not completed (Colab runtime lost). Papers, site data and FINAL_SUMMARY regenerated from results.
+
+## 2026-12-20 — CORRECTION: duplicate counts in PLAN.md, LOG.md and literature.md were stale
+
+- **What was wrong:** the early entry (first lines of this file) and `docs/PLAN.md` (data facts row) gave 67,601 train / 26,387 test exact duplicates, 940 test rows identical to a train row incl. label, 1,302 identical on features. Those were computed on the reduced 36-column parquet, which was withdrawn on 2026-12-11 (see the retraction entry above); the retraction fixed the pooled dedup figure but not these four numbers.
+- **Recount on the full official CSVs (45 columns, 42 features), by `ids.data` hashing, 2026-12-20:** train 74,072 exact duplicates (features + label; 74,301 on features only); test 28,380 (28,386 on features only); 8,245 test rows identical to a train row incl. label (8,541 on features only). Pooled label-aware dedup 257,673 -> 154,098 is unchanged and correct. These match section 0 and 3 of `docs/handoff/02_paper1_design_DECISION.md` and `frontend/public/data/results.json`.
+- **Edited:** the numbers in `docs/PLAN.md` and `docs/literature.md` replaced with a pointer to this entry; the original line in this file is kept and marked stale (history not rewritten).
+- Not yet checked: any paper text or generated summary built before this date may still quote the old figures (`scripts/build_papers.py`, `docs/FINAL_SUMMARY.md`, `paper/`); grep before use.

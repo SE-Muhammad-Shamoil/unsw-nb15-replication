@@ -5,6 +5,8 @@ seeds, tests one of the paper's explanatory claims against a noise control, and 
 
 - **Live site:** https://se-muhammad-shamoil.github.io/unsw-nb15-replication/
 - **Papers (PDF + LaTeX + Word):** `paper/build/paper1.*` (replication and gap study), `paper/build/paper2.*` (live-monitor policy)
+- **Progress tracker:** `docs/PROGRESS.md`
+- **Project context, roadmap and status:** `docs/README.md` (start with `docs/context/STATUS.md`)
 - **Docker viva:** `docs/DOCKER_VIVA.md` (what to show, commands in order, questions and answers).
 - **Presenting:** `docs/WALKTHROUGH.md` is a full spoken script with a demo order.
 - **Start here when presenting:** `docs/EXPLAIN_TO_SIR.md` (plain words) and `docs/FINAL_SUMMARY.md` (what is verified and what is not)
@@ -28,8 +30,9 @@ Mock traffic against a running backend: `.venv/bin/python scripts/mock_traffic.p
 |---|---|
 | `src/ids/` | shared loading, splitting, models, metrics and statistics (every model uses the same splits) |
 | `scripts/` | experiments (`run_replication.py`, `run_gap.py`), analysis (`analyse_gap.py`), paper build, site data, monitor evaluation |
-| `backend/` | Flask API, pure-Python scorer, exported light model, response policy, golden outputs |
-| `php-gateway/` | PHP (Apache) API gateway in front of Flask: proxy, JSON request logs, rate limit |
+| `ml-service/` | Flask API, pure-Python scorer, exported light model, response policy, golden outputs |
+| `backend-php/` | PHP (Apache) API gateway in front of Flask: proxy, JSON request logs, rate limit (to become the full PHP backend) |
+| `dataset/` | UNSW-NB15 CSV/parquet files (git-ignored) |
 | `frontend/` | Angular 22 site (Home, Try it, Live, Results, Method) |
 | `results/` | every result file; papers and site read their numbers from here |
 | `docs/` | plan, log, pre-stated designs, literature note, Lab 13 report, summaries |
@@ -38,7 +41,7 @@ Mock traffic against a running backend: `.venv/bin/python scripts/mock_traffic.p
 ## Data
 
 The dataset is not in the repository (`*.csv` / `*.parquet` are git-ignored). It is free for academic research; see the dataset page for the
-required citations. Put `training-set.csv` and `testing-set.csv` (45 columns each) in the project root; `scripts/fetch_data.py` downloads
+required citations. Put `training-set.csv` and `testing-set.csv` (45 columns each) in `dataset/`; `scripts/fetch_data.py` downloads
 and hash-checks a public mirror. The loader refuses files that do not have 45 columns.
 
 This is a research demo. It is **not** a security product.

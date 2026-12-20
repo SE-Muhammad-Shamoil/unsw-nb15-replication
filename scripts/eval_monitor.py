@@ -8,18 +8,18 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "backend")); sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "ml-service")); sys.path.insert(0, str(ROOT / "src"))
 from monitor import Monitor, Policy  # noqa: E402
 from scoring import LightModel  # noqa: E402
 from ids.stats import mean_ci  # noqa: E402
 
-model = LightModel.load(ROOT / "backend/model/light_model.json")
-rows = json.loads((ROOT / "backend/model/golden.json").read_text())["rows"]
+model = LightModel.load(ROOT / "ml-service/model/light_model.json")
+rows = json.loads((ROOT / "ml-service/model/golden.json").read_text())["rows"]
 for r in rows:
     r["p"] = model.predict(r["flow"])
 normal = [r for r in rows if r["attack_cat"] == "Normal"]
 attack = [r for r in rows if r["attack_cat"] != "Normal"]
-base_spec = json.loads((ROOT / "backend/model/policy.json").read_text())
+base_spec = json.loads((ROOT / "ml-service/model/policy.json").read_text())
 RATE, TICKS, BURST_LEN = 4.0, 800, 12
 
 

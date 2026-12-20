@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction B · Timetable · Live</title><meta name="color-scheme" content="light dark">
+<script>(function(){var r=document.documentElement,k='mockup-theme',s=null;try{s=localStorage.getItem(k)}catch(e){}
+r.dataset.theme=s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+document.addEventListener('click',function(e){var b=e.target.closest('[data-theme-toggle]');if(!b)return;var n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem(k,n)}catch(e){}});})();</script>
+<style>
+/* B · Timetable: Swiss print grid, departure-board table, FT-style charts.
+   Black and white with one signal red. Review is shown by hatching, never by a third colour. No boxes, no radius: structure comes from rules and alignment. */
+:root{--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;--paper:#FFFFFF;--ink:#111111;--muted:#555555;--hair:#D4D4D4;--tint:#F2F2F2;--red:#D70F0D;--band:#D70F0D;--band-ink:#FFFFFF;color-scheme:light}
+[data-theme=dark]{--paper:#111111;--ink:#F0F0F0;--muted:#A8A8A8;--hair:#363636;--tint:#1C1C1C;--red:#FF5544;--band:#D70F0D;--band-ink:#FFFFFF;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}.num{font-variant-numeric:tabular-nums}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mast{display:flex;align-items:baseline;gap:28px;padding:14px 40px 12px;border-top:8px solid var(--ink);border-bottom:1px solid var(--ink)}
+.name{font-weight:700;font-size:18px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.mast nav{display:flex;gap:18px;flex-wrap:wrap}.mast nav a{color:var(--ink);text-decoration:none}.mast nav a:hover{text-decoration:underline}
+.mast nav a[aria-current=page]{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.txtbtn{font:inherit;color:var(--ink);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.mast .txtbtn{margin-left:auto}
+.liveband{display:flex;align-items:center;gap:16px;padding:0 40px;max-height:0;overflow:hidden;background:var(--band);color:var(--band-ink);transition:max-height .25s ease-out,padding .25s ease-out}
+.liveband b{font-size:15px;letter-spacing:.08em;text-transform:uppercase}.liveband .txtbtn{color:var(--band-ink);margin-left:auto;font-weight:700}
+[data-mode=live] .liveband{max-height:60px;padding:12px 40px}
+main{padding:36px 40px 64px;max-width:1360px}
+.r1{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:end;margin-bottom:36px}
+h1{grid-column:1/6;font-size:48px;line-height:1;font-weight:700;letter-spacing:-.03em}
+.src{grid-column:6/-1}.lbl{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.modebtn{font:inherit;color:var(--ink);background:none;border:0;padding:4px 0;margin-right:22px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.modebtn::before{content:"";width:13px;height:13px;border:2px solid var(--ink);flex:none}.modebtn[aria-checked=true]::before{background:var(--ink)}.modebtn[aria-checked=true]{font-weight:700}
+[data-mode=live] .modebtn[data-mode=live]::before{background:var(--red);border-color:var(--red)}
+.srcnote{color:var(--muted);font-size:14px;margin-top:6px}
+.figs{display:grid;grid-template-columns:repeat(5,1fr);column-gap:24px;border-top:2px solid var(--ink);padding-top:8px;margin-bottom:48px}
+.figs b{display:block;font-size:56px;line-height:1.05;font-weight:700;letter-spacing:-.03em}.figs .lbl{margin:0}.figs .atk{color:var(--red)}
+.bump{animation:up .3s ease-out}@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.r2{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}.board{grid-column:1/9}.aside{grid-column:9/-1;display:flex;flex-direction:column;gap:40px}
+.sh{display:flex;align-items:baseline;gap:16px;border-top:2px solid var(--ink);padding-top:8px;margin-bottom:12px}.sh h2{font-size:15px;font-weight:700}.sh .ctrl{margin-left:auto}
+.key{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}.key i{width:11px;height:11px;display:inline-block;margin-left:8px}.k-a{background:var(--red)}
+.k-r,.flows tr.review .c-v::before{background:repeating-linear-gradient(45deg,var(--ink) 0 1.5px,transparent 1.5px 4px);outline:1px solid var(--ink);outline-offset:-1px}
+table.flows{width:100%;border-collapse:collapse}.flows .c-no,.flows .c-proto,.flows .c-bytes{display:none}
+.flows th{text-align:left;font-size:13px;font-weight:700;padding:0 12px 6px 0;border-bottom:1px solid var(--ink)}.flows th.c-p{text-align:right;padding-right:0}
+.flows td{padding:0 12px 0 0;height:38px;border-bottom:1px solid var(--hair);white-space:nowrap}.flows td.c-p{text-align:right;padding-right:0;font-weight:700}
+.flows td.c-time{color:var(--muted)}.flows td.c-v{font-weight:700}.flows td.c-v::before{content:"";display:inline-block;width:11px;height:11px;margin-right:8px;vertical-align:-1px}
+.flows tr.attack .c-v,.flows tr.attack .c-p{color:var(--red)}.flows tr.attack .c-v::before{background:var(--red)}
+.flows tbody tr{cursor:pointer}.flows tbody tr:hover,.flows tbody tr[aria-selected=true]{background:var(--tint)}
+.flows tr.new td{animation:slot .35s ease-out}@keyframes slot{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.dek{color:var(--muted);font-size:14px;margin-bottom:10px}.dek b{color:var(--ink)}
+#spark{width:100%;height:auto;display:block;overflow:visible}.sp-band{fill:url(#hatch)}.sp-hatch{stroke:var(--ink);stroke-width:1;opacity:.45}.sp-th{stroke:var(--ink);stroke-width:.75}.sp-axis{stroke:var(--ink)}
+.sp-lbl{font:11px var(--sans);fill:var(--muted)}.sp-line{fill:none;stroke:var(--ink);stroke-width:1.6}.sp-dot{fill:var(--ink)}.sp-dot.attack{fill:var(--red)}
+.brow{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;height:26px;font-size:14px}.brow .btrack{display:block}
+.bfill{display:block;height:13px;background:var(--ink);transition:width .4s ease-out;min-width:0}.brow{grid-template-columns:120px minmax(0,1fr) 30px}.bcount{font-weight:700;text-align:right}.brow.zero{color:var(--muted)}
+#scrim{position:fixed;inset:0;background:color-mix(in srgb,var(--paper) 60%,transparent);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}.drawer-open #scrim{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--paper);border-left:2px solid var(--ink);z-index:30;padding:24px 28px;overflow:auto;transform:translateX(100%);visibility:hidden;transition:transform .3s ease-out,visibility 0s .3s}
+#drawer[data-open=true]{transform:none;visibility:visible;transition:transform .3s ease-out}#drawer .sh{border-top:0;padding-top:0}#drawer h2{font-size:24px;letter-spacing:-.02em}#drawer .txtbtn{margin-left:auto}
+.kv{width:100%;border-collapse:collapse;font-size:14px}.kv th{text-align:left;font-weight:400;color:var(--muted);padding:6px 12px 6px 0;border-bottom:1px solid var(--hair);width:44%}.kv td{padding:6px 0;border-bottom:1px solid var(--hair)}
+.v-attack{color:var(--red);font-weight:700}.v-review,.v-normal{font-weight:700}
+h4,h3{font-size:13px;font-weight:700;margin:24px 0 8px}.act{font-size:15px}.dactions{display:flex;gap:10px;margin-top:20px}
+.btn{font:inherit;font-size:14px;color:var(--ink);background:none;border:1.5px solid var(--ink);border-radius:0;padding:7px 14px;cursor:pointer}.btn:hover,.btn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.btn.primary{background:var(--ink);color:var(--paper)}.btn.danger{background:var(--band);border-color:var(--band);color:var(--band-ink)}
+.wrow{line-height:1.2;display:grid;grid-template-columns:150px 1fr 50px;gap:10px;align-items:center;min-height:26px;font-size:14px}.wval{text-align:right;font-variant-numeric:tabular-nums}
+.wtrack{position:relative;height:13px}.wfill{position:absolute;top:0;bottom:0;transition:left .3s ease-out,width .3s ease-out}.wfill.pos{background:var(--red)}.wfill.neg{background:var(--muted)}
+#why .wtrack::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:1px;background:var(--ink)}
+dialog{border:2px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);padding:24px;max-width:460px}dialog::backdrop{background:color-mix(in srgb,var(--paper) 70%,transparent)}
+dialog h3{font-size:22px;letter-spacing:-.02em;margin:0 0 12px}dialog p{margin-bottom:8px}dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+/* try */
+.src .presets{display:flex;flex-wrap:wrap;gap:8px}
+.tr .inputs{grid-column:1/6}.tr .answer{grid-column:7/-1}
+.fld{padding:12px 0;border-bottom:1px solid var(--hair)}.fld label{display:flex;justify-content:space-between;align-items:baseline}.fl{font-weight:700}.fv{font-variant-numeric:tabular-nums;font-weight:700}.fh{display:block;color:var(--muted);font-size:13px}
+input[type=range]{width:100%;height:26px;background:transparent;-webkit-appearance:none;appearance:none;margin:4px 0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink)}input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;background:var(--ink);border:0;border-radius:0;margin-top:-10px}input[type=range]::-moz-range-thumb{width:14px;height:22px;background:var(--ink);border:0;border-radius:0}
+.vline{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+#verdict{font-size:76px;line-height:.95;font-weight:700;letter-spacing:-.04em}[data-v=attack] #verdict{color:var(--red)}
+.pbig{text-align:right}#ptext{display:block;font-size:56px;line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.pbig small{font-size:13px;color:var(--muted)}
+.flip{animation:up .25s ease-out}
+.gauge{margin-bottom:6px}.g-track{position:relative;display:flex;height:16px;border-bottom:2px solid var(--ink)}.z{height:100%}.z-n{width:30%}.z-r{width:40%;background:repeating-linear-gradient(45deg,var(--ink) 0 1px,transparent 1px 5px);opacity:.5}.z-a{width:30%;background:var(--red);opacity:.18}
+.g-mark{position:absolute;bottom:-8px;left:calc(var(--p)*1%);width:3px;height:30px;margin-left:-1.5px;background:var(--ink);transition:left .4s ease-out}
+.g-scale{position:relative;height:20px;margin-top:10px;font-size:12px;color:var(--muted)}.g-scale span{position:absolute;transform:translateX(-50%)}.g-scale span:first-child{transform:none}.g-scale span:last-child{transform:translateX(-100%)}
+.sentence{font-size:19px;line-height:1.4;margin:18px 0 6px;max-width:44ch}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:24px}.atype{font-size:22px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+.trow{display:grid;grid-template-columns:120px 1fr 40px;gap:8px;align-items:center;height:22px;font-size:13px}.tfill{display:block;height:9px;background:var(--ink);transition:width .3s ease-out}.tpct{text-align:right;font-variant-numeric:tabular-nums}.muted{color:var(--muted)}
+@media (max-width:960px){.mast,main{padding-left:20px;padding-right:20px}[data-mode=live] .liveband{padding:12px 20px}.r1>*,.board,.aside,.tr .inputs,.tr .answer{grid-column:1/-1!important}.src{margin-top:20px}.aside{margin-top:40px}.figs{grid-template-columns:repeat(3,1fr);row-gap:16px}.tr .answer{order:-1;margin-bottom:40px}}
+@media (max-width:560px){.mast{flex-wrap:wrap;gap:8px 16px}.mast nav{order:3;width:100%;gap:14px}h1{font-size:38px}.figs{grid-template-columns:1fr 1fr}.figs b{font-size:42px}.flows .c-src,.flows .c-time,.flows .c-dst{display:none}.key{display:none}
+#verdict{font-size:52px}#ptext{font-size:40px}.cols2{grid-template-columns:1fr}.wrow{grid-template-columns:118px 1fr 44px}.liveband span{font-size:13px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+</style></head>
+<body data-mode="mock"><header class="mast"><a class="name" href="#">Flowwatch</a><nav aria-label="Main"><a href="#">Overview</a><a href="dirB_try.html">Try a flow</a><a href="dirB_live.html" aria-current=page>Live</a><a href="#">Prevention</a><a href="#">Alerts</a><a href="#">Results</a><a href="#">Method</a></nav><button class="txtbtn" type="button" data-theme-toggle>Light / dark</button></header>
+<div class="liveband" role="status"><b>Live</b><span>Capturing on this PC, interface wlan0. Metadata only, kept on this machine.</span><button class="txtbtn" id="stopLive" type="button">Stop</button></div>
+<main><div class="r1"><h1>Live traffic</h1>
+<div class="src"><span id="srcl" class="lbl">Source</span><span role="radiogroup" aria-labelledby="srcl"><button class="modebtn" role="radio" aria-checked="true" data-mode="mock" type="button">Sample</button><button class="modebtn" role="radio" aria-checked="false" data-mode="replay" type="button">Replay UNSW-NB15</button><button class="modebtn" role="radio" aria-checked="false" data-mode="live" type="button">This PC</button></span><p class="srcnote"><span id="bannerText"></span> <span id="replayPos" hidden></span><span class="sr" id="bannerTitle"></span></p></div></div>
+<div class="figs" aria-label="Counts"><div><span class="lbl">Flows</span><b class="num" id="cFlows">0</b></div><div><span class="lbl">Attacks</span><b class="num atk" id="cAttacks">0</b></div><div><span class="lbl">To review</span><b class="num" id="cReview">0</b></div><div><span class="lbl">Responses, dry run</span><b class="num" id="cDry">0</b></div><div><span class="lbl">Attack share</span><b class="num" id="cRate">0%</b></div></div>
+<div class="r2"><section class="board" aria-labelledby="bh"><div class="sh"><h2 id="bh">Flagged flows</h2><span class="key"><i class="k-a"></i>attack <i class="k-r"></i>review</span><span class="ctrl"><button class="txtbtn" id="pause" type="button" aria-pressed="false">Pause</button> <button class="txtbtn" id="reset" type="button">Clear</button></span></div><table class="flows"><thead><tr><th class="c-no" scope="col">No.</th><th class="c-time" scope="col">Time</th><th class="c-v" scope="col">Verdict</th><th class="c-type" scope="col">Type</th><th class="c-src" scope="col">Source</th><th class="c-dst" scope="col">Destination</th><th class="c-proto" scope="col">Protocol</th><th class="c-bytes" scope="col">Sent / returned</th><th class="c-p" scope="col">P(attack)</th></tr></thead><tbody id="feed"></tbody></table></section>
+<div class="aside"><section><div class="sh"><h2>Attack probability</h2></div><p class="dek">Last 60 flows, averaged over 5. Now <b id="sparkVal">0%</b> over the last 20.</p><svg id="spark" viewBox="0 0 320 96" role="img" aria-label="Attack probability over the last 60 flows"></svg></section>
+<section><div class="sh"><h2>Flagged, by type</h2></div><div id="bars"></div></section></div></div>
+<div id="scrim"></div><aside id="drawer" data-open="false" aria-hidden="true" role="dialog" aria-labelledby="dTitle"><div class="sh"><h2 id="dTitle"></h2><button class="txtbtn" id="dClose" type="button">Close</button></div><div id="dBody"></div></aside>
+<div id="announce" class="sr" aria-live="polite"></div><dialog id="consent" aria-labelledby="cTitle"><h3 id="cTitle">Capture traffic on this PC?</h3>
+<p>Flowwatch will read connection metadata (addresses, ports, byte counts, timing) from interface wlan0. Packet contents are not read. Nothing leaves this computer.</p>
+<p>You can stop the capture at any time.</p>
+<div class="row"><button class="btn" id="consentNo" type="button">Cancel</button><button class="btn danger" id="consentOk" type="button">Start capture</button></div></dialog></main>
+<script>
+/* Mockup engine: simulated flows only (no capture, no model). Same engine in all three directions; only markup and CSS differ. */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (n) => n.toLocaleString('en-US');
+  const LO = 0.30, HI = 0.70; // placeholder band edges until Paper 1 sets them
+  const PROF = {
+    Generic:        { proto: 'udp', svc: 'dns',  ports: [53],            sb: [60, 140],     db: [1, 300],      dur: [0.0005, 0.01],  why: [['sttl', 1.2], ['dbytes', 0.7], ['ct_srv_dst', 0.4]] },
+    Exploits:       { proto: 'tcp', svc: 'http', ports: [80, 8080, 445], sb: [3000, 24000], db: [200, 2400],  dur: [0.8, 6],        why: [['sbytes', 1.0], ['sttl', 0.8], ['ct_state_ttl', 0.5]] },
+    Fuzzers:        { proto: 'tcp', svc: 'ftp',  ports: [21, 25, 110],   sb: [200, 5000],   db: [100, 900],    dur: [0.1, 2],        why: [['ct_state_ttl', 0.9], ['sbytes', 0.6], ['dur', 0.4]] },
+    DoS:            { proto: 'tcp', svc: '-',    ports: [80, 443],       sb: [40, 80],      db: [1, 40],       dur: [0.0001, 0.003], why: [['rate', 1.8], ['dbytes', 0.8], ['sttl', 0.5]] },
+    Reconnaissance: { proto: 'tcp', svc: '-',    ports: [22, 23, 3389],  sb: [40, 60],      db: [1, 60],       dur: [0.0002, 0.004], why: [['ct_srv_dst', 1.5], ['dbytes', 0.8], ['rate', 0.5]] },
+    Backdoor:       { proto: 'tcp', svc: 'ssh',  ports: [22, 4444],      sb: [900, 4000],   db: [900, 4000],   dur: [3, 40],         why: [['dur', 0.9], ['ct_srv_dst', 0.6], ['sttl', 0.4]] },
+    Shellcode:      { proto: 'tcp', svc: 'http', ports: [80, 8080],      sb: [1500, 7000],  db: [100, 600],    dur: [0.4, 3],        why: [['sbytes', 0.9], ['dbytes', 0.7], ['ct_state_ttl', 0.4]] },
+    Analysis:       { proto: 'tcp', svc: 'http', ports: [80, 443],       sb: [300, 1800],   db: [200, 1500],   dur: [0.2, 2],        why: [['ct_srv_dst', 0.7], ['rate', 0.5], ['dur', 0.3]] },
+    Worms:          { proto: 'tcp', svc: '-',    ports: [445, 135],      sb: [2000, 9000],  db: [1, 200],      dur: [0.3, 3],        why: [['ct_srv_dst', 1.0], ['sbytes', 0.8], ['sttl', 0.5]] },
+  };
+  const ATTACKS = ['Generic', 'Exploits', 'Fuzzers', 'DoS', 'Reconnaissance', 'Analysis', 'Backdoor', 'Shellcode', 'Worms'];
+  const WEIGHT = [0.26, 0.26, 0.15, 0.12, 0.11, 0.025, 0.025, 0.03, 0.02];
+  const FEATURE_LABEL = { sttl: 'Source TTL', sbytes: 'Bytes sent', dbytes: 'Bytes returned', rate: 'Packets per second', ct_srv_dst: 'Same-service count', ct_state_ttl: 'State + TTL count', dur: 'Duration' };
+
+  let seed = 20261220;
+  const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const between = (a, b) => a + (b - a) * rnd();
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+  const pickW = (arr, w) => { let r = rnd() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < arr.length; i++) { r -= w[i]; if (r <= 0) return arr[i]; } return arr[0]; };
+  const logRange = (r) => Math.exp(between(Math.log(Math.max(r[0], 1)), Math.log(Math.max(r[1], 2))));
+
+  const state = { mode: 'mock', paused: false, n: 0, normal: 0, attacks: 0, review: 0, dry: 0, byType: {}, probs: [], times: [], row: 41207, timer: 0, sel: null };
+  ATTACKS.forEach((a) => (state.byType[a] = 0));
+
+  function makeFlow() {
+    const isAtk = rnd() < 0.36;
+    const cat = isAtk ? pickW(ATTACKS, WEIGHT) : 'Normal';
+    const p = isAtk ? (rnd() < 0.14 ? between(0.36, 0.68) : between(0.74, 0.995)) : (rnd() < 0.07 ? between(0.31, 0.6) : between(0.01, 0.2));
+    const prof = PROF[cat] || { proto: 'tcp', svc: pick(['http', 'https', 'dns', 'ssl']), ports: [443, 80, 53], sb: [300, 4000], db: [2000, 60000], dur: [0.2, 5], why: [['dbytes', -0.9], ['sttl', -0.6], ['rate', -0.3]] };
+    const live = state.mode === 'live';
+    const src = live ? (isAtk ? '192.168.1.23' : pick(['192.168.1.23', '192.168.1.40'])) : (isAtk ? `175.45.176.${Math.floor(between(0, 4))}` : `59.166.0.${Math.floor(between(0, 10))}`);
+    const dst = live ? (isAtk ? '192.168.1.40' : pick(['142.250.180.14', '151.101.1.69', '192.168.1.1'])) : `149.171.126.${Math.floor(between(10, 20))}`;
+    return {
+      id: ++state.n, t: new Date(), cat, p, src, dst, port: pick(prof.ports), proto: prof.proto, svc: prof.svc,
+      sbytes: Math.round(logRange(prof.sb)), dbytes: Math.round(logRange(prof.db)), dur: logRange([prof.dur[0] * 1000, prof.dur[1] * 1000]) / 1000,
+      why: prof.why.map(([f, w]) => [f, w * between(0.7, 1.3)]), row: state.row++,
+    };
+  }
+  const verdict = (p) => (p >= HI ? 'attack' : p >= LO ? 'review' : 'normal');
+  const VWORD = { attack: 'Attack', review: 'Review', normal: 'Normal' };
+  function action(f) {
+    const v = verdict(f.p);
+    if (v === 'normal') return 'None.';
+    if (v === 'review') return 'None. Held for an analyst to decide.';
+    if (f.p >= 0.95) return 'Blocked the source for 15 min. Dry run, so it was logged and not enforced.';
+    if (f.p >= 0.8) return 'Rate-limited the source. Dry run, so it was logged and not enforced.';
+    return 'Logging this source.';
+  }
+  const hhmmss = (d) => d.toTimeString().slice(0, 8);
+  const kb = (b) => (b < 1000 ? b + ' B' : (b / 1000).toFixed(b < 10000 ? 1 : 0) + ' kB');
+
+  function flash(el, text) { if (!el || el.textContent === text) return; el.textContent = text; if (RM) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+
+  function renderBars() {
+    const box = $('#bars'); if (!box) return;
+    const max = Math.max(1, ...Object.values(state.byType));
+    if (!box.children.length) box.innerHTML = ATTACKS.map((a) => `<div class="brow" data-t="${a}"><span class="bname">${a}</span><span class="btrack"><i class="bfill" style="width:0%"></i></span><span class="bcount num">0</span></div>`).join('');
+    ATTACKS.forEach((a) => { const r = box.querySelector(`[data-t="${a}"]`); r.querySelector('.bfill').style.width = (state.byType[a] / max * 100) + '%'; r.querySelector('.bcount').textContent = state.byType[a]; r.classList.toggle('zero', !state.byType[a]); });
+  }
+  function renderSpark() {
+    const s = $('#spark'); if (!s) return;
+    const W = 320, H = 96, P = 4, N = 60, raw = state.probs.slice(-(N + 4));
+    const a = raw.map((_, i) => { const w = raw.slice(Math.max(0, i - 4), i + 1); return w.reduce((q, r) => q + r, 0) / w.length; }).slice(-N);
+    const x = (i) => (i / (N - 1)) * (W - 34), y = (v) => H - P - v * (H - 2 * P);
+    const off = N - a.length;
+    const pts = a.map((v, i) => [x(i + off), y(v)]);
+    const d = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+    const last = pts[pts.length - 1];
+    s.innerHTML = `<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" class="sp-hatch"/></pattern></defs>` +
+      `<rect class="sp-band" x="0" y="${y(HI)}" width="${W - 34}" height="${y(LO) - y(HI)}"/>` +
+      `<line class="sp-th" x1="0" x2="${W - 34}" y1="${y(HI)}" y2="${y(HI)}"/><line class="sp-th" x1="0" x2="${W - 34}" y1="${y(LO)}" y2="${y(LO)}"/>` +
+      `<line class="sp-axis" x1="0" x2="${W - 34}" y1="${H - P}" y2="${H - P}"/>` +
+      `<text class="sp-lbl" x="${W - 30}" y="${y(HI) + 4}">70%</text><text class="sp-lbl" x="${W - 30}" y="${y(LO) + 4}">30%</text><text class="sp-lbl" x="${W - 30}" y="${y(0) + 2}">0</text><text class="sp-lbl" x="${W - 30}" y="${y(1) + 8}">100</text>` +
+      (pts.length ? `<path class="sp-line" d="${d}"/><circle class="sp-dot ${verdict(a[a.length - 1])}" cx="${last[0]}" cy="${last[1]}" r="2.5"/>` : '');
+    const m = state.probs.slice(-20); const mean = m.length ? m.reduce((q, r) => q + r, 0) / m.length : 0;
+    const sv = $('#sparkVal'); if (sv) sv.textContent = Math.round(mean * 100) + '%';
+  }
+  function renderHist() {
+    const h = $('#hist'); if (!h) return;
+    const B = 30, span = 3000, now = Date.now(), W = 320, H = 70, bw = W / B; const buckets = [];
+    for (let i = 0; i < B; i++) buckets.push({ attack: 0, review: 0, normal: 0 });
+    state.times.forEach(([t, v]) => { const i = B - 1 - Math.floor((now - t) / span); if (i >= 0 && i < B) buckets[i][v]++; });
+    const maxc = Math.max(6, ...buckets.map((b) => b.attack + b.review + b.normal));
+    let out = '';
+    buckets.forEach((c, i) => { let y = H; ['normal', 'review', 'attack'].forEach((k) => { const hh = c[k] / maxc * (H - 4); if (hh) { y -= hh; out += `<rect class="h-${k}" x="${(i * bw + 1).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${hh.toFixed(1)}"/>`; } }); });
+    h.innerHTML = out + `<line class="h-axis" x1="0" x2="${W}" y1="${H}" y2="${H}"/>`;
+  }
+  function renderCounters() {
+    flash($('#cFlows'), fmt(state.n)); flash($('#cNormal'), fmt(state.normal)); flash($('#cAttacks'), fmt(state.attacks)); flash($('#cReview'), fmt(state.review)); flash($('#cDry'), fmt(state.dry));
+    const r = $('#cRate'); if (r) r.textContent = state.n ? (state.attacks / state.n * 100).toFixed(1) + '%' : '0%';
+  }
+  function addItem(f) {
+    const v = verdict(f.p);
+    state.probs.push(f.p); state.times.push([+f.t, verdict(f.p)]); if (state.times.length > 400) state.times.shift();
+    if (v === 'normal') { state.normal++; renderCounters(); renderSpark(); renderHist(); return; }
+    if (v === 'attack') { state.attacks++; state.byType[f.cat]++; state.dry++; }
+    if (v === 'review') { state.review++; if (f.cat !== 'Normal') state.byType[f.cat]++; }
+    const feed = $('#feed'); const tr = document.createElement('tr');
+    const type = v === 'review' ? (f.cat === 'Normal' ? 'unclear' : f.cat + '?') : f.cat;
+    tr.className = `${v}${RM ? '' : ' new'}`; tr.tabIndex = 0; tr.dataset.id = f.id;
+    tr.setAttribute('aria-label', `${VWORD[v]}, ${type}, from ${f.src} to ${f.dst} port ${f.port}, probability ${Math.round(f.p * 100)} percent`);
+    tr.innerHTML = `<td class="c-no num">${f.id}</td><td class="c-time num">${hhmmss(f.t)}</td><td class="c-v">${VWORD[v]}</td><td class="c-type">${type}</td><td class="c-src num">${f.src}</td><td class="c-dst num">${f.dst}:${f.port}</td><td class="c-proto">${f.proto}${f.svc !== '-' ? '/' + f.svc : ''}</td><td class="c-bytes num">${kb(f.sbytes)} / ${kb(f.dbytes)}</td><td class="c-p num">${(f.p * 100).toFixed(0)}%</td>`;
+    tr.addEventListener('click', () => openDetail(f, tr)); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(f, tr); } });
+    feed.prepend(tr);
+    if (!RM) setTimeout(() => tr.classList.remove('new'), 1200);
+    while (feed.children.length > 12) feed.lastElementChild.remove();
+    renderCounters(); renderBars(); renderSpark(); renderHist();
+  }
+  let lastFocus = null;
+  function openDetail(f, from) {
+    lastFocus = from; const v = verdict(f.p); const dw = $('#drawer');
+    document.querySelectorAll('#feed tr[aria-selected]').forEach((r) => r.removeAttribute('aria-selected')); from.setAttribute('aria-selected', 'true');
+    $('#dTitle').textContent = `Flow ${f.id}: ${v === 'review' ? 'needs review' : f.cat}`;
+    const max = Math.max(...f.why.map((w) => Math.abs(w[1])));
+    $('#dBody').innerHTML = `
+      <table class="kv"><tbody>
+      <tr><th>Verdict</th><td class="v-${v}">${VWORD[v]}${v === 'review' ? (f.cat === 'Normal' ? '' : ' (closest type: ' + f.cat + ')') : ''}</td></tr>
+      <tr><th>Attack probability</th><td class="num">${(f.p * 100).toFixed(1)}%</td></tr>
+      <tr><th>Seen at</th><td class="num">${hhmmss(f.t)}</td></tr>
+      <tr><th>Source</th><td class="num">${f.src}</td></tr><tr><th>Destination</th><td class="num">${f.dst}:${f.port}</td></tr>
+      <tr><th>Protocol</th><td>${f.proto.toUpperCase()}${f.svc !== '-' ? ', ' + f.svc : ''}</td></tr>
+      <tr><th>Sent / returned</th><td class="num">${fmt(f.sbytes)} B / ${fmt(f.dbytes)} B</td></tr>
+      <tr><th>Duration</th><td class="num">${f.dur < 1 ? (f.dur * 1000).toFixed(1) + ' ms' : f.dur.toFixed(2) + ' s'}</td></tr>
+      ${state.mode === 'replay' ? `<tr><th>Dataset row</th><td class="num">${fmt(f.row)}</td></tr>` : ''}</tbody></table>
+      <h4>Why the model flagged it</h4>
+      <div class="why">${f.why.map(([k, w]) => `<div class="wrow"><span class="wname">${FEATURE_LABEL[k]}</span><span class="wtrack"><i class="wfill pos" style="left:0;width:${(Math.abs(w) / max * 100).toFixed(1)}%"></i></span><span class="wval num">+${w.toFixed(2)}</span></div>`).join('')}</div>
+      <h4>Automatic response</h4><p class="act">${action(f)}</p>
+      <div class="dactions"><button class="btn primary" type="button">Confirm attack</button><button class="btn" type="button">Mark as normal</button></div>`;
+    dw.dataset.open = 'true'; dw.setAttribute('aria-hidden', 'false'); document.body.classList.add('drawer-open');
+    const c = $('#dClose'); if (c && dw.dataset.overlay !== 'false') c.focus();
+  }
+  function closeDetail() { const dw = $('#drawer'); if (dw.dataset.open !== 'true') return; dw.dataset.open = 'false'; dw.setAttribute('aria-hidden', dw.dataset.overlay === 'false' ? 'false' : 'true'); document.body.classList.remove('drawer-open'); document.querySelectorAll('#feed tr[aria-selected]').forEach((r) => r.removeAttribute('aria-selected')); if (lastFocus && lastFocus.isConnected) lastFocus.focus(); }
+  const dc = $('#dClose'); if (dc) dc.addEventListener('click', closeDetail);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
+  const scrim = $('#scrim'); if (scrim) scrim.addEventListener('click', closeDetail);
+
+  const COPY = {
+    mock: ['Sample traffic', 'Generated flows. Nothing is being captured.'],
+    replay: ['Replaying UNSW-NB15', 'Test-set rows played back in their recorded order.'],
+    live: ['Capturing on this PC', 'Interface wlan0. Flow metadata only, no packet contents, kept on this machine.'],
+  };
+  function setMode(m) {
+    state.mode = m; document.body.dataset.mode = m;
+    document.querySelectorAll('.modebtn').forEach((b) => { const on = b.dataset.mode === m; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+    const bt = $('#bannerTitle'); if (bt) bt.textContent = COPY[m][0]; const bx = $('#bannerText'); if (bx) bx.textContent = COPY[m][1];
+    const rp = $('#replayPos'); if (rp) rp.hidden = m !== 'replay';
+    clearTimeout(state.timer); schedule();
+    const ann = $('#announce'); if (ann) ann.textContent = `${COPY[m][0]}. ${COPY[m][1]}`;
+  }
+  function schedule() { const base = state.mode === 'live' ? 1400 : 1000; const burst = rnd() < 0.15; state.timer = setTimeout(() => { tick(); schedule(); }, burst ? between(120, 300) : between(base * 0.4, base * 1.8)); }
+  function tick() {
+    if (state.paused || document.hidden) return;
+    const f = makeFlow(); addItem(f);
+    const rp = $('#replayPos'); if (rp && state.mode === 'replay') rp.textContent = `row ${fmt(f.row)} of 82,332`;
+  }
+  document.querySelectorAll('.modebtn').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.mode === 'live' && state.mode !== 'live') { const c = $('#consent'); if (c && c.showModal) { c.showModal(); return; } }
+    setMode(b.dataset.mode);
+  }));
+  const radios = [...document.querySelectorAll('.modebtn')];
+  radios.forEach((b, i) => b.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); radios[(i + 1) % radios.length].focus(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); radios[(i + radios.length - 1) % radios.length].focus(); } }));
+  const ok = $('#consentOk'), no = $('#consentNo'), c = $('#consent');
+  if (ok) ok.addEventListener('click', () => { c.close(); setMode('live'); });
+  if (no) no.addEventListener('click', () => c.close());
+  const stop = $('#stopLive'); if (stop) stop.addEventListener('click', () => setMode('mock'));
+  const pb = $('#pause'); if (pb) pb.addEventListener('click', () => { state.paused = !state.paused; pb.setAttribute('aria-pressed', state.paused); pb.textContent = state.paused ? 'Resume' : 'Pause'; });
+  const rs = $('#reset'); if (rs) rs.addEventListener('click', () => { state.n = state.normal = state.attacks = state.review = state.dry = 0; ATTACKS.forEach((a) => (state.byType[a] = 0)); state.probs = []; $('#feed').innerHTML = ''; renderCounters(); renderBars(); renderSpark(); });
+
+  setMode('mock'); renderBars(); renderSpark(); renderCounters();
+  { let t = Date.now() - 88000; for (let i = 0; i < 80; i++) { t += rnd() < 0.2 ? between(100, 300) : between(400, 1900); if (t > Date.now()) break; const f = makeFlow(); f.t = new Date(t); addItem(f); } }
+  document.querySelectorAll('#feed tr.new').forEach((e) => e.classList.remove('new'));
+})();
+
+</script></body></html>

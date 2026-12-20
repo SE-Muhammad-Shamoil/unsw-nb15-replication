@@ -14,7 +14,7 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import MinMaxScaler, OneHotEncoder
 
-DATA_DIR = Path(os.environ.get("IDS_DATA_DIR", Path(__file__).resolve().parents[2]))
+DATA_DIR = Path(os.environ.get("IDS_DATA_DIR", Path(__file__).resolve().parents[2] / "dataset"))
 TRAIN_FILE = "training-set.csv"
 TEST_FILE = "testing-set.csv"
 # The official partition files have 45 columns: id + 42 features + attack_cat + label.
@@ -110,14 +110,18 @@ def _preprocess(train: pd.DataFrame, test: pd.DataFrame):
     return X_train, X_test, list(ct.get_feature_names_out())
 
 
-def make_split(protocol: str, seed: int, test_size: float = 0.3) -> Split:
-    """Build the matrices for one (protocol, seed).
+def outer_frames(protocol: str, seed: int, test_size: float = 0.3) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """Outer train/test DataFrames for one (protocol, seed), each with a `group` column.
 
     protocol "A": official files as given (seed is unused for the split).
     protocol "B": pooled, deduplicated, group-aware stratified split per seed.
+    `group` (hash of the 42 features) is the unit that must never cross an inner split.
     """
     train_df, test_df = load_official()
     if protocol == "A":
+        feats = feature_columns(train_df)
+        train_df = train_df.assign(group=_row_hash(train_df, feats))
+        test_df = test_df.assign(group=_row_hash(test_df, feats))
         info = {"protocol": "A", "n_train": len(train_df), "n_test": len(test_df)}
     elif protocol == "B":
         pooled = pd.concat([train_df, test_df], ignore_index=True)
@@ -136,6 +140,12 @@ def make_split(protocol: str, seed: int, test_size: float = 0.3) -> Split:
         }
     else:
         raise ValueError(f"unknown protocol {protocol!r}")
+    return train_df, test_df, info
+
+
+def make_split(protocol: str, seed: int, test_size: float = 0.3) -> Split:
+    """Build the matrices for one (protocol, seed)."""
+    train_df, test_df, info = outer_frames(protocol, seed, test_size)
 
     X_train, X_test, names = _preprocess(train_df, test_df)
     info.update(

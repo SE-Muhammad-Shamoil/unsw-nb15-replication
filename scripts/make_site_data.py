@@ -65,7 +65,7 @@ def main() -> None:
     out["monitor"] = clean(pd.read_csv(mon)) if mon.exists() else None
     (PUB / "data" / "results.json").write_text(json.dumps(out, separators=(",", ":")))
     for f in ("light_model.json", "golden.json"):
-        shutil.copy(ROOT / "backend" / "model" / f, PUB / "model" / f)
+        shutil.copy(ROOT / "ml-service" / "model" / f, PUB / "model" / f)
     print("wrote results.json:", {k: (len(v) if isinstance(v, list) else type(v).__name__) for k, v in out.items()})
 
 

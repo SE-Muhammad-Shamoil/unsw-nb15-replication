@@ -223,8 +223,8 @@ q.p("**One policy, two implementations.** The policy lives in a JSON file read b
     "A dry-run flag and a test assert that the shipped policy never applies a real action.")
 q.p("**Mock traffic and the real-traffic hook.** Mock flows are real held-out rows from the model's golden file, paired with invented addresses from documentation ranges (192.0.2.0/24 for hosts, 198.51.100.0/24 for attackers); attack bursts are 12 consecutive flows from one attacker. "
     "A small script can tail a JSON-lines file of flows into the API. Converting live packets into the 42 features needs a flow exporter that is **not** included, so real traffic was not tested.")
-pol = json.loads((ROOT / "backend/model/policy.json").read_text())
-cases = json.loads((ROOT / "backend/model/policy_cases.json").read_text())["cases"]
+pol = json.loads((ROOT / "ml-service/model/policy.json").read_text())
+cases = json.loads((ROOT / "ml-service/model/policy_cases.json").read_text())["cases"]
 th = pol["thresholds"]
 q.table("The shipped policy (data in `policy.json`). Automatic actions are recorded only (dry run); manual ones are suggestions.", ["Level", "Attack probability", "Automatic (simulated)", "Suggested to a person"], [
     ["normal", f"< {th['watch']}", "none", "none"],

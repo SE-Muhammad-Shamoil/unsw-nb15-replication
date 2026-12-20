@@ -27,8 +27,9 @@ def sha256(p: Path) -> str:
     return h.hexdigest()
 
 
-def main(dest: str = ".") -> None:
+def main(dest: str = "dataset") -> None:
     d = Path(dest)
+    d.mkdir(parents=True, exist_ok=True)
     for official, (mirror, digest, size) in FILES.items():
         out = d / official
         if not (out.exists() and out.stat().st_size == size and sha256(out) == digest):

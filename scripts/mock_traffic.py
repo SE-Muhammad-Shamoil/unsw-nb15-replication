@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-rows = json.loads((ROOT / "backend/model/golden.json").read_text())["rows"]
+rows = json.loads((ROOT / "ml-service/model/golden.json").read_text())["rows"]
 normal = [r for r in rows if r["attack_cat"] == "Normal"]
 attack = [r for r in rows if r["attack_cat"] != "Normal"]
 
