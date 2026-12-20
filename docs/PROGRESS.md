@@ -21,6 +21,15 @@ Last updated: 2026-12-21. Legend: done / running / waiting / todo / blocked-on-u
 | 8 | Papers 1 and 2 in LaTeX | waiting | Draft to the user's section instructions + `docs/context/04_PAPER_GUIDELINES.md` |
 | 9 | Final README, evidence screenshots, viva update | waiting | |
 
+## Scope for the deadline (morning of 2026-12-22; set 2026-12-21)
+Goal: two publishable, showable papers. Everything that cannot be done honestly by then moves to each paper's "Limitations and Future Work".
+- **Paper 1 (core, full design):** dev freeze -> confirmatory runs (~2.2 h compute) -> tables/figures -> site export -> IEEE draft.
+- **Paper 2 (core, reduced matrix):** apply the design assistant pilot decisions as dated deviations; run development on Paper 1's frozen predictions; confirmatory on a reduced matrix sized for this laptop (12 cores, 7 GB RAM); IEEE draft. Lab enforcement (P2-7) and extra scenarios move to future work if time runs out.
+- **Live capture:** shipped as a working, mock-tested prototype with the safety design; validation shortened to what one day allows (lab runs V1/V2 plus one to three benign sessions today) and reported as a limited pilot; the 3-day benign study, the learned per-user baseline and Arm-L-in-the-paper go to Future Work.
+- **AWS:** user does console clicks; Ansible/deploy ready.
+- **Papers:** drafted by the hub to the design outlines + instructor rules; the user may override any section by instruction. LaTeX cannot be compiled on this machine (no TeX): compile on Overleaf.
+- Waiting uses `scripts/jobrun.py` (zero-token wait), see `docs/JOBS.md`.
+
 ## Open items for the user
 1. (account done) Create the EC2 key pair and launch the instance when the runbook is ready; or approve me to do it. Nothing else is required of you yet. design assistant design sessions were told to decide themselves, so you do not need to talk to them.
 2. (done) Paper format: IEEE.
@@ -29,6 +38,7 @@ Last updated: 2026-12-21. Legend: done / running / waiting / todo / blocked-on-u
 5. Tell me when to push to GitHub (repo is public; nothing has been pushed since the work started).
 
 ## Log (newest first)
+- 2026-12-21: committed live-capture part B (S4-S6). Added `scripts/jobrun.py` (zero-token job waiting) and told running sessions to use it. Deadline fixed to the morning of 12-22; scope cut recorded above.
 - 2026-12-21: committed AWS/Ansible prep and Paper 2 build; tagged `paper2-design-v1`. Pilot (non-confirmatory) found: spoofed-source victims get blocked by rule L3_SLOW; benign false positives i.i.d. per flow; recommender fails its freeze rule on placeholder evidence; confirmatory compute 16-31 CPU-h. design assistant session started to decide. User ran `sudo pacman -S --needed tcpdump nmap` (exit 0).
 - 2026-12-21: committed frontend switch-over and live-capture build A. Started `aws-ansible-prep` and `livecap-build-b`. Running now: `p1-dev-runs`, `p2-build-a`, `aws-ansible-prep`, `livecap-build-b`. Paper format fixed to IEEE.
 - 2026-12-21: note for later: wire `FEATURE_SETS` (in `src/ids/features_live.py`) into `src/ids/data.py` once `p1-dev-runs` is idle (Addendum L); Pages workflow builds with `--base-href` so mocks are selected.
