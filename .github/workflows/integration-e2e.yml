@@ -1,0 +1,73 @@
+name: Integration and E2E (quality gate)
+
+# Pipeline 3. Starts every container together and runs the end-to-end checks.
+# Deployment jobs depend on it, so nothing is deployed if any assertion fails.
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Docker Compose stack and end-to-end checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create .env from the template
+        run: cp .env.example .env
+      - name: Build and start all services (ml, php, web)
+        run: docker compose up -d --build --wait --wait-timeout 240
+      - run: docker compose ps
+      - name: End-to-end API checks (sign-in, roles, CSRF, predict, ingest, alerts, prevention, CORS)
+        run: python3 scripts/e2e_api.py --url http://localhost:8080 --check-login-throttle
+      - name: Restart the PHP service with a low rate limit (data volume is kept)
+        run: GATEWAY_RATE_LIMIT=20 docker compose up -d --wait --wait-timeout 120 php
+      - name: Pass-through checks (health, prediction equals golden, CORS, 404, rate limit)
+        run: python3 scripts/gateway_smoke.py --url http://localhost:8080 --limit 20
+      - name: Rate limit on the API routes (waits for the next one-minute window)
+        run: sleep 61 && python3 scripts/e2e_api.py --url http://localhost:8080 --rate-limit 20
+      - name: Frontend is served
+        run: curl --fail --silent http://localhost:4200/ | grep -qi "<app-root"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 120
+      - if: always()
+        run: docker compose down -v
+
+  deploy-pages:
+    name: Deploy site to GitHub Pages
+    needs: e2e
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npx ng build --base-href /unsw-nb15-replication/
+        working-directory: frontend
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist/frontend/browser
+      - id: deployment
+        uses: actions/deploy-pages@v4

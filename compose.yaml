@@ -1,27 +1,65 @@
+# One command: docker compose up -d --build   (settings come from .env, see .env.example)
+name: ids
+
 services:
-  backend:
-    build: ./backend
-    container_name: ids-backend
-    ports:
-      - "5000:5000"
-
-  gateway:
-    build: ./php-gateway
-    container_name: ids-gateway
-    ports:
-      - "8080:8080"
+  ml:
+    build:
+      context: ./ml-service
+      tags:
+        - ids-ml-service:latest
+    image: ids-ml-service:${IMAGE_TAG:-v1.0.0}
+    container_name: ids-ml
     environment:
-      BACKEND_URL: http://backend:5000
-      RATE_LIMIT: ${GATEWAY_RATE_LIMIT:-600}
-    depends_on:
-      backend:
-        condition: service_healthy
-
-  frontend:
-    build: ./frontend
-    container_name: ids-frontend
+      MODEL_DIR: ${MODEL_DIR:-/app/model}
     ports:
-      - "4200:80"
+      - "${ML_PORT:-5000}:5000"
+    networks: [ids-net]
+
+  php:
+    build:
+      context: ./backend-php
+      tags:
+        - ids-php:latest
+    image: ids-php:${IMAGE_TAG:-v1.0.0}
+    container_name: ids-php
+    environment:
+      ML_URL: ${ML_URL:-http://ml:5000}
+      RATE_LIMIT: ${GATEWAY_RATE_LIMIT:-600}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200}
+      DB_PATH: /data/ids.sqlite
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-Lax}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      INGEST_API_KEY: ${INGEST_API_KEY:-}
+      DEMO_VIEWER_PASSWORD: ${DEMO_VIEWER_PASSWORD:-}
+      DEMO_ANALYST_PASSWORD: ${DEMO_ANALYST_PASSWORD:-}
+      BAND_LOW: ${BAND_LOW:-0.3}
+      BAND_HIGH: ${BAND_HIGH:-0.7}
+    ports:
+      - "${PHP_PORT:-8080}:8080"
+    volumes:
+      - php-data:/data
     depends_on:
-      backend:
+      ml:
         condition: service_healthy
+    networks: [ids-net]
+
+  web:
+    build:
+      context: ./frontend
+      tags:
+        - ids-frontend:latest
+    image: ids-frontend:${IMAGE_TAG:-v1.0.0}
+    container_name: ids-web
+    ports:
+      - "${WEB_PORT:-4200}:80"
+    depends_on:
+      ml:
+        condition: service_healthy
+    networks: [ids-net]
+
+volumes:
+  php-data:   # SQLite database (users, alerts, prevention records) survives docker compose down; `down -v` deletes it
+
+networks:
+  ids-net:
+    driver: bridge

@@ -1,0 +1,26 @@
+name: ML service CI (Python)
+
+# Runs when the Python service, the shared research code or the tests change.
+# Tests that need the dataset skip themselves when the CSV files are absent.
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+    paths: ["ml-service/**", "src/**", "tests/**", "scripts/**", "requirements.txt", ".github/workflows/ml-ci.yml"]
+  pull_request:
+    paths: ["ml-service/**", "src/**", "tests/**", "scripts/**", "requirements.txt", ".github/workflows/ml-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: pytest (scorer parity with golden outputs, API)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r ml-service/requirements.txt
+      - run: pytest -q

@@ -1,0 +1,47 @@
+name: Backend CI (PHP)
+
+# Pipeline 1. Runs only when the PHP tier changes, so a failure here never touches the other pipelines.
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+    paths: ["backend-php/**", ".github/workflows/backend-ci.yml"]
+  pull_request:
+    paths: ["backend-php/**", ".github/workflows/backend-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: Composer, lint, PHPStan, PHPUnit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend-php
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: curl, json, pdo_sqlite, sqlite3
+          tools: composer:v2
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Syntax check (php -l)
+        run: composer lint
+      - name: Static analysis (PHPStan)
+        run: composer analyse
+      - name: Unit and HTTP tests (PHPUnit)
+        run: vendor/bin/phpunit --log-junit build/phpunit-junit.xml
+      - name: Package build artifact
+        run: |
+          mkdir -p build
+          tar --exclude=vendor --exclude=build -czf build/backend-php.tar.gz .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-php-build
+          path: |
+            backend-php/build/backend-php.tar.gz
+            backend-php/build/phpunit-junit.xml

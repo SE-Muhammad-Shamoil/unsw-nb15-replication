@@ -1,0 +1,7 @@
+*
+!index.php
+!composer.json
+!composer.lock
+!docker-entrypoint.sh
+!src
+!bin

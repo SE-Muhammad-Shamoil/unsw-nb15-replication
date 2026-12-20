@@ -1,4 +1,4 @@
-"""Smoke test for the PHP gateway in front of Flask (needs the compose stack running).
+"""Smoke test for the PHP tier's pass-through to the Flask ML service (needs the compose stack running; services ml, php, web).
 
     GATEWAY_RATE_LIMIT=20 docker compose up -d --build --wait
     python3 scripts/gateway_smoke.py --url http://localhost:8080 --limit 20
@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-GOLDEN = Path(__file__).resolve().parents[1] / "backend" / "model" / "golden.json"
+GOLDEN = Path(__file__).resolve().parents[1] / "ml-service" / "model" / "golden.json"
 
 
 def call(url: str, method: str = "GET", body: dict | None = None, headers: dict | None = None):
