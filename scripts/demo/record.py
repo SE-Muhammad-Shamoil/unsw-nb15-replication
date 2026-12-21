@@ -513,12 +513,12 @@ def s6_future(r: Rec, T: float) -> None:
     r.at(1.0)
 
 
-SCENES["s1_intro"] = web_scene([("", 900)])
+SCENES["s1_intro"] = web_scene([("/blob/main/README.md", 500)])
 SCENES["s3_stack"] = web_scene([("/blob/main/compose.yaml", "end"), ("/blob/main/.github/workflows/integration-e2e.yml", "end"),
                                 ("/blob/main/ansible/install_monitoring.yml", "end"), ("/blob/main/docs/evidence/ansible_run2.txt", "end")])
 SCENES["s3_ci"] = web_scene([("/actions/runs/50755563730", 200), ("/actions/runs/50755563726", 200), ("/actions/runs/50780036391", 200), ("/actions/runs/50846719606", 200)])
 SCENES["s5_live"] = web_scene([("/blob/main/docs/live_pilot.md", "end"), ("/blob/main/results/live/benign5h/aggregate.json", "end")])
-SCENES["s6_future"] = web_scene([("", "Research contribution"), ("", "Research manuscripts")])
+SCENES["s6_future"] = web_scene([("/blob/main/README.md", "Research contribution"), ("/blob/main/README.md", "Research manuscripts")])
 
 
 def render_pdf_pages(pdf: Path, key: str, steps) -> list[tuple[str, float, float]]:
