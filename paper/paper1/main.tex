@@ -4,13 +4,13 @@
 \usepackage{amsmath,amssymb,booktabs,graphicx,tikz,url}
 \usetikzlibrary{arrows.meta,positioning,calc}
 \input{../generated/numbers.tex}
+\input{../generated/p1_numbers.tex}
 \begin{document}
 \title{Calibrated, Abstaining and Explainable Network Intrusion Detection on UNSW-NB15: Attack Types, Review Outcomes and Per-Alert Explanations}
 \author{Muhammad Shamoil\thanks{M.~Shamoil is a student of Software Engineering (Semester VII, DevOps course).}}
 \maketitle
 \begin{abstract}
-% TODO(results): written last, from the confirmatory tables (problem, method, three numbers, one limitation; about 200 words).
-\textbf{[ABSTRACT PENDING.]} Draft status: Introduction, Related Work, Methodology, Dataset and Experiments, System Architecture and Limitations are written; results are pending.
+Network intrusion detectors are usually reported by one accuracy figure on one split, which hides whether their probabilities can be trusted, whether they can abstain usefully, and whether their explanations follow the model. We study these questions on UNSW-NB15 with a pipeline that classifies ten traffic types with a class-weighted XGBoost model, calibrates the probabilities with a Dirichlet calibrator, offers a margin review band and explains each alert with Shapley values, and we evaluate it under a pre-stated design with a frozen configuration and ten confirmatory seeds on two protocols: the shifted official split (A) and a grouped split (B). The base-study false-positive rate of about \PaperFpr{} is not reproduced on protocol A, where the replicated model gives \XgbFprA{}. Calibration lowers the expected calibration error from \POneEceRawA{} to \POneEceCalA{} on A, and a ten-feature Shapley-guided set is as good as all 42 features in macro-F1 and \POneRandKEst{} points better than random sets. Several hypotheses fail: the ten-class model detects worse than a binary model on A, the review band has a higher auto-decided error than max-probability abstention on both protocols (\POneBandErrA{} against \POneMaxprobErrA{} on A), and conformal coverage falls below nominal on A. A time-to-live stress test lowers the recall of the compact set to \POneStressShapThirtyOneA{} on A. Live capture was exercised only as a limited pilot.
 \end{abstract}
 \begin{IEEEkeywords}
 intrusion detection, UNSW-NB15, calibration, selective classification, explainable AI, reproducibility
