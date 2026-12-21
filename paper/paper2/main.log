@@ -520,29 +520,21 @@ Underfull \hbox (badness 10000) in paragraph at lines 2--3
 (../generated/p2_tables_safety)
 File: figures/frontier_bhbr_leakage.pdf Graphic file (type pdf)
 <use figures/frontier_bhbr_leakage.pdf>
+ [8] (../generated/p2_tables_contain)
+Underfull \vbox (badness 1168) has occurred while \output is active []
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [8]
-(../generated/p2_tables_contain) (../generated/p2_tables_spoof) [9]
-(../generated/p2_tables_attacks) (../generated/p2_tables_ablate)
-(../generated/p2_tables_recommender)
+(../generated/p2_tables_spoof [9]) (../generated/p2_tables_attacks)
+(../generated/p2_tables_ablate) (../generated/p2_tables_recommender)
 File: figures/reliability.pdf Graphic file (type pdf)
 <use figures/reliability.pdf>
- (../generated/p2_tables_verdicts [10]))
-(sections/discussion
-Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [11])
-(sections/limits
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [12])
-(sections/conclusion) (main.bbl [13]) [14
+(../generated/p2_tables_verdicts)) (sections/discussion [10] [11])
+(sections/limits [12]) (sections/conclusion) (main.bbl [13]) [14
 
 ] (main.aux)
 
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
  )
-Output written on main.xdv (14 pages, 125108 bytes).
+Output written on main.xdv (14 pages, 127236 bytes).

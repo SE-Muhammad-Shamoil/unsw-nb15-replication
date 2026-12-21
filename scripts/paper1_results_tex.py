@@ -202,6 +202,13 @@ for p in "AB":
         M[f"POneVtwoFpr{vn}{p}"] = pc(g.loc[(p, v), "test_band_auto_fpr"])
         M[f"POneVtwoCov{vn}{p}"] = pc(g.loc[(p, v), "test_band_coverage"])
 
+# review rate per true class (L2 band), mean over seeds
+_lps = pd.read_csv(T / "ladder_per_seed.csv")
+REVIEW = {}
+for _p in "AB":
+    REVIEW[_p] = pd.DataFrame([json.loads(x) for x in _lps[_lps.protocol == _p].L2_review_by_class]).mean()
+    for _c in ("Fuzzers", "Analysis", "Normal", "Shellcode"):
+        M[f"POneRev{_c}{_p}"] = pc(REVIEW[_p][_c])
 # FROZEN / seeds
 fz = json.loads((ROOT / "results/paper1/FROZEN.json").read_text())
 M["POneConfirmSeeds"] = str(len(fz["seeds"]["confirm"]))
@@ -317,6 +324,11 @@ for c in ["Normal", "Generic", "Exploits", "Reconnaissance", "Fuzzers", "DoS", "
     rows.append(f"{c} & " + " & ".join(cells))
 table("tab:perclass", "Per-class results of the frozen ten-class model (mean over ten seeds): test support, precision and recall with 42 features (L2), and recall with the compact set (L5 R).",
       "lcccccccc", "Class & \\multicolumn{4}{c}{Protocol A} & \\multicolumn{4}{c}{Protocol B} \\\\ \\cmidrule(lr){2-5}\\cmidrule(lr){6-9} & $n$ & P & R & L5 R & $n$ & P & R & L5 R", rows, star=True)
+
+# Table: review rate per class
+rows = [f"{c} & {pc(REVIEW['A'][c])} & {pc(REVIEW['B'][c])}" for c in ["Normal", "Generic", "Exploits", "Reconnaissance", "Fuzzers", "DoS", "Shellcode", "Backdoor", "Analysis", "Worms"]]
+table("tab:reviewrate","Share of the test records of each true class that the margin band sends to review (frozen configuration, 42 features, mean over ten seeds).",
+      "lcc", "True class & Protocol A & Protocol B", rows)
 
 # Table: conformal
 rows = []

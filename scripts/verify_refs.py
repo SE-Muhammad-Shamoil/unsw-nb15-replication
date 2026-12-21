@@ -58,9 +58,15 @@ REFS = [  # key, kind, id, short note on why it is cited
     ("wilson1927", "doi", "10.1080/01621459.1927.10502953", "Wilson interval"),
 ]
 
-def get(url):
+def get(url, tries=4):
     req = urllib.request.Request(url, headers={"User-Agent": "unsw-nb15-replication/1.0 (coursework; mailto:none)"})
-    return urllib.request.urlopen(req, timeout=30).read()
+    for i in range(tries):  # arXiv and Crossref sometimes time out: retry with a pause before declaring a failure
+        try:
+            return urllib.request.urlopen(req, timeout=25).read()
+        except Exception:
+            if i == tries - 1:
+                raise
+            time.sleep(4 * (i + 1))
 
 def initials(given):
     return " ".join(p[0] + "." for p in re.split(r"[\s-]+", given.strip()) if p)

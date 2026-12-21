@@ -161,6 +161,10 @@ M["PTwoAnineLeakBThreeZero"] = pc(g("A", "B30", "A9", "leakage"))
 M["PTwoAnineContBThreeZero"] = pc(g("A", "B30", "A9", "containment_rate"), 0)
 M["PTwoAnineLeakMIX"] = pc(g("A", "MIX", "A9", "leakage"))
 M["PTwoAnineContMIX"] = pc(g("A", "MIX", "A9", "containment_rate"), 0)
+_l1 = pd.read_csv(ROOT / "results/paper1/tables/ladder_summary.csv").set_index(["protocol", "metric"])
+for _p in "AB":
+    M[f"PTwoTlo{_p}"] = f"{_l1.loc[(_p, 'L2_band_t_lo'), 'mean']:.2f}"
+    M[f"PTwoThi{_p}"] = f"{_l1.loc[(_p, 'L2_band_t_hi'), 'mean']:.2f}"
 fz = json.loads((ROOT / "results/paper2/FROZEN.json").read_text())
 M["PTwoStructure"] = fz["structure"]
 M["PTwoRateShareNZA"] = pc(g("A", "NZ", "B4", "benign_hosts_ratelimited_share"), 0)

@@ -540,23 +540,27 @@ File: figures/fig_fpr_shift.pdf Graphic file (type pdf)
 (../generated/p1_tables_perclass)
 File: figures/fig_reliability.pdf Graphic file (type pdf)
 <use figures/fig_reliability.pdf>
- (../generated/p1_tables_band) [9]
+ (../generated/p1_tables_reviewrate)
+(../generated/p1_tables_band) [9]
 File: figures/fig_risk_coverage.pdf Graphic file (type pdf)
 <use figures/fig_risk_coverage.pdf>
 
-(../generated/p1_tables_conformal) [10] (../generated/p1_tables_top10)
-(../generated/p1_tables_stress) (../generated/p1_tables_faith)
+Underfull \vbox (badness 2671) has occurred while \output is active []
+
+
+(../generated/p1_tables_conformal)
+Underfull \vbox (badness 2671) has occurred while \output is active []
+
+ [10]
+(../generated/p1_tables_top10) (../generated/p1_tables_stress)
+(../generated/p1_tables_faith)
 File: figures/fig_deletion.pdf Graphic file (type pdf)
 <use figures/fig_deletion.pdf>
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
  [11]
 File: figures/fig_learning_curve.pdf Graphic file (type pdf)
 <use figures/fig_learning_curve.pdf>
-)
-(sections/discussion [12]) (sections/limits [13]) (sections/conclusion)
-(main.bbl [14]
+) (sections/discussion [12])
+(sections/limits [13]) (sections/conclusion) (main.bbl [14]
 Underfull \hbox (badness 1389) in paragraph at lines 135--138
 []\T1/ptm/m/n/8 L. Prokhorenkova, G. Gu-sev, A. Vorobev, A. V. Doro-gush, and
  []
@@ -579,4 +583,4 @@ Underfull \hbox (badness 10000) in paragraph at lines 175--177
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
  )
-Output written on main.xdv (15 pages, 134812 bytes).
+Output written on main.xdv (15 pages, 136408 bytes).
