@@ -9,3 +9,6 @@ Written 2026-12-21 ~14:00 PKT, **before any capture**, at the owner's request. I
 **Known confounders (reported):** the machine runs background jobs (CI polling, git, package downloads) that are part of "normal use"; the model was trained on UNSW-NB15 (a 2015 lab network), so a high alert rate on a modern network mostly reflects distribution shift; one machine, one network, one session.
 **Stop rules.** Stop early if the agent drops more than 5% of packets, or the owner revokes consent (closing the browser tab or pressing stop). Report whatever happens.
 **Not done here:** multiple networks, multiple days, labelled attacks on the real network (the lab pilot covers lab attacks), user-specific calibration.
+
+## Amendment 2026-12-21 17:50 PKT (before capture started): open-ended duration
+At the owner's request the capture has **no fixed time limit**; the owner says when it is enough. The "5 hours" above is the planned minimum, and the papers report the actual measured length. Counts are kept per hour by `scripts/live_benign_logger.py` (aggregate only, no addresses) into `results/live/benign5h/aggregate.json`. The agent's dead-man switch stops capture 60 s after the Live page stops polling, so the Live page must stay open; any gap is reported as such. All other rules (stop rules, no scans, descriptive only) are unchanged.
