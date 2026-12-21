@@ -33,9 +33,17 @@ Python public API (`Engine(cfg, executor)`, `step`, `approve`, `undo`, `dismiss`
 - Frontend: lint clean on the changed files; new specs: D7 monotone table, `verify_source`, seeded I9 (150 seeds), forged flood. `ng test` result: see the line at the bottom.
 
 ## Findings / not verified
-- `verify_source` is not exempt from the per-source open cap (decision section 8 row 6), so with the default cap 3 it is starved by investigate / preserve_evidence / check_service opened earlier in the same incident (test `test_verify_source_is_not_exempt_from_the_per_source_cap`). Hub may want to exempt it like `block_source`.
+- (RESOLVED by D10 below, hub decision) `verify_source` was not exempt from the per-source open cap (decision section 8 row 6), so with the default cap 3 it was starved by investigate / preserve_evidence / check_service opened earlier in the same incident (test `test_verify_source_is_not_exempt_from_the_per_source_cap`). Hub may want to exempt it like `block_source`.
 - The new parameter `l3b.strong_min = 4` makes four validated strong flows an hour enough to block when they are the dominant validated evidence; tests that need L3b off now pass `l3b.strong_min = 10**6`.
 - Not verified: TypeScript speed; `act`; CI on GitHub; the placeholder evidence-table values were not re-derived for the new features (to be fitted at P2-5).
 
 ## Final frontend result
 `npm run lint` clean; `npx ng test --no-watch`: **15 files, 76 passed** (was 73; the earlier full run that appeared to hang was a stuck runner that I killed, a rerun finished in 9 s). The two prevention specs alone: 12 passed, including every shared case and the three digests.
+
+## Deviation D10 (hub decision; text for `docs/design_paper2.md`, to be appended verbatim)
+
+> **Deviation D10, 2026-12-21, before any development or confirmatory run**, because the engine tests showed that `verify_source` (D2) was starved by the per-source cap of 3 open suggestions: the three cheap steps (investigate, preserve evidence, check service) are opened at the first flagged flow, so the gate-withhold suggestion never appeared on a spoofed victim. Change: `verify_source` is exempt from the per-source cap of open suggestions, exactly as `block_source` is. The hourly cap (20) and the duplicate rule (one open suggestion per source and step) are unchanged. This supersedes the words "`verify_source` is not exempt" in section 8 row 6 of `docs/handoff/04_prevention_pilot_DECISION.md`.
+
+Implemented in `engine.py` and `prevention-engine.ts` (`step not in (block_source, verify_source)`); test `test_verify_source_is_exempt_from_the_per_source_cap` (spoof victim with the three cheap steps open still gets `verify_source`, no block suggestion) replaces the old starvation test; TypeScript spec "a forged unvalidated flood ..." now uses the default cap. Cases, parity and recommender fixtures regenerated (digests changed; Python and TypeScript agree). Engine tests 35 -> unchanged count, recommender 10. Frontend `ng test` 76 passed, lint clean. Full pytest result: see the last line.
+
+Full pytest after D10: **322 passed, 1 xfailed**.

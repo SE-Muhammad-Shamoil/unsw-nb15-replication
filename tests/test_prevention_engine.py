@@ -96,16 +96,13 @@ def test_gate_unvalidated_caps_at_rate_limit_and_suggests_verify_not_block():
     assert "verify_source" in steps and "block_source" not in steps and "extend_block" not in steps       # D2
 
 
-def test_verify_source_is_not_exempt_from_the_per_source_cap():
-    """Pilot decision section 8 row 6: only block_source is exempt. With the default cap of 3 the three cheap steps opened at the
-    first flagged flow fill it, so verify_source appears only after a suggestion is dismissed or approved (reported to the hub)."""
+def test_verify_source_is_exempt_from_the_per_source_cap():
+    """D10: with the three cheap steps already open (default cap 3), a spoof victim still gets verify_source."""
     e = Engine(cfg())
-    ds = run(e, [ev(1000 * i, v=False) for i in range(6)])
-    assert not any(s["step"] == "verify_source" for d in ds for s in d["suggestions"])
-    sid = next(iter(e.suggestions))
-    e.dismiss(sid, 6000)
-    ds = run(e, [ev(7000 + 1000 * i, v=False) for i in range(3)])
-    assert e.suggestions[sid]["status"] == "dismissed"
+    ds = run(e, [ev(1000 * i, v=False) for i in range(8)])
+    steps = [s["step"] for d in ds for s in d["suggestions"]]
+    assert {"investigate", "preserve_evidence", "check_service"} <= set(steps)
+    assert "verify_source" in steps and "block_source" not in steps
 
 
 def test_validation_gate_off_blocks_unvalidated():

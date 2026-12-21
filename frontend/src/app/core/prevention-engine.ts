@@ -632,7 +632,7 @@ export class PreventionEngine {
       let nOpen = 0;
       for (const s of this.suggestions.values()) if (s.src === src && s.status === 'suggested') nOpen += 1;
       if (this.sugTimes.length >= sc.max_new_per_hour) break;
-      if (nOpen >= sc.max_open_per_source && r.step !== 'block_source') continue;
+      if (nOpen >= sc.max_open_per_source && r.step !== 'block_source' && r.step !== 'verify_source') continue;
       let dup = false;
       for (const s of this.suggestions.values()) if (s.src === src && s.step === r.step && s.status === 'suggested') dup = true;
       if (dup) continue;

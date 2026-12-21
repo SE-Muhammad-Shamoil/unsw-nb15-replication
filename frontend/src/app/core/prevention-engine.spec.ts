@@ -103,7 +103,7 @@ describe('PreventionEngine (same cases and digests as the Python engine)', () =>
   });
 
   it('a forged unvalidated flood gives a rate limit and verify_source, never a block', () => {
-    const e = new PreventionEngine(loadConfig(policy, { suggestions: { max_open_per_source: 5 } }));
+    const e = new PreventionEngine(loadConfig(policy));   // default cap 3: verify_source is exempt (D10)
     const ds = Array.from({ length: 7 }, (_, i) => e.step({ t: 1000 * i, src: '198.51.100.5', dst: '203.0.113.1', p: 0.9, validated: false }));
     expect(Math.max(...ds.map((d) => d.level_after))).toBe(2);
     const steps = ds.flatMap((d) => d.suggestions.map((s: any) => s.step));

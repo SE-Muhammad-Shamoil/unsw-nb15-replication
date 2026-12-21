@@ -468,8 +468,8 @@ class Engine:
             n_open = sum(1 for s in self.suggestions.values() if s["src"] == src and s["status"] == "suggested")
             if len(self.sug_times) >= sc["max_new_per_hour"]:
                 break
-            if n_open >= sc["max_open_per_source"] and r["step"] != "block_source":
-                continue        # the withheld-block suggestion is exempt from the per-source cap (else it would starve)
+            if n_open >= sc["max_open_per_source"] and r["step"] not in ("block_source", "verify_source"):
+                continue        # withheld-block and verify_source suggestions are exempt from the per-source cap (D10; else they would starve)
             if any(s["src"] == src and s["step"] == r["step"] and s["status"] == "suggested" for s in self.suggestions.values()):
                 continue
             self.n_sug += 1
