@@ -68,7 +68,14 @@ cd backend-php && composer install && vendor/bin/phpunit && vendor/bin/phpstan a
 
 `.github/workflows/`: `backend-ci.yml` (PHP syntax, PHPStan, PHPUnit), `frontend-ci.yml` (lint, unit tests, build), `ml-ci.yml` (Python tests), `integration-e2e.yml` (Docker Compose full stack, gates the Pages deploy), plus `deploy-ec2.yml` (opt-in).
 
-**Evidence status:** all four workflows are written and their steps pass locally (see `docs/PROGRESS.md`), but they have **not yet run on GitHub** because the work has not been pushed. The green-check screenshots will be added to `docs/evidence/` after the first push; they are not faked here.
+**Evidence (workflows have run on GitHub, repository `SE-Muhammad-Shamoil/unsw-nb15-replication`):** the green runs on `main` are captured below. History is not hidden: the first ML-service run failed because one test needed the dataset (fixed by skipping it when the data is absent), and one Integration/E2E run failed on a rate-limit window boundary (fixed by one retry in `scripts/e2e_api.py`). The Deploy workflow only checks that deployment secrets exist; none are configured, so it deploys nothing.
+
+| Workflow | Screenshot |
+|---|---|
+| Backend CI (PHP: Composer, lint, PHPStan, PHPUnit) | ![Backend CI](docs/evidence/ci_backend-ci.png) |
+| Frontend CI (Angular) | ![Frontend CI](docs/evidence/ci_frontend-ci.png) |
+| ML service CI (Python) | ![ML CI](docs/evidence/ci_ml-ci.png) |
+| Integration and E2E (quality gate, Docker Compose) | ![E2E](docs/evidence/ci_integration-e2e.png) |
 
 ## 5. AWS EC2 and Ansible proof of work
 
