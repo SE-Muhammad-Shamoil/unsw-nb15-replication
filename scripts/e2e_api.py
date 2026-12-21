@@ -101,10 +101,15 @@ def main() -> None:
     if a.limit > 0:
         anon = Client(base)
         hit = None
-        for i in range(a.limit + 5):
-            s, h, _ = anon.call("GET", "/api/auth/me")
-            if s == 429:
-                hit = (i, h)
+        # The limit is per fixed one-minute window: a burst that straddles a window boundary restarts the count,
+        # so a second burst is allowed (a real limit then answers 429 inside it).
+        for _attempt in range(2):
+            for i in range(a.limit + 5):
+                s, h, _ = anon.call("GET", "/api/auth/me")
+                if s == 429:
+                    hit = (i, h)
+                    break
+            if hit is not None:
                 break
         check(f"rate limit answers 429 within {a.limit + 5} requests", hit is not None)
         check("429 carries Retry-After and a CORS header", "Retry-After" in hit[1] and hit[1].get("Access-Control-Allow-Origin") == ORIGIN, str(dict(hit[1])))
