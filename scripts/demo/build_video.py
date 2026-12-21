@@ -36,6 +36,13 @@ PIPER = ["/home/shamoil/ids-tools/piper/venv/bin/python", "-m", "piper", "-m",
 
 ORDER = ["s1_intro", "s2_overview", "s2_try", "s2_live", "s2_alerts", "s2_prevention", "s2_results",
          "s2_method", "s3_stack", "s3_ci", "s4_paper1", "s5_paper2", "s5_live", "s6_future"]
+OWN_SCENES = OUT / "own" / "scenes"  # the owner's own recording, split and cleaned by split_own.py (used when present)
+XFADE = 0.4  # seconds of cross-dissolve between scenes
+CHAPTERS = {"s1_intro": "Introduction", "s2_overview": "Website · Overview", "s2_try": "Website · Try a flow",
+            "s2_live": "Website · Live traffic", "s2_alerts": "Website · Alerts", "s2_prevention": "Website · Prevention",
+            "s2_results": "Website · Results", "s2_method": "Website · Method", "s3_stack": "DevOps · Docker, AWS, Ansible",
+            "s3_ci": "DevOps · CI/CD", "s4_paper1": "Paper 1 · Detection", "s5_paper2": "Paper 2 · Prevention",
+            "s5_live": "Live capture pilot", "s6_future": "What is left"}
 LEAD, TAIL = 0.4, 0.7  # seconds of video before and after the voice in every scene
 
 
@@ -194,7 +201,12 @@ def main() -> None:
     # 1) voice, one wav per scene (cached by text hash)
     durs = {}
     for s in ORDER:
-        speak(narr[s], audio / f"{s}.wav")
+        own = OWN_SCENES / f"{s}.wav"
+        if own.exists():
+            import shutil
+            shutil.copyfile(own, audio / f"{s}.wav")
+        else:
+            speak(narr[s], audio / f"{s}.wav")
         durs[s] = duration(audio / f"{s}.wav")
 
     # 2) paper pages from the current PDFs
@@ -208,7 +220,7 @@ def main() -> None:
         for s in ORDER:
             T = durs[s] + LEAD + TAIL
             out_seg, out_av = seg / f"{s}.mp4", segav / f"{s}.mp4"
-            sig = hashlib.sha256(json.dumps([narr[s], round(T, 1), "web4p140", not a.final, facts.get("paper_pages", {}) if s[:2] in ("s4", "s5") else 0,
+            sig = hashlib.sha256(json.dumps([narr[s], round(T, 1), "web4p140", "own2" if (OWN_SCENES / f"{s}.wav").exists() else "tts", (OWN_SCENES / f"{s}.wav").stat().st_mtime if (OWN_SCENES / f"{s}.wav").exists() else 0, CHAPTERS[s], not a.final, facts.get("paper_pages", {}) if s[:2] in ("s4", "s5") else 0,
                                              [facts[k] for k in ("repl_fpr_A", "base_acc", "base_fpr")] if s in ("s1_intro",) else 0,
                                              [(ROOT / p).stat().st_mtime for p in ("paper/paper1/main.pdf", "paper/paper2/main.pdf")]
                                              if s[:2] in ("s4", "s5") else 0,
@@ -219,6 +231,7 @@ def main() -> None:
                 print(f"[reuse] {s}", flush=True)
                 continue
             print(f"[record] {s}  {T:.1f}s", flush=True)
+            r.chapter = CHAPTERS[s]
             record.SCENES[s](r, T)
             r.finish(out_seg)
             # mux: silence for LEAD, then the voice; both cut to T
@@ -230,12 +243,25 @@ def main() -> None:
     finally:
         r.close()
 
-    # 4) concatenate
-    lst = WORK / "concat.txt"
-    lst.write_text("".join(f"file '{segav / (s + '.mp4')}'\n" for s in ORDER))
+    # 4) join the scenes with short cross-dissolves, fade in and out, one clean audio track
     final = OUT / ("flowwatch_demo.mp4" if a.final else "draft.mp4")
-    run(["ffmpeg", "-y", "-loglevel", "error", "-threads", "1", "-f", "concat", "-safe", "0", "-i", str(lst),
-         "-c", "copy", "-movflags", "+faststart", str(final)])
+    clips = [segav / f"{s}.mp4" for s in ORDER]
+    ds = [duration(c) for c in clips]
+    n = len(clips)
+    fc, vl, al, acc = [], "[0:v]", "[0:a]", ds[0]
+    for i in range(1, n):
+        off = acc - XFADE
+        fc.append(f"{vl}[{i}:v]xfade=transition=fade:duration={XFADE}:offset={off:.3f}[v{i}]")
+        fc.append(f"{al}[{i}:a]acrossfade=d={XFADE}:c1=tri:c2=tri[a{i}]")
+        vl, al, acc = f"[v{i}]", f"[a{i}]", acc + ds[i] - XFADE
+    fc.append(f"{vl}fade=t=in:st=0:d=0.6,fade=t=out:st={acc - 0.9:.3f}:d=0.9[vout]")
+    fc.append(f"{al}afade=t=in:st=0:d=0.4,afade=t=out:st={acc - 0.9:.3f}:d=0.9[aout]")
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-threads", "2"]
+    for c in clips:
+        cmd += ["-i", str(c)]
+    cmd += ["-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "medium",
+            "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart", str(final)]
+    run(cmd)
 
     # 5) render report (what numbers were spoken, from where, when)
     (OUT / ("render_report_final.json" if a.final else "render_report_draft.json")).write_text(json.dumps({

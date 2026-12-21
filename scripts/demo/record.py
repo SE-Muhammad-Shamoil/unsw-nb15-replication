@@ -79,6 +79,20 @@ DRAFT_JS = r"""
 """
 
 
+CHAPTER_JS = r"""
+(t => {
+  document.getElementById('__chap')?.remove();
+  const d = document.createElement('div'); d.id = '__chap'; d.textContent = t;
+  d.style.cssText = 'position:fixed;right:22px;bottom:22px;z-index:2147483645;pointer-events:none;font:600 17px/1 system-ui,sans-serif;' +
+    'color:#f3f7fa;background:rgba(15,23,32,.82);border:1px solid rgba(255,255,255,.14);padding:10px 16px;border-radius:999px;' +
+    'letter-spacing:.02em;opacity:0;animation:__chap 4.2s ease forwards';
+  const st = document.createElement('style');
+  st.textContent = '@keyframes __chap{0%{opacity:0;transform:translateY(8px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}';
+  document.documentElement.append(st, d);
+})
+"""
+
+
 class Rec:
     """One Chromium window plus a frame collector."""
 
@@ -105,6 +119,8 @@ class Rec:
         self.frames.append((time.monotonic(), data))
 
     def begin(self, T: float) -> None:
+        if getattr(self, "chapter", None):
+            self.c.js(CHAPTER_JS + "(" + json.dumps(self.chapter) + ")")
         self.frames = []
         self.T = T
         self.t0 = time.monotonic()
