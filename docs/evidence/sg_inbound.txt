@@ -1,6 +1,6 @@
 Security Group sg-0611f65ff5db8b986 (launch-wizard-1), region ap-southeast-2, read from the AWS console on 2026-12-21
 Inbound rules (3):
   HTTP        TCP  80    0.0.0.0/0          sgr-0bae13bab721380c8
-  SSH         TCP  22    182.177.2.1/32     sgr-077d0a3e3337ddd0e   (the owner's IP only)
+  SSH         TCP  22    <OWNER_IP>/32     sgr-077d0a3e3337ddd0e   (the owner's IP only)
   Custom TCP  TCP  8080  0.0.0.0/0          sgr-0545b8707855b82e7   (PHP API, called by the browser)
 Outbound: 1 rule (default, all traffic).

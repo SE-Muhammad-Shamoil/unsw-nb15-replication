@@ -53,7 +53,7 @@ cd backend-php && composer install && vendor/bin/phpunit && vendor/bin/phpstan a
 
 ## 5. AWS EC2 and Ansible proof of work
 
-Instance `ids-demo`: t3.small, Ubuntu 24.04, region ap-southeast-2 (Sydney), public IP `16.178.124.250` (web on port 80, API on 8080; SSH on 22 only from the owner's IP). Evidence in `docs/evidence/`: `ec2_specs.txt`, `ec2_instance.jpg`, `ec2_site_overview.jpg`, `sg_inbound.txt`, `sg_inbound_*.jpg`, and the Ansible runs `aws_ansible_run1.txt` (changed) and `aws_ansible_run2.txt` (`changed=0`, idempotent). Playbook: `ansible/install_monitoring.yml`; steps in `docs/AWS_RUNBOOK.md`. The instance bills about 0.63 USD per day while running.
+Instance `ids-demo`: t3.small, Ubuntu 24.04, region ap-southeast-2 (Sydney), public IP `<EC2_PUBLIC_IP>` (web on port 80, API on 8080; SSH on 22 only from the owner's IP). Evidence in `docs/evidence/`: `ec2_specs.txt`, `ec2_instance.jpg`, `ec2_site_overview.jpg`, `sg_inbound.txt`, `sg_inbound_*.jpg`, and the Ansible runs `aws_ansible_run1.txt` (changed) and `aws_ansible_run2.txt` (`changed=0`, idempotent). Playbook: `ansible/install_monitoring.yml`; steps in `docs/AWS_RUNBOOK.md`. The instance bills about 0.63 USD per day while running.
 
 ## 6. Research manuscripts
 
