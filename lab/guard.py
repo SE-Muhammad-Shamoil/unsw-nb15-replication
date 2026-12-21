@@ -88,7 +88,7 @@ def check_isolated(mode: str) -> None:
     extra = visible_interfaces() - ALLOWED_IFACES
     if extra:
         raise GuardError(f"refused: not inside the lab namespace, extra interfaces visible: {sorted(extra)}. "
-                         f"Run through: sudo ip netns exec {NETNS} python3 <script> --execute")
+                         f"Run through: sudo /usr/local/lib/ids-lab/ns-run python3 <script> --execute")
 
 
 def endpoints(mode: str, role: str) -> tuple[str | None, str]:

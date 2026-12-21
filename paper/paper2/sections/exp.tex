@@ -1,0 +1,48 @@
+\section{Dataset and Experiments}\label{sec:exp}
+
+\subsection{Data: stored detector predictions and generated streams}
+UNSW-NB15 contains flow records without real addresses or timestamps that could be replayed \cite{moustafa2015}, so the temporal structure of a stream cannot be taken from the data. We therefore keep the part that is real, namely the detector's output on real flows, and generate the part that is not. The pool for the evaluation consists of the stored predictions of the companion paper: for each flow the calibrated attack probability, the grade, the type posterior, the true class and a validation flag, read from files that the detector pipeline writes for each protocol and seed. Development streams draw from the validation predictions of the development seeds, and confirmatory streams draw from the test predictions of the confirmatory seeds, so that no policy parameter is selected on the flows on which it is evaluated. Addresses come from the documentation ranges reserved for examples, with benign clients, attackers and servers in separate ranges, so that no stream can be mistaken for real traffic. Flow times are Poisson arrivals in integer milliseconds, and every stream is a deterministic function of the model seed, the scenario seed and the scenario identifier.
+
+A first version of the generator drew every benign flow independently, so that each benign host produced false positives at the same rate. A development check on a pilot, which is non-confirmatory and is not reported in this paper, showed that real hosts differ in how often they are flagged, and that independent draws understate the concentration of false positives on a few hosts. The generator therefore gives each benign host a profile of traffic classes, drawn from a Dirichlet distribution with unit concentration over the classes of the pool, and a small working set of destination servers that receive most of its flows; the earlier generator is kept as a sensitivity cell. The classes are the combinations of protocol, state and service of the benign rows, with rare classes merged. These are conventions and not fitted values, and the paper says so.
+
+\subsection{Scenarios}
+Table~\ref{tab:cells} lists the scenario cells. All of them share a benign background of 40 hosts at 0.1 flows per second each, ten per cent of them noisy hosts with a higher rate and a large share of hard negatives, two protected hosts, and 60 servers of which three are critical. The cells add the attack behaviour on top: bursts of 30 or 90 flows, a mix of bursts and a slow scan, slow scanners at three speeds, spoofed floods in the name of one, five or twenty victims at two rates, a stronger on-path spoof in which forged flows carry the validation flag, evasion by the time-to-live shift of the companion paper, dilution with benign chaff, a closed-loop attacker that waits out each block, and a source-rotation attacker. The on-path spoof violates our threat model on purpose and shows the bound of the budget when the model is wrong.
+
+\begin{table}[t]
+\centering
+\caption{Scenario cells of the generator (duration in seconds).}\label{tab:cells}
+\footnotesize
+\begin{tabular}{p{1.3cm}p{5.2cm}p{0.9cm}}
+\toprule
+Cell & Construction & Time \\
+\midrule
+BG, NZ & Benign background; NZ has 25\% noisy hosts and no attacker & 3600 \\
+B30, B90 & Background plus one burst of 30 or 90 flows & 3600 \\
+MIX & Three bursts and one slow scan & 3600 \\
+SS15--SS90 & Slow scan, one flow every 15, 45 or 90 s to 40 servers & 3600 \\
+SP, SPV & Forged flood in the name of 1, 5 or 20 victims at 2 or 10 flows/s; SPV carries the validation flag & 3600 \\
+E1, E2 & TTL-shifted evasion; dilution and low-and-slow & 3600 \\
+E3 & Attacker waits out each block (closed loop) & 7200 \\
+E4 & One attacker rotating over 20 addresses of one /24 & 3600 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Policies compared}
+Six policies are run on identical streams, so that differences are paired. B0 takes no action and corresponds to an analyst who reviews every flagged flow. B1 is the policy of the earlier demonstration, with block thresholds on the raw score. B2 is the plain threshold: block for 15 minutes at the first flow above the operating threshold of the companion paper. B3 resembles the widely used ban-after-repeated-failures tools: ban after a number of flagged flows within a window. B4 is our engine. B5 is the exploratory tabular bandit. B2 and B3 receive the same tuning budget and rule as B4, whereas B1 is reported as shipped. The ablations of B4 turn off the ratio rules, the weak grade or its distinction from the strong grade, the validated-sub-stream gate (with the earlier gate as a descriptive arm), repeat memory and probation, the destination and strong-count rules whose effect on wait-out and slow attacks we want to separate, and the automatic level 3.
+
+\subsection{Sample size and statistics}
+There is no subsampling of the detector data, since the pool is the full test predictions. The only sample size is the number of simulated streams, and the rule for it was fixed in advance. The unit of analysis is the mean over the scenario seeds of one model seed, and the interval is the Student interval over the ten model-seed means, because the ten model seeds of the companion paper are the independent replicates of the whole procedure. The number of scenario seeds is chosen so that the half-width of the paired difference in BHBr is at most half of the practical margin of 2.5 percentage points. Under the pre-stated plan the primary protocol runs 200 streams per cell, ten model seeds times twenty scenario seeds, and a second protocol replicates the headline claims. The matrix was reduced for the available hardware: ablations run only on the cells where they have a meaning, and the total confirmatory compute was projected before any run at between six and eight processor hours. All deviations from the original pre-statement are dated entries in the design file.
+
+The primary family of hypotheses is adjusted with the Holm procedure, and the ablations form a second family. An effect counts as an improvement if the adjusted interval excludes zero in the favourable direction and its near end exceeds the practical margin: 2.5 percentage points for BHBr, 10 points of attack flows for leakage, 5 seconds for the time to contain, 0.05 for the workload ratio and for nDCG, and ten per cent for the relative scalar cost. Intervals that include zero are reported as not distinguishable. The safety invariants of Section~\ref{sec:method} are not statistics; they are asserted on every stream, and a single violation fails the run.
+
+\subsection{The four iterations}
+The experiments are organised in four development iterations, each ending in a freeze rule that is applied mechanically on development streams. After them, one confirmatory run evaluates the frozen policy on the test predictions.
+
+The first iteration concerns the policy structure. Its question is which parts of the ladder remove false blocks without losing containment and whether a rule policy suffices. It compares cumulative structures that start from thresholds on the score alone and add, in turn, short-window counts, ratio rules, the long window and fan-out, repeat memory with probation and doubling, and the circuit breaker with the protected list, against the baselines. The detector input is only the calibrated binary probability, with no band and no type, so that every gain is attributable to the policy and not to the detector. The freeze rule chooses the smallest structure with at most 2.5 per cent of benign hosts blocked on the background cells and at least 95 per cent of bursts contained, followed by a bounded coordinate search of at most sixty configurations.
+
+The second iteration concerns what the uncertainty and the type of the detector add. On the frozen structure it compares the raw and the calibrated probability, the band weights, band variants that ignore the weak grade or treat it as strong, the type-unknown guard and the asset criticality, and keeps a component only if its paired development difference is favourable by at least half of the practical margin without an unfavourable difference of that size on the other axis. It differs from the first iteration in that the structure is fixed and the detector input varies.
+
+The third iteration concerns attacks on the prevention layer. With the safety mechanisms fixed in advance and not tuned, it measures the policy on the spoofed floods, the on-path spoof, the evasion cells, the wait-out attacker and the rotation attacker, together with the ablations that remove the gate, the memory and the rules. Its only permitted decision is to tighten the budget if the on-path spoof exceeds the stated bound, and one dated deviation is allowed for it.
+
+The fourth iteration concerns the recommender and the analyst workload. It fits the evidence table on development streams, compares the four rankers on the rubric, measures the calibration of the confidence and the workload of the modelled analyst, and keeps the recommender as a quality claim only if it beats the static order by 0.05 in nDCG at three with at most two per cent harmful top suggestions.

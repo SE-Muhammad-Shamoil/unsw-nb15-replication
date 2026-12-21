@@ -52,8 +52,8 @@ v = pd.read_csv(ROOT / "results/paper1/tables/i1_xgb_variants_val.csv").groupby(
 for k, nm in (("multi", "ImbNone"), ("multi-sqrt", "ImbSqrt"), ("multi-balanced", "ImbBalanced"), ("multi-smote", "ImbSmote"), ("hier", "Hier")):
     M[nm] = f"{v[k]:.3f}"
 a = pd.read_csv(ROOT / "results/paper1/tables/i4_arms_val.csv").groupby("arm").macro_f1.mean()
-for k in ("S0", "S1", "S2", "S3", "S4"):
-    M[f"Arm{k}"] = f"{a[k]:.3f}"
+for k, nm in (("S0", "Zero"), ("S1", "One"), ("S2", "Two"), ("S3", "Three"), ("S4", "Four")):
+    M[f"ArmS{nm}"] = f"{a[k]:.3f}"
 
 # policy constants of the prevention engine (Paper 2), from the shipped policy file
 pol = json.loads((ROOT / "ml-service/model/prevention_policy.json").read_text())

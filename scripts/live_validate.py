@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "ml-service"))
 import guard  # noqa: E402
 
 RUNS = ROOT / "results" / "live" / "runs"
-IDLE_SPACING_S = 60  # >= 2 idle timeouts between runs
+IDLE_SPACING_S = 60  # >= 2 idle timeouts between runs (overridable by scripts/live_session.py for the limited pilot)
 
 # name -> (script, ground truth, needs_sudo, extra args for the client side)
 SCRIPTS = {
@@ -46,7 +46,9 @@ SERVERS = {"benign_http", "benign_udp", "benign_dns"}  # need a server on the ho
 
 
 def ns_cmd(script: str, extra: list[str]) -> list[str]:
-    return ["sudo", "ip", "netns", "exec", guard.NETNS, "python3", str(ROOT / "lab" / script), "--execute", *extra]
+    # 2026-12-21: switched to the installed root-owned wrapper (runs the command inside the lab namespace as the owner, no
+    # capabilities, no route out). Scripts that need raw sockets (needs_sudo True below) cannot run through it.
+    return ["sudo", "/usr/local/lib/ids-lab/ns-run", "python3", str(ROOT / "lab" / script), "--execute", *extra]
 
 
 def plan_lines(names: list[str], runs: int) -> list[str]:

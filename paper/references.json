@@ -178,5 +178,527 @@
   "volume": "",
   "pages": "305-316",
   "doi": "10.1109/SP.2010.25"
+ },
+ "guo2017": {
+  "authors": [
+   "C. Guo",
+   "G. Pleiss",
+   "Y. Sun",
+   "K. Q. Weinberger"
+  ],
+  "title": "On Calibration of Modern Neural Networks",
+  "venue": "arXiv:1706.04599",
+  "year": 2017,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "kull2019": {
+  "authors": [
+   "M. Kull",
+   "M. Perello-Nieto",
+   "M. K\u00e4ngsepp",
+   "T. S. Filho",
+   "H. Song",
+   "P. Flach"
+  ],
+  "title": "Beyond temperature scaling: Obtaining well-calibrated multiclass probabilities with Dirichlet calibration",
+  "venue": "arXiv:1910.12656",
+  "year": 2019,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "ovadia2019": {
+  "authors": [
+   "Y. Ovadia",
+   "E. Fertig",
+   "J. Ren",
+   "Z. Nado",
+   "D. Sculley",
+   "S. Nowozin",
+   "J. V. Dillon",
+   "B. Lakshminarayanan",
+   "J. Snoek"
+  ],
+  "title": "Can You Trust Your Model's Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift",
+  "venue": "arXiv:1906.02530",
+  "year": 2019,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "geifman2017": {
+  "authors": [
+   "Y. Geifman",
+   "R. El-Yaniv"
+  ],
+  "title": "Selective Classification for Deep Neural Networks",
+  "venue": "arXiv:1705.08500",
+  "year": 2017,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "angelopoulos2021": {
+  "authors": [
+   "A. N. Angelopoulos",
+   "S. Bates"
+  ],
+  "title": "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification",
+  "venue": "arXiv:2107.07511",
+  "year": 2021,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "sadinle2019": {
+  "authors": [
+   "M. Sadinle",
+   "J. Lei",
+   "L. Wasserman"
+  ],
+  "title": "Least Ambiguous Set-Valued Classifiers with Bounded Error Levels",
+  "venue": "arXiv:1609.00451",
+  "year": 2016,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "tibshirani2019": {
+  "authors": [
+   "R. J. Tibshirani",
+   "R. F. Barber",
+   "E. J. Candes",
+   "A. Ramdas"
+  ],
+  "title": "Conformal Prediction Under Covariate Shift",
+  "venue": "arXiv:1904.06019",
+  "year": 2019,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "grinsztajn2022": {
+  "authors": [
+   "L. Grinsztajn",
+   "E. Oyallon",
+   "G. Varoquaux"
+  ],
+  "title": "Why do tree-based models still outperform deep learning on tabular data?",
+  "venue": "arXiv:2207.08815",
+  "year": 2022,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "arp2022": {
+  "authors": [
+   "D. Arp",
+   "E. Quiring",
+   "F. Pendlebury",
+   "A. Warnecke",
+   "F. Pierazzi",
+   "C. Wressnegger",
+   "L. Cavallaro",
+   "K. Rieck"
+  ],
+  "title": "Dos and Don'ts of Machine Learning in Computer Security",
+  "venue": "arXiv:2010.09470",
+  "year": 2020,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "lundberg2020": {
+  "authors": [
+   "S. M. Lundberg",
+   "G. Erion",
+   "H. Chen",
+   "A. DeGrave",
+   "J. M. Prutkin",
+   "B. Nair",
+   "R. Katz",
+   "J. Himmelfarb",
+   "N. Bansal",
+   "S. I. Lee"
+  ],
+  "title": "From local explanations to global understanding with explainable AI for trees",
+  "venue": "Nature Machine Intelligence",
+  "year": 2020,
+  "volume": "2",
+  "pages": "56-67",
+  "doi": "10.1038/s42256-019-0138-9"
+ },
+ "ribeiro2016": {
+  "authors": [
+   "M. T. Ribeiro",
+   "S. Singh",
+   "C. Guestrin"
+  ],
+  "title": "\"Why Should I Trust You?\": Explaining the Predictions of Any Classifier",
+  "venue": "arXiv:1602.04938",
+  "year": 2016,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "deyoung2020": {
+  "authors": [
+   "J. DeYoung",
+   "S. Jain",
+   "N. F. Rajani",
+   "E. Lehman",
+   "C. Xiong",
+   "R. Socher",
+   "B. C. Wallace"
+  ],
+  "title": "ERASER: A Benchmark to Evaluate Rationalized NLP Models",
+  "venue": "arXiv:1911.03429",
+  "year": 2019,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "alvarezmelis2018": {
+  "authors": [
+   "D. Alvarez-Melis",
+   "T. S. Jaakkola"
+  ],
+  "title": "On the Robustness of Interpretability Methods",
+  "venue": "arXiv:1806.08049",
+  "year": 2018,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "hooker2019": {
+  "authors": [
+   "S. Hooker",
+   "D. Erhan",
+   "P. J. Kindermans",
+   "B. Kim"
+  ],
+  "title": "A Benchmark for Interpretability Methods in Deep Neural Networks",
+  "venue": "arXiv:1806.10758",
+  "year": 2018,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "adebayo2018": {
+  "authors": [
+   "J. Adebayo",
+   "J. Gilmer",
+   "M. Muelly",
+   "I. Goodfellow",
+   "M. Hardt",
+   "B. Kim"
+  ],
+  "title": "Sanity Checks for Saliency Maps",
+  "venue": "arXiv:1810.03292",
+  "year": 2018,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "chawla2002": {
+  "authors": [
+   "N. V. Chawla",
+   "K. W. Bowyer",
+   "L. O. Hall",
+   "W. P. Kegelmeyer"
+  ],
+  "title": "SMOTE: Synthetic Minority Over-sampling Technique",
+  "venue": "Journal of Artificial Intelligence Research",
+  "year": 2002,
+  "volume": "16",
+  "pages": "321-357",
+  "doi": "10.1613/jair.953"
+ },
+ "he2009": {
+  "authors": [
+   "Haibo He",
+   "E. Garcia"
+  ],
+  "title": "Learning from Imbalanced Data",
+  "venue": "IEEE Transactions on Knowledge and Data Engineering",
+  "year": 2009,
+  "volume": "21",
+  "pages": "1263-1284",
+  "doi": "10.1109/TKDE.2008.239"
+ },
+ "niculescu2005": {
+  "authors": [
+   "A. Niculescu-Mizil",
+   "R. Caruana"
+  ],
+  "title": "Predicting good probabilities with supervised learning",
+  "venue": "Proceedings of the 22nd international conference on Machine learning  - ICML '05",
+  "year": 2005,
+  "volume": "",
+  "pages": "625-632",
+  "doi": "10.1145/1102351.1102430"
+ },
+ "zadrozny2002": {
+  "authors": [
+   "B. Zadrozny",
+   "C. Elkan"
+  ],
+  "title": "Transforming classifier scores into accurate multiclass probability estimates",
+  "venue": "Proceedings of the eighth ACM SIGKDD international conference on Knowledge discovery and data mining",
+  "year": 2002,
+  "volume": "",
+  "pages": "694-699",
+  "doi": "10.1145/775047.775151"
+ },
+ "saerens2002": {
+  "authors": [
+   "M. Saerens",
+   "P. Latinne",
+   "C. Decaestecker"
+  ],
+  "title": "Adjusting the Outputs of a Classifier to New a\n                    Priori\n                    Probabilities: A Simple Procedure",
+  "venue": "Neural Computation",
+  "year": 2002,
+  "volume": "14",
+  "pages": "21-41",
+  "doi": "10.1162/089976602753284446"
+ },
+ "guyon2002": {
+  "authors": [
+   "I. Guyon",
+   "J. Weston",
+   "S. Barnhill",
+   "V. Vapnik"
+  ],
+  "title": "Gene Selection for Cancer Classification using Support Vector Machines",
+  "venue": "Machine Learning",
+  "year": 2002,
+  "volume": "46",
+  "pages": "389-422",
+  "doi": "10.1023/A:1012487302797"
+ },
+ "meinshausen2010": {
+  "authors": [
+   "N. Meinshausen",
+   "P. Buehlmann"
+  ],
+  "title": "Stability Selection",
+  "venue": "arXiv:0809.2932",
+  "year": 2008,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "bouthillier2021": {
+  "authors": [
+   "X. Bouthillier",
+   "P. Delaunay",
+   "M. Bronzi",
+   "A. Trofimov",
+   "B. Nichyporuk",
+   "J. Szeto",
+   "N. Sepah",
+   "E. Raff",
+   "K. Madan",
+   "V. Voleti",
+   "S. E. Kahou",
+   "V. Michalski",
+   "D. Serdyuk",
+   "T. Arbel",
+   "C. Pal",
+   "G. Varoquaux",
+   "P. Vincent"
+  ],
+  "title": "Accounting for Variance in Machine Learning Benchmarks",
+  "venue": "arXiv:2103.03098",
+  "year": 2021,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "kreuzberger2023": {
+  "authors": [
+   "D. Kreuzberger",
+   "N. K\u00fchl",
+   "S. Hirschl"
+  ],
+  "title": "Machine Learning Operations (MLOps): Overview, Definition, and Architecture",
+  "venue": "IEEE Access",
+  "year": 2023,
+  "volume": "11",
+  "pages": "31866-31879",
+  "doi": "10.1109/ACCESS.2023.3262138"
+ },
+ "kasongo2020": {
+  "authors": [
+   "S. M. Kasongo",
+   "Y. Sun"
+  ],
+  "title": "Performance Analysis of Intrusion Detection Systems Using a Feature Selection Method on the UNSW-NB15 Dataset",
+  "venue": "Journal of Big Data",
+  "year": 2020,
+  "volume": "7",
+  "pages": "105",
+  "doi": "10.1186/s40537-020-00379-6"
+ },
+ "ahmad2021": {
+  "authors": [
+   "Z. Ahmad",
+   "A. Shahid Khan",
+   "C. Wai Shiang",
+   "J. Abdullah",
+   "F. Ahmad"
+  ],
+  "title": "Network intrusion detection system: A systematic study of machine learning and deep learning approaches",
+  "venue": "Transactions on Emerging Telecommunications Technologies",
+  "year": 2020,
+  "volume": "32",
+  "pages": "e4150",
+  "doi": "10.1002/ett.4150"
+ },
+ "axelsson2000": {
+  "authors": [
+   "S. Axelsson"
+  ],
+  "title": "The base-rate fallacy and the difficulty of intrusion detection",
+  "venue": "ACM Transactions on Information and System Security",
+  "year": 2000,
+  "volume": "3",
+  "pages": "186-205",
+  "doi": "10.1145/357830.357849"
+ },
+ "warnecke2020": {
+  "authors": [
+   "A. Warnecke",
+   "D. Arp",
+   "C. Wressnegger",
+   "K. Rieck"
+  ],
+  "title": "Evaluating Explanation Methods for Deep Learning in Security",
+  "venue": "arXiv:1906.02108",
+  "year": 2019,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "mane2021": {
+  "authors": [
+   "S. Mane",
+   "D. Rao"
+  ],
+  "title": "Explaining Network Intrusion Detection System Using Explainable AI Framework",
+  "venue": "arXiv:2103.07110",
+  "year": 2021,
+  "volume": "",
+  "pages": "",
+  "doi": ""
+ },
+ "engelen2021": {
+  "authors": [],
+  "title": "Title Page iii",
+  "venue": "2021 IEEE European Symposium on Security and Privacy Workshops (EuroS&PW)",
+  "year": 2021,
+  "volume": "",
+  "pages": "3-3",
+  "doi": "10.1109/EuroSPW54576.2021.00002"
+ },
+ "stakhanova2007": {
+  "authors": [
+   "N. Stakhanova",
+   "S. Basu",
+   "J. Wong"
+  ],
+  "title": "A taxonomy of intrusion response systems",
+  "venue": "International Journal of Information and Computer Security",
+  "year": 2007,
+  "volume": "1",
+  "pages": "169",
+  "doi": "10.1504/IJICS.2007.012248"
+ },
+ "shameli2014": {
+  "authors": [
+   "A. Shameli-Sendi",
+   "M. Cheriet",
+   "A. Hamou-Lhadj"
+  ],
+  "title": "Taxonomy of intrusion risk assessment and response system",
+  "venue": "Computers & Security",
+  "year": 2014,
+  "volume": "45",
+  "pages": "1-16",
+  "doi": "10.1016/j.cose.2014.04.009"
+ },
+ "mirkovic2004": {
+  "authors": [
+   "J. Mirkovic",
+   "P. Reiher"
+  ],
+  "title": "A taxonomy of DDoS attack and DDoS defense mechanisms",
+  "venue": "ACM SIGCOMM Computer Communication Review",
+  "year": 2004,
+  "volume": "34",
+  "pages": "39-53",
+  "doi": "10.1145/997150.997156"
+ },
+ "paxson1999": {
+  "authors": [
+   "V. Paxson"
+  ],
+  "title": "Bro: a system for detecting network intruders in real-time",
+  "venue": "Computer Networks",
+  "year": 1999,
+  "volume": "31",
+  "pages": "2435-2463",
+  "doi": "10.1016/S1389-1286(99)00112-7"
+ },
+ "ferguson2000": {
+  "authors": [
+   "P. Ferguson",
+   "D. Senie"
+  ],
+  "title": "Network Ingress Filtering: Defeating Denial of Service Attacks which employ IP Source Address Spoofing",
+  "venue": "",
+  "year": 2000,
+  "volume": "",
+  "pages": "",
+  "doi": "10.17487/RFC2827"
+ },
+ "auer2002": {
+  "authors": [
+   "P. Auer",
+   "N. Cesa-Bianchi",
+   "P. Fischer"
+  ],
+  "title": "Finite-time Analysis of the Multiarmed Bandit Problem",
+  "venue": "Machine Learning",
+  "year": 2002,
+  "volume": "47",
+  "pages": "235-256",
+  "doi": "10.1023/A:1013689704352"
+ },
+ "clopper1934": {
+  "authors": [
+   "C. J. CLOPPER",
+   "E. S. PEARSON"
+  ],
+  "title": "THE USE OF CONFIDENCE OR FIDUCIAL LIMITS ILLUSTRATED IN THE CASE OF THE BINOMIAL",
+  "venue": "Biometrika",
+  "year": 1934,
+  "volume": "26",
+  "pages": "404-413",
+  "doi": "10.1093/biomet/26.4.404"
+ },
+ "wilson1927": {
+  "authors": [
+   "E. B. Wilson"
+  ],
+  "title": "Probable Inference, the Law of Succession, and Statistical Inference",
+  "venue": "Journal of the American Statistical Association",
+  "year": 1927,
+  "volume": "22",
+  "pages": "209-212",
+  "doi": "10.1080/01621459.1927.10502953"
  }
 }
