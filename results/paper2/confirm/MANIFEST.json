@@ -1,0 +1,12 @@
+{
+ "status": "CONFIRMATORY",
+ "policy_hash": "ed85f3cdbd1b21ac5764aff6d0967ef7c5aa5f9600e7bdfe54cd6f8c28e6de33",
+ "git_commit": "d752baf473e42594af7905a166208ff245a5bc36",
+ "units_done": 20,
+ "units_expected": 20,
+ "missing": [],
+ "protected_violations_B4_total": 0,
+ "invariant_violations_note": "I1 protected hosts; must be 0",
+ "n_rows": 43440,
+ "wall_s_total": 9639.954057216644
+}

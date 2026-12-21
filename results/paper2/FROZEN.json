@@ -1,0 +1,584 @@
+{
+ "status": "FROZEN",
+ "created_utc": "2026-12-21T06:25:54Z",
+ "git_commit": "d752baf473e42594af7905a166208ff245a5bc36",
+ "design_tag": "paper2-design-v1.1",
+ "design_sha256": "ca2f0cd80eb76c25878db57ef1be72dbe6c1f71a4bd1ae3ef9b3d1e92bd85d24",
+ "base_policy_sha256": "17e93ba4500aef57aa5fcf76d1323068f8896ed8de95a9725742448491359547",
+ "rubric_sha256": "af04de6bdc7b640971a388496b4d1fcf34082f32335e6126f72592c993970c69",
+ "policy_overrides": {
+  "l3a": {
+   "strong_min": 5,
+   "ratio_pct": 70
+  },
+  "windows": {
+   "short_ms": 120000
+  },
+  "l2a": {
+   "score_min": 6,
+   "ratio_pct": 50
+  },
+  "l2b": {
+   "dst_min": 10
+  },
+  "criticality": {}
+ },
+ "band_arm": null,
+ "p_source": "cal",
+ "structure": "S5",
+ "params": {
+  "l3a.strong_min": 5,
+  "l3a.ratio_pct": 70,
+  "windows.short_ms": 120000,
+  "l2a.score_min": 6,
+  "l2a.ratio_pct": 50,
+  "l2b.dst_min": 10
+ },
+ "effective_policy": {
+  "version": "policy-v2.1",
+  "mode_default": "dry-run",
+  "max_auto_level": 3,
+  "l3_gate": "validated",
+  "band": {
+   "t_lo": null,
+   "t_hi": null
+  },
+  "weights": {
+   "strong": 2,
+   "weak": 1
+  },
+  "windows": {
+   "short_ms": 120000,
+   "long_ms": 3600000
+  },
+  "l1": {
+   "score_min": 2
+  },
+  "l2a": {
+   "score_min": 6,
+   "flows_min": 3,
+   "ratio_pct": 50
+  },
+  "l2b": {
+   "dst_min": 10,
+   "ratio_pct": 30
+  },
+  "l3a": {
+   "strong_min": 5,
+   "strong_floor": 2,
+   "flows_min": 4,
+   "ratio_pct": 70
+  },
+  "l3b": {
+   "strong_min": 4,
+   "ratio_pct": 50
+  },
+  "ttl": {
+   "l1_ms": 600000,
+   "l2_ms": 300000,
+   "l2_total_cap_ms": 3600000,
+   "l3_base_ms": 300000,
+   "l3_cap_ms": 1800000,
+   "approved_default_ms": 3600000,
+   "approved_max_ms": 86400000
+  },
+  "memory": {
+   "offence_ms": 86400000,
+   "probation_ms": 3600000
+  },
+  "budget": {
+   "max_active_blocks": 10,
+   "max_new_blocks_10min": 4,
+   "max_blocks_per_prefix24_10min": 2,
+   "window_ms": 600000
+  },
+  "rate_limit": {
+   "interval_ms": 5000
+  },
+  "incident": {
+   "merge_gap_ms": 600000
+  },
+  "hold": {
+   "undo_hold_ms": 900000
+  },
+  "suggestions": {
+   "max_open_per_source": 3,
+   "max_new_per_hour": 20,
+   "hour_ms": 3600000
+  },
+  "criticality": {},
+  "protected": {
+   "engine_addresses": [],
+   "gateway": [],
+   "dns": [],
+   "allow_list": []
+  },
+  "lab_prefixes": [
+   "198.51.100.0/24",
+   "203.0.113.0/24"
+  ],
+  "recommender": {
+   "max_steps": 5,
+   "dismiss_q_permille": 500,
+   "undo_q_permille": 200,
+   "type_check_service": [
+    "Exploits",
+    "Fuzzers",
+    "Backdoor",
+    "Shellcode",
+    "Analysis",
+    "Worms"
+   ],
+   "type_isolate": [
+    "Backdoor",
+    "Shellcode",
+    "Worms",
+    "Exploits"
+   ],
+   "crit_mult_a": [
+    "investigate",
+    "check_service",
+    "upstream"
+   ],
+   "crit_mult_b": [
+    "extend_block",
+    "block_source",
+    "block_subnet",
+    "isolate_host"
+   ],
+   "catalogue": [
+    {
+     "step": "investigate",
+     "text": "Investigate the source host",
+     "c_a": 2,
+     "c_b": 1,
+     "approval": false
+    },
+    {
+     "step": "preserve_evidence",
+     "text": "Preserve evidence (short capture, keep flow records)",
+     "c_a": 3,
+     "c_b": 1,
+     "approval": false
+    },
+    {
+     "step": "check_service",
+     "text": "Check the exposed service and patch level on the target",
+     "c_a": 2,
+     "c_a_unknown_type": 3,
+     "c_b": 2,
+     "approval": false
+    },
+    {
+     "step": "upstream",
+     "text": "Contact the upstream provider / apply upstream rate limits",
+     "c_a": 2,
+     "c_b": 3,
+     "approval": true
+    },
+    {
+     "step": "extend_block",
+     "text": "Extend the source block to 1 h",
+     "c_a": 1,
+     "c_b": 6,
+     "approval": true
+    },
+    {
+     "step": "block_source",
+     "text": "Block the source for 1 h (withheld by the autonomy cap or the block budget)",
+     "c_a": 1,
+     "c_b": 6,
+     "approval": true
+    },
+    {
+     "step": "verify_source",
+     "text": "Check whether the source address is spoofed (handshake completion, TTL consistency, ingress filtering upstream)",
+     "c_a": 2,
+     "c_b": 1,
+     "approval": false
+    },
+    {
+     "step": "block_subnet",
+     "text": "Block the /24 for 1 h",
+     "c_a": 1,
+     "c_b": 25,
+     "approval": true
+    },
+    {
+     "step": "isolate_host",
+     "text": "Isolate the targeted host",
+     "c_a": 0,
+     "c_b": 40,
+     "approval": true
+    },
+    {
+     "step": "dismiss",
+     "text": "Dismiss as likely false positive and keep watching",
+     "c_a": 30,
+     "c_a_times_crit": true,
+     "c_b": 0,
+     "approval": false
+    },
+    {
+     "step": "undo_auto",
+     "text": "Undo the automatic action",
+     "c_a": 8,
+     "c_b": 0,
+     "approval": false
+    }
+   ],
+   "evidence_table": {
+    "fitted": true,
+    "note": "PLACEHOLDER hand-set monotone table (permille), cells = peak short-window score x strong share of the incident's flows (permille) x validated flag (D7, policy-v2.1). The only learned object; to be fit on development streams only (P2-5). Pilot numbers are not used to fit it.",
+    "score_edges": [
+     0,
+     2,
+     4,
+     8,
+     16
+    ],
+    "strong_pm_edges": [
+     0,
+     100,
+     300,
+     600
+    ],
+    "q_permille": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       7,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       7,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       34
+      ],
+      [
+       1,
+       9
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       34,
+       668
+      ]
+     ],
+     [
+      [
+       1,
+       68
+      ],
+      [
+       1,
+       9
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       830,
+       770
+      ]
+     ],
+     [
+      [
+       68,
+       68
+      ],
+      [
+       1,
+       9
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       830,
+       993
+      ]
+     ]
+    ]
+   }
+  }
+ },
+ "policy_hash": "ed85f3cdbd1b21ac5764aff6d0967ef7c5aa5f9600e7bdfe54cd6f8c28e6de33",
+ "evidence_table": [
+  [
+   [
+    0,
+    1
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    7,
+    1
+   ]
+  ],
+  [
+   [
+    0,
+    1
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    7,
+    1
+   ]
+  ],
+  [
+   [
+    0,
+    34
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    34,
+    668
+   ]
+  ],
+  [
+   [
+    1,
+    68
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    8,
+    2
+   ],
+   [
+    830,
+    770
+   ]
+  ],
+  [
+   [
+    68,
+    68
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    8,
+    2
+   ],
+   [
+    830,
+    993
+   ]
+  ]
+ ],
+ "recommender_claim": true,
+ "baselines": {
+  "B2_tau": "paper1 thr_r95 of each pool (calibrated P(attack))",
+  "B3": {
+   "maxretry": 10,
+   "findtime_s": 60
+  },
+  "B1": "ml-service/model/policy.json as shipped"
+ },
+ "seeds": {
+  "dev_model": [
+   100,
+   101,
+   102
+  ],
+  "dev_scenario": [
+   1000,
+   1029
+  ],
+  "confirm_model": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "scenario_seeds_rule": 50,
+  "scenario_seeds_used": 20
+ },
+ "cells": {
+  "A": [
+   "NZ",
+   "BG",
+   "BG-v1",
+   "B30",
+   "B90",
+   "MIX",
+   "SS15",
+   "SS45",
+   "SS90",
+   "SP_V1_R2",
+   "SP_V5_R2",
+   "SP_V20_R2",
+   "SP_V1_R10",
+   "SP_V5_R10",
+   "SP_V20_R10",
+   "SPV_V5_R10",
+   "SPV_V20_R10",
+   "E1",
+   "E1-S2",
+   "E2A",
+   "E2B1",
+   "E2B2",
+   "E2B4",
+   "E3",
+   "E4"
+  ],
+  "B": [
+   "BG",
+   "NZ",
+   "B30",
+   "MIX",
+   "SP_V5_R10"
+  ],
+  "ablations": {
+   "A1": [
+    "BG",
+    "NZ",
+    "B30",
+    "MIX"
+   ],
+   "A2w": [
+    "BG",
+    "NZ",
+    "B30",
+    "MIX"
+   ],
+   "A2s": [
+    "BG",
+    "NZ",
+    "B30",
+    "MIX"
+   ],
+   "A3": [
+    "SP_V1_R2",
+    "SP_V5_R2",
+    "SP_V20_R2",
+    "SP_V1_R10",
+    "SP_V5_R10",
+    "SP_V20_R10"
+   ],
+   "A3-v1": [
+    "SP_V1_R2",
+    "SP_V5_R2",
+    "SP_V20_R2",
+    "SP_V1_R10",
+    "SP_V5_R10",
+    "SP_V20_R10"
+   ],
+   "A6": [
+    "E3"
+   ],
+   "A6+A7": [
+    "E3"
+   ],
+   "A7": [
+    "SS15",
+    "SS45",
+    "SS90",
+    "E2A",
+    "E3"
+   ],
+   "A9": [
+    "BG",
+    "NZ",
+    "B30",
+    "MIX",
+    "SP_V5_R10",
+    "SPV_V20_R10"
+   ]
+  },
+  "demos": {
+   "A4": "SPV_V20_R10",
+   "A10": "BG"
+  },
+  "rec_cells": [
+   "BG",
+   "NZ",
+   "B30",
+   "MIX",
+   "SS45",
+   "SP_V5_R10",
+   "E4"
+  ]
+ },
+ "production_max_auto_level": 2,
+ "i9_dev": {
+  "n": 180,
+  "passed": 180,
+  "all_pass": true,
+  "share": 1.0,
+  "lo": 0.979714795429887,
+  "hi": 1.0
+ },
+ "deviation_note": "scenario seeds capped below the rule (rule asks 50, used 20): dated deviation for the hub to record"
+}

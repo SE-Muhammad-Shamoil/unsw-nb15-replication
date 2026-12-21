@@ -1,0 +1,4 @@
+component,included,d_bhbr,d_leakage,cost_D2,cost_D3_weak_ignored,cost_D3_weak_as_strong
+calibration (cal vs raw),True,-0.019375,0.021538415514591847,,,
+criticality (on vs off),False,0.00125,0.0,,,
+band variant,D2,,,484.7437622222222,491.04376222222226,670.8254855555556

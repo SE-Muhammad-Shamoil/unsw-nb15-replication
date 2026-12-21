@@ -1,0 +1,27 @@
+{
+ "protocol": "B",
+ "model_seed": 8,
+ "split": "test",
+ "status": "CONFIRMATORY",
+ "git_commit": "d752baf473e42594af7905a166208ff245a5bc36",
+ "policy_hash": "ed85f3cdbd1b21ac5764aff6d0967ef7c5aa5f9600e7bdfe54cd6f8c28e6de33",
+ "n_rows": 600,
+ "n_rec_rows": 17588,
+ "n_i9": 20,
+ "cells": [
+  "BG",
+  "NZ",
+  "B30",
+  "MIX",
+  "SP_V5_R10"
+ ],
+ "skipped_cells": [],
+ "scenario_seeds": 20,
+ "band": [
+  0.21729570090205463,
+  0.5178441089887219
+ ],
+ "thr_r95": 0.3158551365507424,
+ "violations_B4": 0,
+ "wall_s": 93.79311776161194
+}

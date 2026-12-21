@@ -16,6 +16,7 @@ from scipy import stats
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "ml-service")); sys.path.insert(0, str(ROOT / "src"))
 from ids.p2 import stats_p2 as S  # noqa: E402
+from ids.stats import mean_ci as _mean_ci  # noqa: E402
 
 P2 = ROOT / "results/paper2"
 KEYS = ["bhbr", "bfl", "benign_hosts_ratelimited_share", "benign_host_minutes_blocked", "leakage", "containment_rate", "mean_tta2_ms_censored",
@@ -52,7 +53,7 @@ def summary_table(df):
         for k in KEYS:
             if k in g and g[k].notna().any():
                 v = g.groupby("model_seed")[k].mean().dropna()
-                m, lo, hi = (float(v.mean()), *S.mean_ci(v)[1:]) if len(v) > 1 else (float(v.mean()), np.nan, np.nan)
+                m, lo, hi = (float(v.mean()), *_mean_ci(v)[1:]) if len(v) > 1 else (float(v.mean()), np.nan, np.nan)
                 r[k], r[k + "_lo"], r[k + "_hi"] = m, lo, hi
         rows.append(r)
     return pd.DataFrame(rows)
