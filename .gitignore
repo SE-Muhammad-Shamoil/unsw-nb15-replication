@@ -34,3 +34,5 @@ results/archive/paper1_*
 *.mp4
 *.mkv
 *.wav
+# demo video work files and renders (scripts/demo and docs/demo/narration.md are tracked)
+results/demo/
