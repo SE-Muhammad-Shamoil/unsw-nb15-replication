@@ -1,0 +1,142 @@
+{
+ "started_epoch": 1797857240.1955822,
+ "updated_epoch": 1797869909.9312294,
+ "hours": {
+  "0": {
+   "flows": 2209,
+   "verdict": {
+    "attack": 1129,
+    "normal": 666,
+    "review": 414
+   },
+   "low_reliability": 2113,
+   "top_feature": {
+    "ackdat": 18,
+    "ct_src_dport_ltm": 120,
+    "state": 816,
+    "dmean": 38,
+    "sbytes": 224,
+    "dbytes": 22,
+    "synack": 65,
+    "proto": 33,
+    "ct_dst_src_ltm": 4,
+    "sinpkt": 1,
+    "ct_dst_sport_ltm": 201,
+    "rate": 1
+   },
+   "proto": {
+    "tcp": 552,
+    "udp": 1361,
+    "icmp": 86,
+    "igmp": 210
+   }
+  },
+  "1": {
+   "flows": 1631,
+   "verdict": {
+    "attack": 815,
+    "normal": 522,
+    "review": 294
+   },
+   "low_reliability": 1561,
+   "top_feature": {
+    "state": 462,
+    "dbytes": 14,
+    "ct_dst_sport_ltm": 315,
+    "sbytes": 161,
+    "ct_src_dport_ltm": 76,
+    "dmean": 30,
+    "synack": 34,
+    "ackdat": 12,
+    "proto": 4,
+    "rate": 1
+   },
+   "proto": {
+    "udp": 864,
+    "igmp": 177,
+    "tcp": 555,
+    "icmp": 35
+   }
+  },
+  "2": {
+   "flows": 2410,
+   "verdict": {
+    "review": 462,
+    "attack": 1306,
+    "normal": 642
+   },
+   "low_reliability": 2257,
+   "top_feature": {
+    "ackdat": 23,
+    "ct_dst_sport_ltm": 266,
+    "state": 885,
+    "sbytes": 251,
+    "dmean": 46,
+    "proto": 51,
+    "ct_src_dport_ltm": 118,
+    "dbytes": 16,
+    "synack": 107,
+    "ct_dst_src_ltm": 4,
+    "rate": 1
+   },
+   "proto": {
+    "tcp": 536,
+    "udp": 1499,
+    "igmp": 283,
+    "icmp": 92
+   }
+  },
+  "3": {
+   "flows": 1053,
+   "verdict": {
+    "review": 192,
+    "attack": 548,
+    "normal": 313
+   },
+   "low_reliability": 999,
+   "top_feature": {
+    "state": 361,
+    "synack": 44,
+    "proto": 11,
+    "sbytes": 125,
+    "dmean": 20,
+    "ct_src_dport_ltm": 30,
+    "ct_dst_sport_ltm": 131,
+    "ackdat": 12,
+    "dbytes": 4,
+    "smean": 2
+   },
+   "proto": {
+    "tcp": 188,
+    "udp": 645,
+    "icmp": 32,
+    "igmp": 188
+   }
+  }
+ },
+ "note": "counts only; no addresses",
+ "stats": {
+  "cpu_pct": 0.68,
+  "flows_active": 0,
+  "flows_evicted": 0,
+  "ipv6_pkts_skipped": 6946,
+  "non_ip_skipped": 1098,
+  "parse_errors": 0,
+  "partial_flows": 1101,
+  "pkts_dropped": 3524,
+  "pkts_seen": 773069,
+  "queue_dropped": 0,
+  "rss_mb": 10.5,
+  "self_skipped": 0
+ },
+ "agent": {
+  "ifaces": [
+   "wlp1s0"
+  ],
+  "mode": "live",
+  "session": "55c5b5b4-bc86-4f52-a5a6-6dec3f4191f1",
+  "started": 1797857274.4340355,
+  "version": "0.1.0"
+ },
+ "model_version": "live-proto-xgb-core21-b0"
+}
