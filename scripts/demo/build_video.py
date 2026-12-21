@@ -151,13 +151,14 @@ def duration(path: Path) -> float:
 
 
 VOICE_REF = ROOT / "results" / "demo" / "voice" / "ref_full.wav"  # the owner's own recording (git-ignored, stays local)
+PITCH_RATIO = 140 / 184.0  # owner asked for ~140 Hz; the converted voice measures ~184 Hz median F0 (measured with an autocorrelation tracker)
 OVC_PY = Path.home() / "ids-tools" / "ovc" / "venv" / "bin" / "python"
 
 
 def speak(text: str, wav: Path) -> None:
     stamp = wav.with_suffix(".sha")
     use_vc = VOICE_REF.exists() and OVC_PY.exists()
-    h = hashlib.sha256((text + (VOICE_REF.read_bytes()[:4096].hex() + "vc1" if use_vc else "")).encode()).hexdigest()
+    h = hashlib.sha256((text + (VOICE_REF.read_bytes()[:4096].hex() + "vc1p140" if use_vc else "")).encode()).hexdigest()
     if wav.exists() and stamp.exists() and stamp.read_text() == h:
         return
     raw = wav.with_name(wav.stem + "_piper.wav")
@@ -165,6 +166,10 @@ def speak(text: str, wav: Path) -> None:
     if use_vc:  # re-voice into the owner's timbre (OpenVoice V2 ONNX, CPU); pace and phrasing stay Piper's
         run([str(OVC_PY), str(HERE / "voice_convert.py"), str(raw), str(VOICE_REF), str(wav)],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        tmp = wav.with_name(wav.stem + "_vc.wav")
+        wav.replace(tmp)  # lower the pitch, keep the duration and the vocal-tract (formant) character
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-af",
+             f"rubberband=pitch={PITCH_RATIO:.4f}:formant=preserved", str(wav)])
     stamp.write_text(h)
 
 
@@ -203,7 +208,7 @@ def main() -> None:
         for s in ORDER:
             T = durs[s] + LEAD + TAIL
             out_seg, out_av = seg / f"{s}.mp4", segav / f"{s}.mp4"
-            sig = hashlib.sha256(json.dumps([narr[s], round(T, 1), "web3", not a.final, facts.get("paper_pages", {}) if s[:2] in ("s4", "s5") else 0,
+            sig = hashlib.sha256(json.dumps([narr[s], round(T, 1), "web3p140", not a.final, facts.get("paper_pages", {}) if s[:2] in ("s4", "s5") else 0,
                                              [facts[k] for k in ("repl_fpr_A", "base_acc", "base_fpr")] if s in ("s1_intro",) else 0,
                                              [(ROOT / p).stat().st_mtime for p in ("paper/paper1/main.pdf", "paper/paper2/main.pdf")]
                                              if s[:2] in ("s4", "s5") else 0,
