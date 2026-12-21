@@ -1,0 +1,3 @@
+{"run_id": "pilot-20261221-135452-nmap_connect-01", "script": "nmap_connect", "truth": "attack", "t_start": 1797843296.1882467, "t_end": 1797843504.4526267}
+{"run_id": "pilot-20261221-135452-nmap_connect-02", "script": "nmap_connect", "truth": "attack", "t_start": 1797843524.4531837, "t_end": 1797843732.6768274}
+{"run_id": "pilot-20261221-135452-nmap_connect-03", "script": "nmap_connect", "truth": "attack", "t_start": 1797843752.677077, "t_end": 1797843960.850978}

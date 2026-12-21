@@ -1,0 +1,6 @@
+script,runs,flows,attack_flows,benign_flows,attack_flagged,attack_review,benign_flagged,benign_review
+benign_http,3,3,0,3,0,0,0,0
+benign_udp,3,10,0,10,0,0,10,0
+fuzz,3,18,18,0,15,3,0,0
+nmap_connect,3,6144,6144,0,1,30,0,0
+udp_burst,3,3,3,0,3,0,0,0
