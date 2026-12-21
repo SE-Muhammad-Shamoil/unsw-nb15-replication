@@ -65,8 +65,8 @@ def test_bgv1_reproduces_v1_streams_byte_for_byte():
 def test_bgv1_reproduces_pilot_digests_on_the_light_pool():
     runs = ROOT / "results/paper2/pilot/runs.csv"
     cache = ROOT / "results/paper2/pilot/pool_light.npz"
-    if not (runs.exists() and cache.exists()):
-        pytest.skip("pilot files not present")
+    if not (runs.exists() and cache.exists() and (ROOT / "dataset/testing-set.csv").exists()):
+        pytest.skip("pilot files or the dataset are not present (the dataset is not in git)")
     from ids.p2.pool import build_light_pool
     df = pd.read_csv(runs)
     df = df[(df.policy == "B0") & (df.cell.isin(["BG", "NZ", "MIX", "SP_V5_R10"])) & (df.scenario_seed < 2) & (df.model_seed < 2)]
