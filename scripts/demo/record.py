@@ -426,6 +426,32 @@ def paper_scene(key: str):
     return scene
 
 
+GH = "https://github.com/SE-Muhammad-Shamoil/unsw-nb15-replication"
+
+
+def web_scene(steps):
+    """Real pages of the project's public GitHub repository, recorded live: steps = [(path, scroll_px | 'end' | text-to-find), ...]."""
+    def scene(r: Rec, T: float) -> None:
+        r.c.navigate(GH + steps[0][0], settle=2.5)
+        r.inject()
+        r.begin(T)
+        n = len(steps)
+        for i, (path, where) in enumerate(steps):
+            if i:
+                r.c.navigate(GH + path, settle=2.5)
+                r.inject()
+            seg_end = (i + 1) / n
+            r.at(i / n + 0.08 / n)
+            dur = max(1.5, T / n * 0.6)
+            if isinstance(where, str) and where != "end":
+                r.c.js("(()=>{const h=[...document.querySelectorAll('h1,h2,h3')].find(e=>e.innerText.includes(%s));"
+                       "if(h){window.scrollTo({top:h.getBoundingClientRect().top+scrollY-90,behavior:'smooth'})}})()" % json.dumps(where))
+            else:
+                r.scroll(where, dur=dur)
+            r.at(seg_end)
+    return scene
+
+
 CI_SHOTS = [("ci_backend-ci.png", "Backend CI: Composer, lint, PHPStan and PHPUnit pass"),
             ("ci_frontend-ci.png", "Frontend CI: Angular lint, tests and build pass"),
             ("ci_ml-ci.png", "ML service CI: Python tests pass"),
@@ -487,9 +513,12 @@ def s6_future(r: Rec, T: float) -> None:
     r.at(1.0)
 
 
-SCENES["s6_future"] = s6_future
-SCENES["s3_ci"] = s3_ci
-SCENES["s5_live"] = s5_live
+SCENES["s1_intro"] = web_scene([("", 900)])
+SCENES["s3_stack"] = web_scene([("/blob/main/compose.yaml", "end"), ("/blob/main/.github/workflows/integration-e2e.yml", "end"),
+                                ("/blob/main/ansible/install_monitoring.yml", "end"), ("/blob/main/docs/evidence/ansible_run2.txt", "end")])
+SCENES["s3_ci"] = web_scene([("/actions/runs/50755563730", 200), ("/actions/runs/50755563726", 200), ("/actions/runs/50780036391", 200), ("/actions/runs/50846719606", 200)])
+SCENES["s5_live"] = web_scene([("/blob/main/docs/live_pilot.md", "end"), ("/blob/main/results/live/benign5h/aggregate.json", "end")])
+SCENES["s6_future"] = web_scene([("", "Research contribution"), ("", "Research manuscripts")])
 
 
 def render_pdf_pages(pdf: Path, key: str, steps) -> list[tuple[str, float, float]]:

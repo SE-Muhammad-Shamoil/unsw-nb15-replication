@@ -150,12 +150,21 @@ def duration(path: Path) -> float:
     return float(r.stdout.strip())
 
 
+VOICE_REF = ROOT / "results" / "demo" / "voice" / "ref_full.wav"  # the owner's own recording (git-ignored, stays local)
+OVC_PY = Path.home() / "ids-tools" / "ovc" / "venv" / "bin" / "python"
+
+
 def speak(text: str, wav: Path) -> None:
     stamp = wav.with_suffix(".sha")
-    h = hashlib.sha256(text.encode()).hexdigest()
+    use_vc = VOICE_REF.exists() and OVC_PY.exists()
+    h = hashlib.sha256((text + (VOICE_REF.read_bytes()[:4096].hex() + "vc1" if use_vc else "")).encode()).hexdigest()
     if wav.exists() and stamp.exists() and stamp.read_text() == h:
         return
-    run([*PIPER, "-f", str(wav)], input=text.encode(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    raw = wav.with_name(wav.stem + "_piper.wav")
+    run([*PIPER, "-f", str(raw if use_vc else wav)], input=text.encode(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if use_vc:  # re-voice into the owner's timbre (OpenVoice V2 ONNX, CPU); pace and phrasing stay Piper's
+        run([str(OVC_PY), str(HERE / "voice_convert.py"), str(raw), str(VOICE_REF), str(wav)],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     stamp.write_text(h)
 
 
@@ -194,7 +203,7 @@ def main() -> None:
         for s in ORDER:
             T = durs[s] + LEAD + TAIL
             out_seg, out_av = seg / f"{s}.mp4", segav / f"{s}.mp4"
-            sig = hashlib.sha256(json.dumps([narr[s], not a.final, facts.get("paper_pages", {}) if s[:2] in ("s4", "s5") else 0,
+            sig = hashlib.sha256(json.dumps([narr[s], round(T, 1), "web3", not a.final, facts.get("paper_pages", {}) if s[:2] in ("s4", "s5") else 0,
                                              [facts[k] for k in ("repl_fpr_A", "base_acc", "base_fpr")] if s in ("s1_intro",) else 0,
                                              [(ROOT / p).stat().st_mtime for p in ("paper/paper1/main.pdf", "paper/paper2/main.pdf")]
                                              if s[:2] in ("s4", "s5") else 0,
