@@ -1,0 +1,2 @@
+component,status,note
+type guard (D4 of section 7),not_implemented,the engine has no type-unknown guard; type reaches the recommender only

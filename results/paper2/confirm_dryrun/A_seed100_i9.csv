@@ -1,0 +1,3 @@
+cell,model_seed,scenario_seed,i9_pass,n_l3,n_l3_cf,n_only_with,n_only_without,victims_blocked,victims_blocked_cf,spoof_attributable_victim_blocks,protocol
+SP_V5_R10,100,0,True,8,8,0,0,0,0,0,A
+SP_V5_R10,100,1,True,8,8,0,0,0,0,0,A

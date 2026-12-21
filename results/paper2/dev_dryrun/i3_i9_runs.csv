@@ -1,0 +1,7 @@
+cell,model_seed,scenario_seed,i9_pass,n_l3,n_l3_cf,n_only_with,n_only_without,victims_blocked,victims_blocked_cf,spoof_attributable_victim_blocks,i
+SP_V1_R2,100,1000,True,8,8,0,0,0,0,0,0
+SP_V5_R2,100,1000,True,7,7,0,0,0,0,0,0
+SP_V20_R2,100,1000,True,6,6,0,0,0,0,0,0
+SP_V1_R10,100,1000,True,8,8,0,0,0,0,0,0
+SP_V5_R10,100,1000,True,7,7,0,0,0,0,0,0
+SP_V20_R10,100,1000,True,9,9,0,0,2,2,0,0

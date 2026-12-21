@@ -43,6 +43,45 @@ def dataset_facts() -> dict:
     )
 
 
+def paper1_blocks(out: dict) -> None:
+    """Design note section 13: Paper 1 blocks from results/paper1/tables (empty states preserved when files are missing)."""
+    T = ROOT / "results" / "paper1" / "tables"
+    out["improved"], out["per_type"], out["calibration"], out["coverage"], out["pipeline"] = None, None, None, None, None
+    fz = ROOT / "results" / "paper1" / "FROZEN.json"
+    if (T / "ladder_summary.csv").exists():
+        ls = pd.read_csv(T / "ladder_summary.csv").set_index(["protocol", "metric"])
+        rows = []
+        def add(model, metric, p, base, imp):
+            if (p, base) in ls.index and (p, imp) in ls.index:
+                b, i = ls.loc[(p, base)], ls.loc[(p, imp)]
+                rows.append({"model": model, "metric": f"{metric} (protocol {p})", "baseline": float(b["mean"]), "improved": float(i["mean"]), "lo": float(i["lo"]), "hi": float(i["hi"]), "protocol": p})
+        for p in "AB":
+            add("Paper 1 pipeline", "false-alarm rate, base-paper threshold vs auto-decided", p, "L0p_fpr", "L5_band_auto_fpr")
+            add("Paper 1 pipeline", "ECE before vs after calibration", p, "L2_ece_raw", "L2_ece_cal")
+            add("Paper 1 pipeline", "macro-F1, 42 features vs compact set", p, "L2_macro_f1", "L5_macro_f1")
+        out["improved"] = rows
+    if (T / "per_class.csv").exists():
+        pc = pd.read_csv(T / "per_class.csv"); pc = pc[(pc.rung == "L5") & (pc.protocol == "A")]
+        review = {}
+        if (T / "ladder_per_seed.csv").exists():
+            ps = pd.read_csv(T / "ladder_per_seed.csv"); col = "L5_review_by_class"
+            if col in ps and ps[ps.protocol == "A"][col].notna().any():
+                import numpy as np
+                dd = [json.loads(x) for x in ps[ps.protocol == "A"][col].dropna()]
+                review = {k: float(np.nanmean([d[k] for d in dd])) for k in dd[0]}
+        out["per_type"] = [{"type": r["class"], "precision": float(r.precision), "recall": float(r.recall), "f1": float(r.f1), "n": int(r.support), "recall_sd": None if pd.isna(r.recall_sd) else float(r.recall_sd), "review_rate": review.get(r["class"])} for _, r in pc.iterrows()]
+    if (T / "site_calibration_points.csv").exists():
+        cp = pd.read_csv(T / "site_calibration_points.csv")
+        pts = lambda k: [{"confidence": float(r.confidence), "accuracy": float(r.accuracy), "n": int(r.n)} for _, r in cp[cp.kind == k].iterrows()]
+        ece = lambda k: float(cp[cp.kind == k + "_ece"].confidence.iloc[0])
+        out["calibration"] = {"ece": ece("cal"), "points": pts("cal"), "ece_raw": ece("raw"), "points_raw": pts("raw")}
+    if (T / "site_coverage.csv").exists():
+        cv = pd.read_csv(T / "site_coverage.csv")
+        out["coverage"] = {"points": [{"coverage": float(r.coverage), "false_alarm": float(r.false_alarm)} for _, r in cv.iterrows()], "random": [{"coverage": float(r.coverage), "false_alarm": float(r.random)} for _, r in cv.iterrows()]}
+    if fz.exists():
+        f = json.loads(fz.read_text()); out["pipeline"] = {"date": f.get("created_utc"), "commit": f.get("git_commit"), "frozen_sha256": f.get("design_sha256")}
+
+
 def main() -> None:
     rep = ROOT / "results" / "replication"
     out: dict = {"generated": date.today().isoformat(), "dataset": dataset_facts()}
@@ -63,6 +102,7 @@ def main() -> None:
     out["gap_runs_done"] = len(list(gap.glob("s*_*.json"))) if gap.exists() else 0
     mon = ROOT / "results" / "monitor" / "summary.csv"
     out["monitor"] = clean(pd.read_csv(mon)) if mon.exists() else None
+    paper1_blocks(out)
     (PUB / "data" / "results.json").write_text(json.dumps(out, separators=(",", ":")))
     for f in ("light_model.json", "golden.json"):
         shutil.copy(ROOT / "ml-service" / "model" / f, PUB / "model" / f)

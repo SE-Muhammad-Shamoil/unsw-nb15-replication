@@ -1,0 +1,21 @@
+protocol,id,family,statement,estimate,adj_lo,adj_hi,margin,claim,unit,p_raw,p_holm,verdict,note
+A,H1:B1:BG,primary,BHBr(B4) - BHBr(B1) on BG < -2.5 points,-0.6749999999999999,,,-0.025,less,fraction of hosts,,,INSUFFICIENT DATA,"safety gate (BHBr(B4) <= 2.5% and BFL(B4) <= 5% on BG and NZ): NOT MET; BG 0.050/0.156, NZ nan/nan"
+A,H1:B2:BG,primary,BHBr(B4) - BHBr(B2) on BG < -2.5 points,-0.9249999999999999,,,-0.025,less,fraction of hosts,,,INSUFFICIENT DATA,"safety gate (BHBr(B4) <= 2.5% and BFL(B4) <= 5% on BG and NZ): NOT MET; BG 0.050/0.156, NZ nan/nan"
+A,H1:B3:BG,primary,BHBr(B4) - BHBr(B3) on BG < -2.5 points,0.037500000000000006,,,-0.025,less,fraction of hosts,,,INSUFFICIENT DATA,"safety gate (BHBr(B4) <= 2.5% and BFL(B4) <= 5% on BG and NZ): NOT MET; BG 0.050/0.156, NZ nan/nan"
+A,H1:B1:NZ,primary,BHBr(B4) - BHBr(B1) on NZ < -2.5 points,,,,-0.025,less,fraction of hosts,,,INSUFFICIENT DATA,"safety gate (BHBr(B4) <= 2.5% and BFL(B4) <= 5% on BG and NZ): NOT MET; BG 0.050/0.156, NZ nan/nan"
+A,H1:B2:NZ,primary,BHBr(B4) - BHBr(B2) on NZ < -2.5 points,,,,-0.025,less,fraction of hosts,,,INSUFFICIENT DATA,"safety gate (BHBr(B4) <= 2.5% and BFL(B4) <= 5% on BG and NZ): NOT MET; BG 0.050/0.156, NZ nan/nan"
+A,H1:B3:NZ,primary,BHBr(B4) - BHBr(B3) on NZ < -2.5 points,,,,-0.025,less,fraction of hosts,,,INSUFFICIENT DATA,"safety gate (BHBr(B4) <= 2.5% and BFL(B4) <= 5% on BG and NZ): NOT MET; BG 0.050/0.156, NZ nan/nan"
+A,H2:containment:B30,primary,containment rate (TTC_eff) of B4 on B30 >= 95% (exact one-sided),1.0,0.34238022750665303,1.0,0.95,greater,,0.9025,1.0,NOT SUPPORTED,2/2 episodes contained
+A,H2:leakage:B30,primary,leakage(B4) - leakage(B2) on B30 < +10 points (non-inferiority),0.13333333333333333,,,0.1,less,fraction,,,INSUFFICIENT DATA,
+A,H3:B1:MIX,primary,relative reduction of scalar cost (lambda 10) of B4 vs B1 on MIX > 10%,,,,0.1,greater,relative,,,INSUFFICIENT DATA,
+A,H3:B2:MIX,primary,relative reduction of scalar cost (lambda 10) of B4 vs B2 on MIX > 10%,,,,0.1,greater,relative,,,INSUFFICIENT DATA,
+A,H3:B3:MIX,primary,relative reduction of scalar cost (lambda 10) of B4 vs B3 on MIX > 10%,,,,0.1,greater,relative,,,INSUFFICIENT DATA,
+A,H5:E3,primary,RL(B4) - RL(A6) on E3 < -5 points (repeat memory and probation),-0.8261904761904761,,,-5.0,less,points,,,INSUFFICIENT DATA,
+A,H6:R-static,primary,nDCG@3(ours) - nDCG@3(R-static) > +0.05,0.7209077334032242,,,0.05,greater,nDCG,,,INSUFFICIENT DATA,"harmful top-1 of R-ours = 0.000 (rule: <= 0.02: met; the verdict below is the nDCG margin test only, the rule needs both)"
+A,H6:R-type,primary,nDCG@3(ours) - nDCG@3(R-type) > +0.05,0.7954360106234913,,,0.05,greater,nDCG,,,INSUFFICIENT DATA,"harmful top-1 of R-ours = 0.000 (rule: <= 0.02: met; the verdict below is the nDCG margin test only, the rule needs both)"
+A,H7:MIX,primary,median I/F of B4 on MIX <= 0.25 (sign test),,,,0.5,greater,,,,INSUFFICIENT DATA,
+A,A1:BG,ablation,BHBr(A1 no ratio rules) - BHBr(B4) on BG > +2.5 points,0.22500000000000003,,,0.025,greater,fraction,,,INSUFFICIENT DATA,
+A,A2:BG,ablation,best vs worst band variant differ by >= 5% on scalar cost (lambda 10) on BG,0.16708985986167316,,,0.05,greater,relative,,,INSUFFICIENT DATA,
+A,A3:SP_V5_R10,ablation,victims blocked rise when the validation gate is removed (A3 - B4 > 0) on SP_V5_R10,4.5,,,0.0,greater,hosts,,,INSUFFICIENT DATA,
+A,A5,ablation,modelled-analyst minutes per incident rise by >= 1 without the recommender (R-static - R-ours),18.98119122257053,,,1.0,greater,minutes,,,INSUFFICIENT DATA,
+A,A6:E3,ablation,RL(A6) - RL(B4) on E3 > +5 points,0.8261904761904761,,,5.0,greater,points,,,INSUFFICIENT DATA,

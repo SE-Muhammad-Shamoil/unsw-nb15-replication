@@ -1,0 +1,26 @@
+{
+ "protocol": "A",
+ "model_seed": 100,
+ "split": "val",
+ "status": "NON-CONFIRMATORY DRY RUN",
+ "git_commit": "8e3c288c9fdb92b7b78179124891aa467a9ff4ee",
+ "policy_hash": "c0350a808a96d0009397cba7578c052f16d6887cec07a652df31364b219c753d",
+ "n_rows": 76,
+ "n_rec_rows": 1276,
+ "n_i9": 2,
+ "cells": [
+  "BG",
+  "B30",
+  "SP_V5_R10",
+  "E3"
+ ],
+ "skipped_cells": [],
+ "scenario_seeds": 2,
+ "band": [
+  0.5259834019518205,
+  0.5574644617307892
+ ],
+ "thr_r95": 0.6623178721388032,
+ "violations_B4": 0,
+ "wall_s": 72.77722430229187
+}

@@ -1,0 +1,12 @@
+{
+ "status": "NON-CONFIRMATORY DRY RUN",
+ "policy_hash": "c0350a808a96d0009397cba7578c052f16d6887cec07a652df31364b219c753d",
+ "git_commit": "8e3c288c9fdb92b7b78179124891aa467a9ff4ee",
+ "units_done": 1,
+ "units_expected": 1,
+ "missing": [],
+ "protected_violations_B4_total": 0,
+ "invariant_violations_note": "I1 protected hosts; must be 0",
+ "n_rows": 76,
+ "wall_s_total": 72.77722430229187
+}

@@ -167,7 +167,7 @@ class B4(PolicyBase):
 
     def start(self, stream, band):
         super().start(stream, band)
-        ov = {**arm_overrides(self.arm), **self.overrides} if self.arm != "B4" else dict(self.overrides)
+        ov = {**arm_overrides(self.arm, band=band), **self.overrides} if self.arm != "B4" else dict(self.overrides)
         self.sess = EngineSession(stream, band, ov)
         self.cfg = self.sess.cfg
 

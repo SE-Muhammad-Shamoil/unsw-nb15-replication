@@ -144,20 +144,18 @@ def evaluate_incidents(cfg: dict, stream, episodes: list, incident_records: list
 
 
 def fit_evidence_table(cfg: dict, incidents: list[dict], smooth: float = 1.0) -> list:
-    """Fit the evidence table (the only learned object) from DEVELOPMENT incidents: [{features, label}], permille, monotone in the
-    score bucket per (strong bucket, validated) cell by pooling adjacent violators. Not used by the pilot."""
-    from prevention.recommender import _bucket
+    """Fit the evidence table (the only learned object) from DEVELOPMENT incidents [{features, label}] with the D7 incident-level
+    features (`inc_S`, `inc_strong_pm`, `inc_valid`, as stored in `incident["rec"]["ctx"]["features"]`). Permille, smoothed, monotone in the
+    score bucket per (strong-share bucket, validated) cell by pooling adjacent violators (cells without data fall back to the smoothed prior)."""
+    from prevention.recommender import evidence_cell
     tab = cfg["recommender"]["evidence_table"]
-    ns, nj = len(tab["score_edges"]), len(tab["strong_edges"])
+    ns, nj = len(tab["score_edges"]), len(tab["strong_pm_edges"])
     pos = np.zeros((ns, nj, 2)); tot = np.zeros((ns, nj, 2))
-    w = cfg["weights"]
     for inc in incidents:
-        f = inc["features"]
-        i = _bucket(tab["score_edges"], w["strong"] * f["strong_L"] + w["weak"] * f["weak_L"])
-        j = _bucket(tab["strong_edges"], f["strong_L"])
-        k = 1 if f["valid_strong_L"] > 0 else 0
+        i, j, k = evidence_cell(cfg, inc["features"])
         pos[i, j, k] += inc["label"]; tot[i, j, k] += 1
-    q = (pos + smooth / 2) / (tot + smooth)
+    prior = (pos.sum() + smooth / 2) / (tot.sum() + smooth)
+    q = (pos + smooth * prior) / (tot + smooth)
     for j in range(nj):
         for k in range(2):
             q[:, j, k] = _pava(q[:, j, k], tot[:, j, k] + smooth)

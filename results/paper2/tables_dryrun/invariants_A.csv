@@ -1,0 +1,7 @@
+,protected_violations,protected_violations,max_concurrent_blocks,max_concurrent_blocks,breaker_trips,breaker_trips
+,sum,max,sum,max,sum,max
+cell,,,,,,
+B30,0,0,4,2,2,1
+BG,0,0,4,2,3,2
+E3,0,0,6,3,1,1
+SP_V5_R10,0,0,4,2,3,2

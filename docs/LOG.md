@@ -58,3 +58,6 @@
 - **Recount on the full official CSVs (45 columns, 42 features), by `ids.data` hashing, 2026-12-20:** train 74,072 exact duplicates (features + label; 74,301 on features only); test 28,380 (28,386 on features only); 8,245 test rows identical to a train row incl. label (8,541 on features only). Pooled label-aware dedup 257,673 -> 154,098 is unchanged and correct. These match section 0 and 3 of `docs/handoff/02_paper1_design_DECISION.md` and `frontend/public/data/results.json`.
 - **Edited:** the numbers in `docs/PLAN.md` and `docs/literature.md` replaced with a pointer to this entry; the original line in this file is kept and marked stale (history not rewritten).
 - Not yet checked: any paper text or generated summary built before this date may still quote the old figures (`scripts/build_papers.py`, `docs/FINAL_SUMMARY.md`, `paper/`); grep before use.
+
+## 2026-12-21: Paper 1 development stage frozen (no deviation from design_paper1.md)
+Gates applied on dev VAL (seeds 100-102); see `results/paper1/decisions.md` and `docs/handoff/02_paper1_dev_NOTES.md`. Interpretive readings (design sections 6 Iteration 1 tuning order and Iteration 3 "at 90% coverage" when conformal cannot reach it) are recorded in decisions.md; V2 arm and faithfulness measures not run.

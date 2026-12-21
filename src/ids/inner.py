@@ -83,10 +83,10 @@ def cluster_heldout_split(
     25% of the rest). Identical feature vectors fall in the same cluster, so groups stay whole;
     this is asserted anyway.
     """
-    from sklearn.cluster import KMeans
+    from sklearn.cluster import MiniBatchKMeans
 
     groups = np.asarray(groups)
-    labels = KMeans(n_clusters=n_clusters, n_init=3, random_state=seed).fit_predict(X)
+    labels = MiniBatchKMeans(n_clusters=n_clusters, n_init=3, batch_size=8192, random_state=seed).fit(X).predict(X)  # 2026-12-21: MiniBatch (full KMeans too slow on the laptop)
     rng = np.random.default_rng(seed)
     order = rng.permutation(n_clusters)
     sizes = np.bincount(labels, minlength=n_clusters)

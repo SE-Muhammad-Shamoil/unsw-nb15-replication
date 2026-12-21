@@ -11,6 +11,7 @@ import pandas as pd
 from scipy import stats
 from sklearn.metrics import roc_auc_score
 from ids import calib, export, metrics, selective as S
+from ids.stats import wilcoxon_p
 
 def tci(x, level=0.95):
     x = np.asarray(x, float); n = len(x); m = x.mean()
@@ -119,22 +120,21 @@ def main():
             d1, d2 = diff(g, "L2_auc", "L1_auc"), diff(g, "L2_fpr95_test", "L1_fpr95_test")
             m1, l1, _ = tci(d1); m2, _, u2 = tci(d2)
             p1 = stats.ttest_1samp(d1, -0.005, alternative="greater").pvalue; p2 = stats.ttest_1samp(d2, 0.01, alternative="less").pvalue
-            fam.append({"id": f"H1_{p}", "stat": "dAUC lower end >= -0.005 and dFPR@R95 upper end <= +0.01", "est": m1, "lo": l1, "hi": tci(d1)[2], "est2": m2, "hi2": u2, "p": max(p1, p2), "pass_margin": bool(l1 >= -0.005 and u2 <= 0.01)})
+            fam.append({"id": f"H1_{p}", "stat": "dAUC lower end >= -0.005 and dFPR@R95 upper end <= +0.01", "est": m1, "lo": l1, "hi": tci(d1)[2], "est2": m2, "lo2": tci(d2)[1], "hi2": u2, "p": max(p1, p2), "wilcoxon_p": max(wilcoxon_p(d1 + 0.005), wilcoxon_p(d2 - 0.01)), "pass_margin": bool(l1 >= -0.005 and u2 <= 0.01)})
         for hid, a_, b_, margin in (("H2", "L2_ece_cal", "L2_ece_raw", -0.01), ("H3", "L2_nll_cal", "L2_nll_raw", 0.0)):
             if a_ in g:
                 d = diff(g, a_, b_); m, lo, hi = tci(d); pv = stats.ttest_1samp(d, 0, alternative="less").pvalue
-                fam.append({"id": f"{hid}_{p}", "stat": f"{a_} - {b_} (<0 better)", "est": m, "lo": lo, "hi": hi, "p": pv, "pass_margin": bool(hi < margin)})
+                fam.append({"id": f"{hid}_{p}", "stat": f"{a_} - {b_} (<0 better)", "est": m, "lo": lo, "hi": hi, "p": pv, "wilcoxon_p": wilcoxon_p(d), "pass_margin": bool(hi < margin)})
         if "L2_band_auto_error" in g:
             d = diff(g, "L2_band_auto_error", "L2_maxprob_risk_at_band_cov"); m, lo, hi = tci(d)
-            fam.append({"id": f"H4_{p}", "stat": "band auto error - max-prob risk at the same coverage (<0 better)", "est": m, "lo": lo, "hi": hi, "p": stats.ttest_1samp(d, 0, alternative="less").pvalue, "pass_margin": bool(hi < -0.02)})
+            fam.append({"id": f"H4_{p}", "stat": "band auto error - max-prob risk at the same coverage (<0 better)", "est": m, "lo": lo, "hi": hi, "p": stats.ttest_1samp(d, 0, alternative="less").pvalue, "wilcoxon_p": wilcoxon_p(d), "pass_margin": bool(hi < -0.02)})
     if "L5_macro_f1" in df:
         d = (df.L5_macro_f1 - df.L2_macro_f1).dropna().to_numpy()
         if len(d):
-            m, lo, hi = tci(d); fam.append({"id": "H5_pooled", "stat": "L5 - L2 macro-F1, non-inferiority margin -0.01", "est": m, "lo": lo, "hi": hi, "p": stats.ttest_1samp(d, -0.01, alternative="greater").pvalue, "pass_margin": bool(lo >= -0.01)})
+            m, lo, hi = tci(d); fam.append({"id": "H5_pooled", "stat": "L5 - L2 macro-F1, non-inferiority margin -0.01", "est": m, "lo": lo, "hi": hi, "p": stats.ttest_1samp(d, -0.01, alternative="greater").pvalue, "wilcoxon_p": wilcoxon_p(d + 0.01), "pass_margin": bool(lo >= -0.01)})
     f = pd.DataFrame(fam)
     if len(f):
         f["p_holm"] = holm(f.p.to_numpy()); f["m_family"] = len(f)
-        f["wilcoxon_p"] = np.nan
     f.to_csv(T / f"{pre}holm_family.csv", index=False)
     pd.DataFrame(cls_rows).groupby(["rung", "protocol", "class"]).agg(precision=("precision", "mean"), recall=("recall", "mean"), f1=("f1", "mean"), support=("support", "first"), recall_sd=("recall", "std")).reset_index().to_csv(T / f"{pre}per_class.csv", index=False) if cls_rows else None
     if model_rows: pd.DataFrame(model_rows).groupby(["model", "protocol"]).mean(numeric_only=True).reset_index().drop(columns="seed").to_csv(T / f"{pre}models_10class.csv", index=False)

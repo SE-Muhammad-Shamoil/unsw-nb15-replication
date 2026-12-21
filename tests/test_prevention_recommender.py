@@ -153,10 +153,7 @@ def test_rankers_and_fit_table():
     assert set(r) == {"R-ours", "R-static", "R-type", "R-random"} and all(len(v) == len(r["R-ours"]) for v in r.values())
     assert [x["step"] for x in r["R-static"]][:2] == ["investigate", "preserve_evidence"]
     assert [x["step"] for x in RE.rankers(CFG, c, 1)["R-random"]] == [x["step"] for x in RE.rankers(CFG, c, 1)["R-random"]]
-    inc = [{"features": feats(inc_S=s, inc_strong_pm=100 * s), "label": int(s > 2)} for s in (0, 1, 2, 3, 4, 6, 8) for _ in range(5)]
-    try:
-        tab = RE.fit_evidence_table(CFG, inc)
-    except KeyError:
-        pytest.xfail("src/ids/p2/recommend_eval.fit_evidence_table still uses the pre-D7 features (owned by the simulator session)")
-    flat = [tab[i][1][1] for i in range(len(tab))]
+    inc = [{"features": feats(inc_S=s, inc_strong_pm=400, inc_valid=True), "label": int(s > 2)} for s in (0, 1, 2, 3, 4, 6, 8, 16) for _ in range(5)]
+    tab = RE.fit_evidence_table(CFG, inc)
+    flat = [tab[i][2][1] for i in range(len(tab))]
     assert all(b >= a for a, b in zip(flat, flat[1:])) and all(0 <= v <= 1000 for row in tab for cell in row for v in cell)

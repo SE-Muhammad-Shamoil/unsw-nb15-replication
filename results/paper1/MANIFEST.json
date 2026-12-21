@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-21T00:44:37+00:00",
+ "generated_utc": "2026-12-21T01:20:05+00:00",
  "files": [
   {
    "path": "FROZEN.json",
@@ -30,6 +30,20 @@
    "producer": null
   },
   {
+   "path": "confirm/models/A_s0_xgboost_multi-sqrt-tune6-fs=live.main.json",
+   "size": 11801620,
+   "mtime": 1797813992,
+   "sha256": "2fa455a6eecfe0cb01ec64800d22bb1240966771480dac937c646386ebbe85d3",
+   "producer": null
+  },
+  {
+   "path": "confirm/models/A_s0_xgboost_multi-sqrt-tune6-fs=live_core.main.json",
+   "size": 11749764,
+   "mtime": 1797814043,
+   "sha256": "336c4727859dceeecbe061b288d0afb11074a61787a1d1bba20949c1d05a01af",
+   "producer": null
+  },
+  {
    "path": "confirm/models/A_s0_xgboost_multi-sqrt-tune6-fs=s1_k12.main.json",
    "size": 9466135,
    "mtime": 1797813781,
@@ -48,6 +62,27 @@
    "size": 11261582,
    "mtime": 1797813859,
    "sha256": "2c23d414148432f825aad32545b4001403ce6d97468b06c1e4a7e38d274efe4f",
+   "producer": null
+  },
+  {
+   "path": "confirm/models/A_s0_xgboost_multi-sqrt-tune6-rk10d2.main.json",
+   "size": 12774917,
+   "mtime": 1797813881,
+   "sha256": "64e4695d4a1a80715f363c25dea6be0ae1563dd5301cc0dbe0f4269fcc9b40f2",
+   "producer": null
+  },
+  {
+   "path": "confirm/models/A_s0_xgboost_multi-sqrt-tune6-rk10d3.main.json",
+   "size": 12671348,
+   "mtime": 1797813907,
+   "sha256": "c50d5d83e8ce7a1acbad85667ad66eeb7250d295cd3e1364f4f5143b001f9bad",
+   "producer": null
+  },
+  {
+   "path": "confirm/models/A_s0_xgboost_multi-sqrt-tune6-rk10d4.main.json",
+   "size": 13209057,
+   "mtime": 1797813927,
+   "sha256": "3fec56490a22e1d48ac4979e98a7a4f4e198e5b77ed12ee202519b9ddd73acc7",
    "producer": null
   },
   {
@@ -72,6 +107,20 @@
    "producer": null
   },
   {
+   "path": "confirm/models/A_s1_xgboost_multi-sqrt-tune6-fs=live.main.json",
+   "size": 12011516,
+   "mtime": 1797814015,
+   "sha256": "4ebbbd50b821fc6ffdea88bdc23fc22b7377303326e61eed15090c528e0d0740",
+   "producer": null
+  },
+  {
+   "path": "confirm/models/A_s1_xgboost_multi-sqrt-tune6-fs=live_core.main.json",
+   "size": 12044425,
+   "mtime": 1797814063,
+   "sha256": "73f311e86283e8c051c708b34a3b31bbfa513fd9afbe6fe86a58eb88076d038a",
+   "producer": null
+  },
+  {
    "path": "confirm/models/A_s1_xgboost_multi-sqrt-tune6-fs=s1_k12.main.json",
    "size": 9608681,
    "mtime": 1797813784,
@@ -90,6 +139,27 @@
    "size": 10004101,
    "mtime": 1797813860,
    "sha256": "b7da2951453bee994885f3b5c1483f6281590b5d433819bc0bbeb802033431d9",
+   "producer": null
+  },
+  {
+   "path": "confirm/models/A_s1_xgboost_multi-sqrt-tune6-rk10d2.main.json",
+   "size": 11561103,
+   "mtime": 1797813883,
+   "sha256": "16400dd81e504ec775c1b70edd31513f35a6e67b3767273a2b5a3c842c1bcd85",
+   "producer": null
+  },
+  {
+   "path": "confirm/models/A_s1_xgboost_multi-sqrt-tune6-rk10d3.main.json",
+   "size": 12013072,
+   "mtime": 1797813905,
+   "sha256": "013fae6b11fecb9654ed980d5318c41f8b3a19b758119d4a5666374d77894f11",
+   "producer": null
+  },
+  {
+   "path": "confirm/models/A_s1_xgboost_multi-sqrt-tune6-rk10d4.main.json",
+   "size": 10765347,
+   "mtime": 1797813949,
+   "sha256": "74a02dd5bce720254cdd1a94ecd0e720f2bcc1b160bcd7bb110528a9fce69216",
    "producer": null
   },
   {
@@ -114,6 +184,20 @@
    "producer": null
   },
   {
+   "path": "confirm/models/A_s2_xgboost_multi-sqrt-tune6-fs=live.main.json",
+   "size": 12003573,
+   "mtime": 1797813974,
+   "sha256": "f3740bdbb83cfe2d92abec03bd03222ab307684f721125fdd1bc43a1fc70a97e",
+   "producer": null
+  },
+  {
+   "path": "confirm/models/A_s2_xgboost_multi-sqrt-tune6-fs=live_core.main.json",
+   "size": 11905049,
+   "mtime": 1797814027,
+   "sha256": "0d6d8e5c582281c13035d40aa237e58a6279a370b6c8c80d12f9dd5816d4e321",
+   "producer": null
+  },
+  {
    "path": "confirm/models/A_s2_xgboost_multi-sqrt-tune6-fs=s1_k12.main.json",
    "size": 9435595,
    "mtime": 1797813769,
@@ -135,11 +219,118 @@
    "producer": null
   },
   {
+   "path": "confirm/models/A_s2_xgboost_multi-sqrt-tune6-rk10d2.main.json",
+   "size": 12034938,
+   "mtime": 1797813878,
+   "sha256": "200bb0364e2c46d522e9befe4a450b43fd5d1df4b78d135a047ef573b018f0fa",
+   "producer": null
+  },
+  {
+   "path": "confirm/models/A_s2_xgboost_multi-sqrt-tune6-rk10d3.main.json",
+   "size": 13005111,
+   "mtime": 1797813898,
+   "sha256": "3210292fb50aab174b26998108b2ee272ad31654e869686266b3f60982bfd40e",
+   "producer": null
+  },
+  {
+   "path": "confirm/models/A_s2_xgboost_multi-sqrt-tune6-rk10d4.main.json",
+   "size": 12808861,
+   "mtime": 1797813916,
+   "sha256": "7a94284df1aa518005d242fc05297a6b43a60977c821cb428c21d88fa7ca295a",
+   "producer": null
+  },
+  {
    "path": "confirm/models/A_s2_xgboost_multi-sqrt-tune6.main.json",
    "size": 11540088,
    "mtime": 1797813387,
    "sha256": "1bca4e3abeaa4fac534603660caa8748c7b1335ee78b30109671bd0ae6c43c94",
    "producer": null
+  },
+  {
+   "path": "confirm/models/A_s3_xgboost_bin.main.json",
+   "size": 425897,
+   "mtime": 1797815919,
+   "sha256": "a5b4172127d561b11adf866e283c8507b66d3332da166ddb581b9f062db39525",
+   "producer": null
+  },
+  {
+   "path": "confirm/models/A_s4_xgboost_bin.main.json",
+   "size": 433370,
+   "mtime": 1797815954,
+   "sha256": "5598e27df4cecf0d109c1ba14933e2165ca0240435af0c36ffd8fd044b0e09f3",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s0_catboost_multi.json",
+   "size": 971,
+   "mtime": 1797816005,
+   "sha256": "f7d6a00cfcbdf8a94c4d92e37f70500ab77a8793ebdf49136e528f0a37133ca3",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s0_catboost_multi.npz",
+   "size": 5237401,
+   "mtime": 1797816003,
+   "sha256": "ac8d1364eb12c3878e62b8208dc8696636abd3c61c6d2d9f9ab54355d78f047c",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "8e3c288c9fdb92b7b78179124891aa467a9ff4ee",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s0_decision_tree_multi.json",
+   "size": 983,
+   "mtime": 1797814057,
+   "sha256": "415787bb89b42cad806963d4382ffe2f0aac7c9830c7db145879436490c227f6",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s0_decision_tree_multi.npz",
+   "size": 1438743,
+   "mtime": 1797814056,
+   "sha256": "4192e28aa06eeb17422bfefaa9f43fc7334eef91df33dd9419ea7ae8d4d541dc",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "7ff2bf3e1db382d6578caf6a05cd125f224297e4",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s0_gaussian_nb_multi.json",
+   "size": 977,
+   "mtime": 1797814069,
+   "sha256": "34f04e3cdd4d0860e712d7b8c2152d00fc9e3b153e16422a396568dcc4d7ae06",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s0_gaussian_nb_multi.npz",
+   "size": 1597315,
+   "mtime": 1797814067,
+   "sha256": "b17e0b762ecaaa7fdcc7f3a0d5fe82748276278e32cc2636c686079ddb7d37a9",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "7ff2bf3e1db382d6578caf6a05cd125f224297e4",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s0_mlp_multi.json",
+   "size": 965,
+   "mtime": 1797815482,
+   "sha256": "523d5ccc4943361c35589a97f95f20edd5b25046ad411cf1c76955d23c4c8609",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s0_mlp_multi.npz",
+   "size": 5463744,
+   "mtime": 1797815480,
+   "sha256": "201291e1a55060632998337e63629e8c0d631fde97ca639e5e574c68975e478b",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "69966e360988b395786d37ce504a02105d4f2e0c",
+    "dirty": true
+   }
   },
   {
    "path": "confirm/preds/A_s0_xgboost_bin-fs=s1_k12.json",
@@ -174,6 +365,42 @@
    "producer": {
     "script": "scripts/p1_fit.py",
     "commit": "613677e88cacb63bdff1b618e9a842676deb58ee",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s0_xgboost_multi-sqrt-tune6-fs=live.json",
+   "size": 1009,
+   "mtime": 1797813992,
+   "sha256": "05ee8df570caafa3c4b8bdd3394045bf2259a2413079f5066e0b3fc6874a0fda",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s0_xgboost_multi-sqrt-tune6-fs=live.npz",
+   "size": 5129735,
+   "mtime": 1797813992,
+   "sha256": "386f95a1d882c00b991ebd0ec373178db8ffb7d29ca6e9d7651817c10b98416b",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "7ff2bf3e1db382d6578caf6a05cd125f224297e4",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s0_xgboost_multi-sqrt-tune6-fs=live_core.json",
+   "size": 1020,
+   "mtime": 1797814043,
+   "sha256": "139cd5f5bfafad04b64f75abc623d5c633d4ad878ea60c03fda65a76c41dc8d8",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s0_xgboost_multi-sqrt-tune6-fs=live_core.npz",
+   "size": 5075717,
+   "mtime": 1797814043,
+   "sha256": "ade1ffcbd8cac228ec112b0553758ba991aec28a7c6e9122b846c11ac96b9c60",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "7ff2bf3e1db382d6578caf6a05cd125f224297e4",
     "dirty": true
    }
   },
@@ -232,6 +459,60 @@
    }
   },
   {
+   "path": "confirm/preds/A_s0_xgboost_multi-sqrt-tune6-rk10d2.json",
+   "size": 1008,
+   "mtime": 1797813881,
+   "sha256": "311c38209f7ffd387297b0e0509351726b53eb80ba54bb5656bb4cc94b425d74",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s0_xgboost_multi-sqrt-tune6-rk10d2.npz",
+   "size": 4917297,
+   "mtime": 1797813881,
+   "sha256": "f2fe30a178cda167d19cea1a3511b00b3b224f1bc002d83466cdf87add49673d",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "7718b6f6273aaa83c2ea5e02454503fedbac27a4",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s0_xgboost_multi-sqrt-tune6-rk10d3.json",
+   "size": 1008,
+   "mtime": 1797813908,
+   "sha256": "520499e509de9a5e52527f6de474f982a7eaf0a8d603b353a088023fb28ed0e9",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s0_xgboost_multi-sqrt-tune6-rk10d3.npz",
+   "size": 4618887,
+   "mtime": 1797813908,
+   "sha256": "ea852dfbcd22f973ebac119428a5e9f060ae78a380b1cc08d96b19e761ab8a1b",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "592b590b399e6229a62c0d086058f532409d3ae1",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s0_xgboost_multi-sqrt-tune6-rk10d4.json",
+   "size": 1007,
+   "mtime": 1797813927,
+   "sha256": "7a37c02a9fda041b0bb6ed9d7c9c353c8944ff3a0aed3ec6f760a268e4031966",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s0_xgboost_multi-sqrt-tune6-rk10d4.npz",
+   "size": 4970795,
+   "mtime": 1797813927,
+   "sha256": "69ebf40ebe3d2f81435edad97e773ff2c237c158f2150dc5595e21825be76778",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "f3d9560df14f14d4fa35a9c607b7347368139e6e",
+    "dirty": false
+   }
+  },
+  {
    "path": "confirm/preds/A_s0_xgboost_multi-sqrt-tune6.json",
    "size": 992,
    "mtime": 1797813386,
@@ -246,6 +527,78 @@
    "producer": {
     "script": "scripts/p1_fit.py",
     "commit": "7718b6f6273aaa83c2ea5e02454503fedbac27a4",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s1_catboost_multi.json",
+   "size": 971,
+   "mtime": 1797815903,
+   "sha256": "f70ed9bf88e3ec80dc3163afc46eb7a5aa5c4804832fe6bcb92eb9d29067c275",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s1_catboost_multi.npz",
+   "size": 5207925,
+   "mtime": 1797815901,
+   "sha256": "0d103c14a0ef09f46559fbb95c936be059cc521b066dda7ea5a797b8700e53ff",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "8e3c288c9fdb92b7b78179124891aa467a9ff4ee",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s1_decision_tree_multi.json",
+   "size": 984,
+   "mtime": 1797814096,
+   "sha256": "b01339e63307556fda398866bce8a0a59c0c85b4bef487b8075155171855c1ed",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s1_decision_tree_multi.npz",
+   "size": 1435712,
+   "mtime": 1797814091,
+   "sha256": "3c46fbf21c5904c25ff9185951a3a1468cfc6759847f30a36900d3d75156e7b1",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "7ff2bf3e1db382d6578caf6a05cd125f224297e4",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s1_gaussian_nb_multi.json",
+   "size": 979,
+   "mtime": 1797814145,
+   "sha256": "3ed534beb9ce623f73eb914577e86cb29e8a290fe8f0cdb663302beb54ec135a",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s1_gaussian_nb_multi.npz",
+   "size": 1626802,
+   "mtime": 1797814140,
+   "sha256": "1a517c7fd8e1f6a9c2f6ddf2c199dbd1126b22e6870d622505e98e30c208fa62",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "7ff2bf3e1db382d6578caf6a05cd125f224297e4",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s1_mlp_multi.json",
+   "size": 965,
+   "mtime": 1797815329,
+   "sha256": "820bb8b01463ec75bb2dced80f879f7f41945a467b1c5f0bb74e200b713a1d37",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s1_mlp_multi.npz",
+   "size": 5442930,
+   "mtime": 1797815326,
+   "sha256": "118dec681dc8741d6ef52254bff5a01c0a09e011eba2094065d30311f1232e15",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "fec4b0099b636f1942f2ab9e154f58b6b420be2d",
     "dirty": true
    }
   },
@@ -282,6 +635,42 @@
    "producer": {
     "script": "scripts/p1_fit.py",
     "commit": "613677e88cacb63bdff1b618e9a842676deb58ee",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s1_xgboost_multi-sqrt-tune6-fs=live.json",
+   "size": 1008,
+   "mtime": 1797814015,
+   "sha256": "c9a555308d4c34b7a7a89623c926ec8b709957926b865f6634283628a266b423",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s1_xgboost_multi-sqrt-tune6-fs=live.npz",
+   "size": 5135544,
+   "mtime": 1797814015,
+   "sha256": "09ffd6e4210dfb08af988532fec55745b98090761b6eef7ad8fb32b00f6e944c",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "7ff2bf3e1db382d6578caf6a05cd125f224297e4",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s1_xgboost_multi-sqrt-tune6-fs=live_core.json",
+   "size": 1018,
+   "mtime": 1797814063,
+   "sha256": "459cbf49c35b20c597cd635336dad24df133d2a729a41d69ea0675a93a50ebce",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s1_xgboost_multi-sqrt-tune6-fs=live_core.npz",
+   "size": 5071266,
+   "mtime": 1797814063,
+   "sha256": "0e1b1cbd83ffb74495a53ee985c34e542cc9dda5a4ccea797ea7e28306a2e7f0",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "7ff2bf3e1db382d6578caf6a05cd125f224297e4",
     "dirty": true
    }
   },
@@ -340,6 +729,60 @@
    }
   },
   {
+   "path": "confirm/preds/A_s1_xgboost_multi-sqrt-tune6-rk10d2.json",
+   "size": 1006,
+   "mtime": 1797813883,
+   "sha256": "9f9e9b509c53875a3203e66f683ed49630582eef1ad1272e26706baf5617faea",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s1_xgboost_multi-sqrt-tune6-rk10d2.npz",
+   "size": 4471440,
+   "mtime": 1797813883,
+   "sha256": "b01df92ea825b2f1d04fd6c1c71a81d27c961efa8b34931d58feaf280c46c39b",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "7718b6f6273aaa83c2ea5e02454503fedbac27a4",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s1_xgboost_multi-sqrt-tune6-rk10d3.json",
+   "size": 1005,
+   "mtime": 1797813905,
+   "sha256": "7dd508e64ec37922f64fb8a6957e7800898524cef5a5796611268e3050d97cd5",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s1_xgboost_multi-sqrt-tune6-rk10d3.npz",
+   "size": 4595592,
+   "mtime": 1797813905,
+   "sha256": "312c3259a882d14d473922b7a5b8209c1feb1a56df38f51400b88caebde00f2c",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "592b590b399e6229a62c0d086058f532409d3ae1",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s1_xgboost_multi-sqrt-tune6-rk10d4.json",
+   "size": 1007,
+   "mtime": 1797813950,
+   "sha256": "2ccd23f044e728631998b88bc6f8a7bd411dcd7bb8617d7a8e1dc0491230d6a8",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s1_xgboost_multi-sqrt-tune6-rk10d4.npz",
+   "size": 4243278,
+   "mtime": 1797813949,
+   "sha256": "79ba09cab047aaa8e6576f28a1fb39ad3eaa5a15aaae637ac74433b743d24dd1",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "f3d9560df14f14d4fa35a9c607b7347368139e6e",
+    "dirty": true
+   }
+  },
+  {
    "path": "confirm/preds/A_s1_xgboost_multi-sqrt-tune6.json",
    "size": 991,
    "mtime": 1797813385,
@@ -354,6 +797,74 @@
    "producer": {
     "script": "scripts/p1_fit.py",
     "commit": "7718b6f6273aaa83c2ea5e02454503fedbac27a4",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s2_catboost_multi.json",
+   "size": 970,
+   "mtime": 1797815937,
+   "sha256": "18a531846b8e6af4883f3204ab9caf99f10170ecac4e3eb50733dc0af1285f18",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s2_catboost_multi.npz",
+   "size": 5225966,
+   "mtime": 1797815935,
+   "sha256": "0a630f371c133f83223e2b1996a6b33a6ae4524f54e224930b831412f906fffb",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "8e3c288c9fdb92b7b78179124891aa467a9ff4ee",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s2_decision_tree_multi.json",
+   "size": 982,
+   "mtime": 1797814043,
+   "sha256": "bd83358ba53684e8c48ec1fc48be27fe9a350d742be5ff43aae65b2d92004b67",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s2_decision_tree_multi.npz",
+   "size": 1435402,
+   "mtime": 1797814042,
+   "sha256": "9f04e34398b45447b77e2793bf528e23d1a5776fd1518f04cc8766844b379c67",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s2_gaussian_nb_multi.json",
+   "size": 980,
+   "mtime": 1797814055,
+   "sha256": "72b4aaeda452cffd20484a07a33cc004c497087f461938938a2b57f8526bdd82",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s2_gaussian_nb_multi.npz",
+   "size": 1611135,
+   "mtime": 1797814054,
+   "sha256": "1f7d1e08f2de03910a22bced3672ae177dbdb0aca66ef7ccd3092276035b2262",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "7ff2bf3e1db382d6578caf6a05cd125f224297e4",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s2_mlp_multi.json",
+   "size": 962,
+   "mtime": 1797815387,
+   "sha256": "f259af2882348d8f75d0bc043eb508381efec5bc63779ee65ede244259080c7e",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s2_mlp_multi.npz",
+   "size": 5454052,
+   "mtime": 1797815385,
+   "sha256": "d02bc1dd0ec63a271e8987b4dabf1bca17a0ce232b1a69aa7bbef0bc6e19998f",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "69966e360988b395786d37ce504a02105d4f2e0c",
     "dirty": true
    }
   },
@@ -390,6 +901,42 @@
    "producer": {
     "script": "scripts/p1_fit.py",
     "commit": "613677e88cacb63bdff1b618e9a842676deb58ee",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s2_xgboost_multi-sqrt-tune6-fs=live.json",
+   "size": 1005,
+   "mtime": 1797813975,
+   "sha256": "c8b50d9e21c07373bb577d4f14754779c41dfa57891c0c56b257bb63a428df43",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s2_xgboost_multi-sqrt-tune6-fs=live.npz",
+   "size": 5147693,
+   "mtime": 1797813975,
+   "sha256": "3c2ffa483ce16d86589a3d3504763d9710af19973f69c124a309199e08a5a886",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "f3d9560df14f14d4fa35a9c607b7347368139e6e",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s2_xgboost_multi-sqrt-tune6-fs=live_core.json",
+   "size": 1016,
+   "mtime": 1797814027,
+   "sha256": "e3eb6a634c0a0143573a04c38747ce78ebc3c13537968b2cf1523006cf185063",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s2_xgboost_multi-sqrt-tune6-fs=live_core.npz",
+   "size": 5072800,
+   "mtime": 1797814027,
+   "sha256": "88cc52e4b844faae3d3edfadb3729ccef4647c54d207827a4e3827c077384c6a",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "7ff2bf3e1db382d6578caf6a05cd125f224297e4",
     "dirty": true
    }
   },
@@ -448,6 +995,60 @@
    }
   },
   {
+   "path": "confirm/preds/A_s2_xgboost_multi-sqrt-tune6-rk10d2.json",
+   "size": 1004,
+   "mtime": 1797813878,
+   "sha256": "716e745f32fab485169ec6b0ff02e3dea682006fbf04b0f59358aff5c8fcb83f",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s2_xgboost_multi-sqrt-tune6-rk10d2.npz",
+   "size": 4258359,
+   "mtime": 1797813878,
+   "sha256": "2df4f862d058a02e63043e6241b5132794ddd6b458b83621df9a05910e37d03f",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "7718b6f6273aaa83c2ea5e02454503fedbac27a4",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s2_xgboost_multi-sqrt-tune6-rk10d3.json",
+   "size": 1005,
+   "mtime": 1797813898,
+   "sha256": "1ba4201fd65d7f47ebb6b56b6583ec09b46abfe6bb54f6fe44848cbf7b353bef",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s2_xgboost_multi-sqrt-tune6-rk10d3.npz",
+   "size": 4733093,
+   "mtime": 1797813898,
+   "sha256": "246a3fc50e3b485e45c45c77efe1ce403461ce169f79408f02e7d7bc0fbfb23e",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "9f02698ff669be57f8f5b593f612e2e2f6584446",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s2_xgboost_multi-sqrt-tune6-rk10d4.json",
+   "size": 1005,
+   "mtime": 1797813917,
+   "sha256": "f1bf29d04afa341ea477d9a3ea5c046c8d912b45e8d63dbf94bcf48616b39cbb",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s2_xgboost_multi-sqrt-tune6-rk10d4.npz",
+   "size": 4481675,
+   "mtime": 1797813917,
+   "sha256": "de35c822f62e079383a10a863d372cf396b5254d0968f07f9a6a57b6c5a1ef8c",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "592b590b399e6229a62c0d086058f532409d3ae1",
+    "dirty": true
+   }
+  },
+  {
    "path": "confirm/preds/A_s2_xgboost_multi-sqrt-tune6.json",
    "size": 990,
    "mtime": 1797813388,
@@ -462,6 +1063,42 @@
    "producer": {
     "script": "scripts/p1_fit.py",
     "commit": "7718b6f6273aaa83c2ea5e02454503fedbac27a4",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s3_xgboost_bin.json",
+   "size": 964,
+   "mtime": 1797815921,
+   "sha256": "1ea081fedd1fe711fc1617230603c1f0e3c769fa3917a81f169f79d076fe44d2",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s3_xgboost_bin.npz",
+   "size": 2003484,
+   "mtime": 1797815919,
+   "sha256": "7e8c497afcddf47a32070d35b773f49dc8f976e26b2ead9241fcd03200243d4f",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "8e3c288c9fdb92b7b78179124891aa467a9ff4ee",
+    "dirty": true
+   }
+  },
+  {
+   "path": "confirm/preds/A_s4_xgboost_bin.json",
+   "size": 965,
+   "mtime": 1797815955,
+   "sha256": "8c7273b8497579a050e7b6486dac3ed0ffd41be699c0ce11fa53c45b467705e2",
+   "producer": null
+  },
+  {
+   "path": "confirm/preds/A_s4_xgboost_bin.npz",
+   "size": 1996230,
+   "mtime": 1797815954,
+   "sha256": "261132c7cc8a63f8d98b4aae039df88261b5860e096b2795a387ed41ee122388",
+   "producer": {
+    "script": "scripts/p1_fit.py",
+    "commit": "8e3c288c9fdb92b7b78179124891aa467a9ff4ee",
     "dirty": true
    }
   },
@@ -5934,6 +6571,90 @@
    "producer": null
   },
   {
+   "path": "figures/fig_confusion.pdf",
+   "size": 27750,
+   "mtime": 1797815850,
+   "sha256": "f3c9b30e551fe6f1d50e3b182d7fbeeacac389a00a6c844f7db74af7fdb41b6b",
+   "producer": null
+  },
+  {
+   "path": "figures/fig_confusion.png",
+   "size": 130946,
+   "mtime": 1797815850,
+   "sha256": "37ac74a08dc7863ae0c5025effe09b2212fa177d1d880d735cb46ce3af3aa117",
+   "producer": null
+  },
+  {
+   "path": "figures/fig_fpr_shift.pdf",
+   "size": 15826,
+   "mtime": 1797815851,
+   "sha256": "4e5b30a2caa9c1a9c637c64566c7339c582f47210c590b20de32d3c9cc5f4da7",
+   "producer": null
+  },
+  {
+   "path": "figures/fig_fpr_shift.png",
+   "size": 60346,
+   "mtime": 1797815851,
+   "sha256": "15df0c682244b802b911454b2f7b068dc1820ed33b6390f0628136aeaf7618e6",
+   "producer": null
+  },
+  {
+   "path": "figures/fig_learning_curve.pdf",
+   "size": 17492,
+   "mtime": 1797815851,
+   "sha256": "630c8d9a82cdb8f5dbf35f32b3a4c0aa72696eea398ede8eb0d4182e3b103f9b",
+   "producer": null
+  },
+  {
+   "path": "figures/fig_learning_curve.png",
+   "size": 142122,
+   "mtime": 1797815851,
+   "sha256": "8cf1a8ea8d26c7934586cc55dee25d8414f330605826356826ec480d98951844",
+   "producer": null
+  },
+  {
+   "path": "figures/fig_per_class_recall.pdf",
+   "size": 18045,
+   "mtime": 1797815849,
+   "sha256": "4e49a44ec1e17b4570a3b873ef13e4c10d81322ad912b7c833a839cc88fd299c",
+   "producer": null
+  },
+  {
+   "path": "figures/fig_per_class_recall.png",
+   "size": 78426,
+   "mtime": 1797815849,
+   "sha256": "d6374a7914bb5ac75a48fa839590acf0cc4cc59e3e84b91d54f56eedad8373a1",
+   "producer": null
+  },
+  {
+   "path": "figures/fig_reliability.pdf",
+   "size": 18521,
+   "mtime": 1797815847,
+   "sha256": "f251068ba85a65c6d6a50206e479e8a5676b84adfd433c065eaf3b22532f791f",
+   "producer": null
+  },
+  {
+   "path": "figures/fig_reliability.png",
+   "size": 113186,
+   "mtime": 1797815847,
+   "sha256": "8ac6511df711941a34404d0a3737466548a8d006e541858502222f3fef163e97",
+   "producer": null
+  },
+  {
+   "path": "figures/fig_risk_coverage.pdf",
+   "size": 17620,
+   "mtime": 1797815848,
+   "sha256": "3c947c9980adf26dcc5e6a6b3f9b229c88a8d40aed500d298eb888b3048b5fa8",
+   "producer": null
+  },
+  {
+   "path": "figures/fig_risk_coverage.png",
+   "size": 113361,
+   "mtime": 1797815848,
+   "sha256": "3095ae8e341c17083dbafaba84d17c3b6b8da9a79488b288a673f7d22c2831f1",
+   "producer": null
+  },
+  {
    "path": "lc/models/A_s100_xgboost_multi_f0.05.main.json",
    "size": 2168442,
    "mtime": 1797792468,
@@ -7169,45 +7890,80 @@
    "producer": null
   },
   {
+   "path": "tables/dev_h_verdicts.csv",
+   "size": 2446,
+   "mtime": 1797815193,
+   "sha256": "01320c0dd30adb84518330fd8ee25540c00afd15219e553a3206c48d39facb2c",
+   "producer": null
+  },
+  {
    "path": "tables/dev_holm_family.csv",
-   "size": 1631,
-   "mtime": 1797813633,
-   "sha256": "74963c325bf85a1063c8d5c97e5a4c5e3707a1c4486ff5d464634ccd7d069ef7",
+   "size": 1723,
+   "mtime": 1797814735,
+   "sha256": "b5a260e0a970b7f64145ee64aa0be0a5948fdbfd2a99e87461a7f9c52ad9f423",
    "producer": null
   },
   {
    "path": "tables/dev_ladder_per_seed.csv",
    "size": 23987,
-   "mtime": 1797813633,
+   "mtime": 1797814734,
    "sha256": "112795488cd91c42cf68efb7e4634be551e93a92e6e4b580fce3e91d58b133e5",
    "producer": null
   },
   {
    "path": "tables/dev_ladder_summary.csv",
    "size": 21222,
-   "mtime": 1797813633,
+   "mtime": 1797814735,
    "sha256": "e231090c029bb1a546a4867b47ac6a68e191840f60f5db55613ad4ffa2581ad2",
    "producer": null
   },
   {
    "path": "tables/dev_models_10class.csv",
    "size": 1946,
-   "mtime": 1797813633,
+   "mtime": 1797814735,
    "sha256": "b720188a92f2dc2ea382c6e95cfb83faf1ca16f5985225ab2f5c65aa5010ec22",
    "producer": null
   },
   {
    "path": "tables/dev_per_class.csv",
    "size": 3911,
-   "mtime": 1797813633,
+   "mtime": 1797814735,
    "sha256": "75b3d59bdb362a6d9c906d68e9685661c8a9ece3110b520ea3005543a2a60c74",
    "producer": null
   },
   {
    "path": "tables/dev_random_k.csv",
    "size": 839,
-   "mtime": 1797813633,
+   "mtime": 1797814735,
    "sha256": "b7479a5f02069f9b59b2a0bbabeed7cfe27450f5e32a490a7efc2034d9c458f8",
+   "producer": null
+  },
+  {
+   "path": "tables/dev_site_calibration_points.csv",
+   "size": 1345,
+   "mtime": 1797815996,
+   "sha256": "fdd62f2754ecc3cbca306fc99c3ffff44c85e0a634d6798ac0e18c0372ed88d9",
+   "producer": null
+  },
+  {
+   "path": "tables/dev_site_coverage.csv",
+   "size": 1254,
+   "mtime": 1797815996,
+   "sha256": "cdadbd979da687db59c6ea48bed3ec4dfc74369a8feaf6a4d7e9dcafda0623b0",
+   "producer": null
+  },
+  {
+   "path": "tables/dev_top10_features.csv",
+   "size": 662,
+   "mtime": 1797814877,
+   "sha256": "4d629faf7c2d029b1691ebd426868f1bc21944c42ad2b2753e52fada35f73579",
+   "producer": null
+  },
+  {
+   "path": "tables/dev_top10_features.tex",
+   "size": 734,
+   "mtime": 1797814877,
+   "sha256": "d195cf7110e898da51b008a784a66f082e0ec0cd96c78de99da378ad88d1c93f",
    "producer": null
   },
   {

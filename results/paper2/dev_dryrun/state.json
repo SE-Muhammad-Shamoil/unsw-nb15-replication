@@ -1,0 +1,192 @@
+{
+ "i1": {
+  "structure": "S5",
+  "structure_feasible": false,
+  "params": {
+   "l3a.strong_min": 4,
+   "l3a.ratio_pct": 60,
+   "windows.short_ms": 60000,
+   "l2a.score_min": 4,
+   "l2a.ratio_pct": 30,
+   "l2b.dst_min": 5
+  },
+  "overrides": {
+   "l3a": {
+    "strong_min": 4,
+    "ratio_pct": 60
+   },
+   "windows": {
+    "short_ms": 60000
+   },
+   "l2a": {
+    "score_min": 4,
+    "ratio_pct": 30
+   },
+   "l2b": {
+    "dst_min": 5
+   }
+  },
+  "b3": [
+   10,
+   60
+  ],
+  "n_configs": 4,
+  "dev_check": {
+   "bhbr_max_BG_NZ": 0.125,
+   "bfl_max_BG_NZ": 0.2695709862892525,
+   "containment_B30": 1.0,
+   "cost_l10_mean": 857.9321666666667,
+   "feasible": false
+  },
+  "streams": 1,
+  "seeds": [
+   100
+  ]
+ },
+ "decisions": {
+  "1": "## Iteration 1: policy structure and parameters\n\nRule: smallest S_k with BHBr <= 2.5% and BFL <= 5% on BG and NZ and containment >= 95% on B30 (D4); parameters = lowest mean scalar cost (lambda = 10) among configurations satisfying the three constraints; else lowest BHBr then BFL with containment >= 90%.\n\n- S0: infeasible (BHBr 0.975, BFL 0.806, containment B30 1.000)\n- S1: infeasible (BHBr 0.550, BFL 0.485, containment B30 1.000)\n- S2: infeasible (BHBr 0.300, BFL 0.371, containment B30 1.000)\n- S3: infeasible (BHBr 0.300, BFL 0.377, containment B30 1.000)\n- S4: infeasible (BHBr 0.300, BFL 0.407, containment B30 1.000)\n- S5: infeasible (BHBr 0.175, BFL 0.266, containment B30 1.000)\n\n**Frozen structure: S5** (NO structure met the constraints: shortfall reported, full structure used)\n\n**Frozen parameters** (4 configurations evaluated): `{\"l3a.strong_min\": 4, \"l3a.ratio_pct\": 60, \"windows.short_ms\": 60000, \"l2a.score_min\": 4, \"l2a.ratio_pct\": 30, \"l2b.dst_min\": 5}`; dev check: {\"bhbr_max_BG_NZ\": 0.125, \"bfl_max_BG_NZ\": 0.2695709862892525, \"containment_B30\": 1.0, \"cost_l10_mean\": 857.9321666666667, \"feasible\": false}\n\n**B3 tuned**: maxretry 10, findtime 60 s (same rule). B2 at Paper 1's tau_R95. B5 bandit: not run.\n\nStreams per cell: 1; seeds [100]; wall 568 s.",
+  "2": "## Iteration 2: detector uncertainty and type\n\nRule: include a component if its paired development difference is favourable by >= delta/2 on BHBr (1.25 points) or leakage (5 points) with no unfavourable difference > delta/2 on the other axis; otherwise drop it (simplest wins). Band variant = lowest mean scalar cost.\n\n- calibration: included (d BHBr -0.0687, d leakage +0.0000)\n- criticality: dropped (d BHBr +0.0063, d leakage +0.0000)\n- band variant: **D2** (costs {\"D2\": 857.9, \"D3_weak_ignored\": 861.1, \"D3_weak_as_strong\": 931.1})\n- type guard: not implemented in the engine (reported as a null component).\n",
+  "3": "## Iteration 3: attacks on the prevention system\n\nMeasurement only; the one allowed change is the breaker budget, applied only if concurrency exceeds the stated bound (here: bound holds, budget unchanged).\n\n- I9 on SP streams: {\"n\": 6, \"passed\": 6, \"all_pass\": true, \"share\": 1.0, \"lo\": 0.5407418735600996, \"hi\": 1.0}\n- mean victims blocked per stream (B4, SP and SPV cells): 1.625\n- production max_auto_level recommended by the rule (2 if any spoof victim is blocked or I9 fails, else 3): **2** (evaluation and lab keep 3)\n- note: E1: skipped (ValueError: E1 needs an evasion pool (p_evade))\n",
+  "4": "## Iteration 4: recommendation quality\n\nEvidence table (D7 features) fitted on even development streams; freeze rule on odd streams: keep the recommender iff nDCG@3(ours) - nDCG@3(static) >= 0.05 and harmful top-1 <= 2%.\n\n- incidents: fit 412, evaluation 0\n- nDCG@3 gain vs static: +nan; harmful top-1 (ours): nan; ECE nan\n- **recommender quality claim: NOT KEPT: documented heuristic only, no quality claim**\n- stream-count rule: worst projected half-width at 20 scenario seeds 0.0000 (target 0.0125) -> **20 scenario seeds** by the rule\n"
+ },
+ "i2": {
+  "p_source": "cal",
+  "crit": false,
+  "band_arm": null,
+  "overrides": {
+   "l3a": {
+    "strong_min": 4,
+    "ratio_pct": 60
+   },
+   "windows": {
+    "short_ms": 60000
+   },
+   "l2a": {
+    "score_min": 4,
+    "ratio_pct": 30
+   },
+   "l2b": {
+    "dst_min": 5
+   },
+   "criticality": {}
+  }
+ },
+ "i3": {
+  "i9": {
+   "n": 6,
+   "passed": 6,
+   "all_pass": true,
+   "share": 1.0,
+   "lo": 0.5407418735600996,
+   "hi": 1.0
+  },
+  "breaker_budget_changed": false,
+  "breaker_ok": true,
+  "victims_blocked_B4_mean": 1.625,
+  "production_max_auto_level": 2,
+  "notes": [
+   "E1: skipped (ValueError: E1 needs an evasion pool (p_evade))"
+  ]
+ },
+ "i4": {
+  "table": [
+   [
+    [
+     2,
+     32
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     43,
+     32
+    ]
+   ],
+   [
+    [
+     2,
+     32
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     43,
+     32
+    ]
+   ],
+   [
+    [
+     2,
+     64
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     7,
+     27
+    ],
+    [
+     64,
+     513
+    ]
+   ],
+   [
+    [
+     4,
+     64
+    ],
+    [
+     2,
+     64
+    ],
+    [
+     7,
+     27
+    ],
+    [
+     226,
+     513
+    ]
+   ],
+   [
+    [
+     32,
+     64
+    ],
+    [
+     21,
+     64
+    ],
+    [
+     7,
+     27
+    ],
+    [
+     226,
+     955
+    ]
+   ]
+  ],
+  "recommender_claim": false,
+  "ndcg3_gain_vs_static": NaN,
+  "harmful_top1": NaN,
+  "ece": NaN,
+  "rule_scenario_seeds": 20,
+  "n_fit": 412,
+  "n_eval": 0
+ }
+}

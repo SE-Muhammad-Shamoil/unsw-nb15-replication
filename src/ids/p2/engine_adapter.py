@@ -33,7 +33,7 @@ def engine_generation(cfg: dict | None = None) -> str:
     return "v1" if "valid_min" in cfg["l3a"] else "v1.1"
 
 
-def arm_overrides(arm: str, cfg: dict | None = None) -> dict:
+def arm_overrides(arm: str, cfg: dict | None = None, band: tuple | None = None) -> dict:
     """Configuration overrides of an ablation arm. B4 = no overrides."""
     cfg = cfg or default_config()
     gen = engine_generation(cfg)
@@ -42,10 +42,11 @@ def arm_overrides(arm: str, cfg: dict | None = None) -> dict:
         return {}
     if arm == "A1":
         return {"l2a": {"ratio_pct": 0}, "l2b": {"ratio_pct": 0}, "l3a": {"ratio_pct": 0}, "l3b": {"ratio_pct": 0}}
+    lo, hi = band if band is not None else (cfg["band"]["t_lo"], cfg["band"]["t_hi"])     # the stream's own band when given (Paper 1's frozen band)
     if arm == "A2w":
-        return {"band": {"t_lo": cfg["band"]["t_hi"]}}                      # no weak grade: everything below t_hi is ignored
+        return {"band": {"t_lo": hi, "t_hi": hi}}                           # no weak grade: everything below t_hi is ignored
     if arm == "A2s":
-        return {"band": {"t_hi": cfg["band"]["t_lo"]}}                      # weak = strong: everything at or above t_lo is strong
+        return {"band": {"t_lo": lo, "t_hi": lo}}                           # weak = strong: everything at or above t_lo is strong
     if arm == "A3":                                                         # validation gate off
         if gen == "v1":
             return {"l3a": {"valid_min": 0}, "l3b": {"valid_min": 0}}
@@ -59,7 +60,7 @@ def arm_overrides(arm: str, cfg: dict | None = None) -> dict:
     if arm == "A7":
         return {"l2b": {"dst_min": BIG}, "l3b": {"strong_min": BIG}}
     if arm == "A6A7":
-        return {**arm_overrides("A6", cfg), **arm_overrides("A7", cfg)}
+        return {**arm_overrides("A6", cfg, band), **arm_overrides("A7", cfg, band)}
     if arm == "A9":
         return {"max_auto_level": 2}
     raise ValueError(f"unknown arm {arm}")
