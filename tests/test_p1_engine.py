@@ -160,8 +160,9 @@ def _load_engine():
     return m
 
 
-def test_engine_seed_rules_and_frozen_guard(tmp_path):
+def test_engine_seed_rules_and_frozen_guard(tmp_path, monkeypatch):
     eng = _load_engine()
+    monkeypatch.setattr(eng, "RESULTS", tmp_path)  # the real FROZEN.json exists now; test the refusal path in isolation
     with pytest.raises(SystemExit):  # confirmatory seeds are 0-9 only
         eng.main(["--stage", "confirm", "--protocol", "A", "--seed", "100", "--results-root", str(tmp_path)])
     with pytest.raises(SystemExit):  # dev seeds must not be confirmatory seeds

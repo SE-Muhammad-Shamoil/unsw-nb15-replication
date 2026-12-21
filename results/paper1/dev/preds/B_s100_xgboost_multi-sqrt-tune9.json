@@ -1,0 +1,49 @@
+{
+ "key": "B_s100_xgboost_multi-sqrt-tune9",
+ "stage": "dev",
+ "protocol": "B",
+ "seed": 100,
+ "model": "xgboost",
+ "variant": "multi-sqrt-tune9",
+ "frac": 1.0,
+ "inner": "random",
+ "sample": null,
+ "config_hash": "e5a9cac919cc687d",
+ "script": "scripts/p1_fit.py",
+ "commit": "c31e64bb842e0b1895f111c6e3618acfd5bbaa7e",
+ "dirty": true,
+ "versions": {
+  "python": "3.12.15",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.10.0",
+  "xgboost": "3.4.1",
+  "catboost": "1.2.10",
+  "imbalanced-learn": "0.14.2"
+ },
+ "fit_seconds": 40.98299646600208,
+ "wall_seconds": 41.53304634099186,
+ "peak_rss_mb": 1003.09375,
+ "n_jobs": 6,
+ "finished_utc": "2026-12-20T20:02:31+00:00",
+ "prep": {
+  "protocol": "B",
+  "n_raw": 257673,
+  "n_dedup": 154098,
+  "n_train": 107884,
+  "n_test": 46214,
+  "seed": 100,
+  "sample": null,
+  "fit_frac": 1.0,
+  "inner_kind": "random",
+  "n_fit": 64730,
+  "n_cal": 21576,
+  "n_val": 21578
+ },
+ "fit": {
+  "n_fit_rows": 64730,
+  "n_features_used": 188,
+  "task": "multi"
+ }
+}

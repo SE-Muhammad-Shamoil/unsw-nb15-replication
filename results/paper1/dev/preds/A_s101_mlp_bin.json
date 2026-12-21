@@ -1,0 +1,47 @@
+{
+ "key": "A_s101_mlp_bin",
+ "stage": "dev",
+ "protocol": "A",
+ "seed": 101,
+ "model": "mlp",
+ "variant": "bin",
+ "frac": 1.0,
+ "inner": "random",
+ "sample": null,
+ "config_hash": "f4d77a248762ce9c",
+ "script": "scripts/p1_fit.py",
+ "commit": "0330e4185ce4c189db8ffaa6278597b158ff6bd1",
+ "dirty": false,
+ "versions": {
+  "python": "3.12.15",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.10.0",
+  "xgboost": "3.4.1",
+  "catboost": "1.2.10",
+  "imbalanced-learn": "0.14.2"
+ },
+ "fit_seconds": 26.07578865501273,
+ "wall_seconds": 26.3421548139886,
+ "peak_rss_mb": 1890.48828125,
+ "n_jobs": 6,
+ "finished_utc": "2026-12-20T19:03:19+00:00",
+ "prep": {
+  "protocol": "A",
+  "n_train": 175341,
+  "n_test": 82332,
+  "seed": 101,
+  "sample": null,
+  "fit_frac": 1.0,
+  "inner_kind": "random",
+  "n_fit": 105214,
+  "n_cal": 35067,
+  "n_val": 35060
+ },
+ "fit": {
+  "n_fit_rows": 105214,
+  "n_features_used": 191,
+  "task": "bin"
+ }
+}

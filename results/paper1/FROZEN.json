@@ -1,0 +1,127 @@
+{
+ "created_utc": "2026-12-21T00:34:40+00:00",
+ "design_sha256": "c58da5df7eea3c983d6ef652f9f014d42967ad1356b93a0e90db10d08890df4d",
+ "git_commit": "613677e88cacb63bdff1b618e9a842676deb58ee",
+ "git_note": "HEAD at freeze time; src/ and scripts/ contain uncommitted Paper 1 changes (analysis scripts, ids/export.py, FEATURE_SETS)",
+ "seeds": {
+  "dev": [
+   100,
+   101,
+   102
+  ],
+  "confirm": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ]
+ },
+ "protocols": [
+  "A",
+  "B"
+ ],
+ "backbone": {
+  "model": "xgboost",
+  "variant": "multi-sqrt-tune6",
+  "tune_index": 6,
+  "params": {
+   "max_depth": 7,
+   "learning_rate": 0.17266740635527203,
+   "n_estimators": 200,
+   "subsample": 0.9756811905027786,
+   "colsample_bytree": 0.6176322356779895,
+   "min_child_weight": 1,
+   "reg_lambda": 8.501650078342712
+  },
+  "task": "flat 10-class, P(attack)=1-P(Normal)"
+ },
+ "imbalance": {
+  "rule": "sqrt_inverse_frequency_class_weights"
+ },
+ "calibrator": {
+  "name": "dirichlet",
+  "fit_on": "CAL",
+  "C": 1.0
+ },
+ "threshold_rule": {
+  "name": "R95",
+  "recall": 0.95,
+  "fit_on": "VAL",
+  "scale": "calibrated P(attack)"
+ },
+ "band": {
+  "primary": "M",
+  "margin": {
+   "max_fnr": 0.03,
+   "max_fpr": 0.07,
+   "min_coverage": 0.05,
+   "n_candidates": 400
+  },
+  "conformal": {
+   "alphas": [
+    0.01,
+    0.05,
+    0.1
+   ],
+   "type": "mondrian_LAC",
+   "role": "secondary, reported"
+  },
+  "dev_gate_passed": false
+ },
+ "tau_type": {
+  "rule": "smallest tau, VAL, type accuracy among true attacks >= target on conditional top-type probability",
+  "target_accuracy": 0.9,
+  "dev_mean": {
+   "A": 0.4658,
+   "B": 0.5172
+  }
+ },
+ "tau_type_param": "tau_type",
+ "feature_set": {
+  "name": "s1_k12",
+  "rule_outcome": "S1",
+  "k": 12,
+  "features": [
+   "sttl",
+   "smean",
+   "sbytes",
+   "proto",
+   "service",
+   "ct_srv_dst",
+   "ct_dst_src_ltm",
+   "dbytes",
+   "ct_src_dport_ltm",
+   "synack"
+  ]
+ },
+ "arms": {
+  "S1": "s1_k12",
+  "S2": "s2_k12",
+  "S4": "s4_k12",
+  "krand": 10,
+  "n_random_draws_confirm": 5
+ },
+ "arm_L": {
+  "ship": "live_core",
+  "sets": [
+   "live",
+   "live_core"
+  ],
+  "note": "Addendum L rule: live_core unless live beats it by >=1pp on VAL AND fidelity gate V1 passes; V1 not available, so live_core"
+ },
+ "stress_test": {
+  "feature": "sttl",
+  "grid": [
+   31,
+   62,
+   254
+  ]
+ },
+ "hypotheses_dev_status": "see results/paper1/decisions.md"
+}

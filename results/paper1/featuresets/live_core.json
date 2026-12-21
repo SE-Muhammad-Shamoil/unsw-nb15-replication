@@ -1,0 +1,1 @@
+["dur", "proto", "state", "spkts", "dpkts", "sbytes", "dbytes", "rate", "sinpkt", "dinpkt", "tcprtt", "synack", "ackdat", "smean", "dmean", "ct_dst_ltm", "ct_src_dport_ltm", "ct_dst_sport_ltm", "ct_dst_src_ltm", "ct_src_ltm", "is_sm_ips_ports"]

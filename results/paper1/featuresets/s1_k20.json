@@ -1,0 +1,1 @@
+["sttl", "smean", "sbytes", "proto", "service", "ct_srv_dst", "ct_dst_src_ltm", "dbytes", "sloss", "sload", "ct_src_dport_ltm", "synack", "ct_state_ttl", "stcpb", "ct_dst_sport_ltm", "ct_dst_ltm", "ct_src_ltm", "dur", "djit", "response_body_len"]

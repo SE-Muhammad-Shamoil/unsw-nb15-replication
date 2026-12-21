@@ -1,0 +1,49 @@
+{
+ "key": "B_s100_gaussian_nb_bin",
+ "stage": "dev",
+ "protocol": "B",
+ "seed": 100,
+ "model": "gaussian_nb",
+ "variant": "bin",
+ "frac": 1.0,
+ "inner": "random",
+ "sample": null,
+ "config_hash": "e75fd2c99b280646",
+ "script": "scripts/p1_fit.py",
+ "commit": "0330e4185ce4c189db8ffaa6278597b158ff6bd1",
+ "dirty": false,
+ "versions": {
+  "python": "3.12.15",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.10.0",
+  "xgboost": "3.4.1",
+  "catboost": "1.2.10",
+  "imbalanced-learn": "0.14.2"
+ },
+ "fit_seconds": 0.15001214800577145,
+ "wall_seconds": 0.2524531060043955,
+ "peak_rss_mb": 2033.00390625,
+ "n_jobs": 6,
+ "finished_utc": "2026-12-20T19:09:46+00:00",
+ "prep": {
+  "protocol": "B",
+  "n_raw": 257673,
+  "n_dedup": 154098,
+  "n_train": 107884,
+  "n_test": 46214,
+  "seed": 100,
+  "sample": null,
+  "fit_frac": 1.0,
+  "inner_kind": "random",
+  "n_fit": 64730,
+  "n_cal": 21576,
+  "n_val": 21578
+ },
+ "fit": {
+  "n_fit_rows": 64730,
+  "n_features_used": 188,
+  "task": "bin"
+ }
+}

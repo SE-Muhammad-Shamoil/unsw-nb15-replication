@@ -163,3 +163,11 @@ def make_split(protocol: str, seed: int, test_size: float = 0.3) -> Split:
         names,
         info,
     )
+
+
+# Addendum L (docs/design_paper1.md): feature sets for Arm L, exact lists of 03_live_capture_DECISION.md section 1.2
+LIVE_CORE_FEATURES = ["dur", "proto", "state", "spkts", "dpkts", "sbytes", "dbytes", "rate", "sinpkt", "dinpkt", "tcprtt",
+                      "synack", "ackdat", "smean", "dmean", "ct_dst_ltm", "ct_src_dport_ltm", "ct_dst_sport_ltm",
+                      "ct_dst_src_ltm", "ct_src_ltm", "is_sm_ips_ports"]
+LIVE_FEATURES = LIVE_CORE_FEATURES + ["sload", "dload", "sloss", "dloss", "sjit", "djit"]
+FEATURE_SETS = {"live": LIVE_FEATURES, "live_core": LIVE_CORE_FEATURES}
