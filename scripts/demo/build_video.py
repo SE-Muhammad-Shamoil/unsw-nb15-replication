@@ -208,7 +208,7 @@ def main() -> None:
         for s in ORDER:
             T = durs[s] + LEAD + TAIL
             out_seg, out_av = seg / f"{s}.mp4", segav / f"{s}.mp4"
-            sig = hashlib.sha256(json.dumps([narr[s], round(T, 1), "web3p140", not a.final, facts.get("paper_pages", {}) if s[:2] in ("s4", "s5") else 0,
+            sig = hashlib.sha256(json.dumps([narr[s], round(T, 1), "web4p140", not a.final, facts.get("paper_pages", {}) if s[:2] in ("s4", "s5") else 0,
                                              [facts[k] for k in ("repl_fpr_A", "base_acc", "base_fpr")] if s in ("s1_intro",) else 0,
                                              [(ROOT / p).stat().st_mtime for p in ("paper/paper1/main.pdf", "paper/paper2/main.pdf")]
                                              if s[:2] in ("s4", "s5") else 0,
