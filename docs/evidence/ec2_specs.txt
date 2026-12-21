@@ -1,0 +1,12 @@
+Linux ip-172-31-46-87 7.0.0-1021-aws #22~24.04.1-Ubuntu SMP PREEMPT Wed Dec  2 14:32:18 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+Description:	Ubuntu 24.04.5 LTS
+               total        used        free      shared  buff/cache   available
+Mem:           1.9Gi       627Mi       478Mi       5.8Mi       1.0Gi       1.2Gi
+Swap:          2.0Gi       3.7Mi       2.0Gi
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        19G  7.5G   11G  41% /
+2
+NAME      IMAGE                                                                     COMMAND                  SERVICE   CREATED              STATUS                        PORTS
+ids-ml    sha256:f82b685fa9743497b7afa674a2ec36fadf9fdc29e3a66d32b8fdd416a3f74ca0   "gunicorn -b 0.0.0.0…"   ml        4 minutes ago        Up 4 minutes (healthy)        127.0.0.1:5000->5000/tcp
+ids-php   ids-php:v1.0.0                                                            "/app/docker-entrypo…"   php       About a minute ago   Up About a minute (healthy)   80/tcp, 0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+ids-web   sha256:7daf8cd1774f2c7a65e03ec90714efe2ab453cf1e9857a2f010c225d62007777   "/docker-entrypoint.…"   web       4 minutes ago        Up 4 minutes                  0.0.0.0:80->80/tcp, [::]:80->80/tcp
