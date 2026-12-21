@@ -23,11 +23,11 @@ done; done
 rm -f $R/CONFIRM_DONE
 chunk() {  # protocol seeds... : units in parallel, at most 3 processes
   local p=$1; shift
-  printf '%s\n' "$@" | xargs -P 3 -I{} $PY scripts/p2_confirm.py --unit $p:{}
+  printf '%s\n' "$@" | xargs -P 3 -I{} $PY scripts/p2_confirm.py --unit $p:{} ${P2_SCEN:+--scenario-seeds $P2_SCEN}
 }
 chunk A 0 1 2 3 4
 chunk A 5 6 7 8 9
 chunk B 0 1 2 3 4 5 6 7 8 9
-$PY scripts/p2_confirm.py --manifest
+$PY scripts/p2_confirm.py --manifest ${P2_SCEN:+--scenario-seeds $P2_SCEN}
 touch $R/CONFIRM_DONE
 echo "confirmatory programme done"
