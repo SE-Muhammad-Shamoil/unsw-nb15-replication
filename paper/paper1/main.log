@@ -422,7 +422,8 @@ File: tikzlibrarypositioning.code.tex 2021/05/15 v3.1.9a (3.1.9a)
 (tikzlibrarycalc.code.tex
 File: tikzlibrarycalc.code.tex 2021/05/15 v3.1.9a (3.1.9a)
 ) (../generated/numbers.tex)
-(../generated/p1_numbers.tex) (l3backend-xetex.def
+(../generated/system_numbers.tex) (../generated/p1_numbers.tex)
+(l3backend-xetex.def
 File: l3backend-xetex.def 2022-02-07 L3 backend support: XeTeX
 \c__kernel_sys_dvipdfmx_version_int=\count300
 \l__color_backend_stack_int=\count301
@@ -435,27 +436,27 @@ File: l3backend-xetex.def 2022-02-07 L3 backend support: XeTeX
 ) (main.aux)
 \openout1 = `main.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 8.
-LaTeX Font Info:    Trying to load font information for TS1+cmr on input line 8
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 9.
+LaTeX Font Info:    Trying to load font information for TS1+cmr on input line 9
 .
  (ts1cmr.fd
 File: ts1cmr.fd 2019/12/16 v2.5j Standard LaTeX font definitions
 )
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 8.
-LaTeX Font Info:    ... okay on input line 8.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 9.
+LaTeX Font Info:    ... okay on input line 9.
 
 -- Lines per column: 58 (exact).
 (sections/intro [1
@@ -531,36 +532,31 @@ Underfull \hbox (badness 10000) in paragraph at lines 2--3
 \T1/pcr/m/n/10 scripts/paper1_results_tex.py\T1/ptm/m/n/10 , and none is
  []
 
-(../generated/p1_tables_verdicts) (../generated/p1_tables_replication [7])
+[7] (../generated/p1_tables_verdicts) (../generated/p1_tables_replication)
 (../generated/p1_tables_ladder)
-Underfull \vbox (badness 1158) has occurred while \output is active []
-
 File: figures/fig_fpr_shift.pdf Graphic file (type pdf)
 <use figures/fig_fpr_shift.pdf>
- [8]
-(../generated/p1_tables_models) (../generated/p1_tables_perclass)
+ (../generated/p1_tables_models) [8]
+(../generated/p1_tables_perclass)
 File: figures/fig_reliability.pdf Graphic file (type pdf)
 <use figures/fig_reliability.pdf>
-
-(../generated/p1_tables_band) [9]
+ (../generated/p1_tables_band) [9]
 File: figures/fig_risk_coverage.pdf Graphic file (type pdf)
 <use figures/fig_risk_coverage.pdf>
 
-Underfull \vbox (badness 6725) has occurred while \output is active []
-
- [10]
-(../generated/p1_tables_conformal) (../generated/p1_tables_top10)
+(../generated/p1_tables_conformal) [10] (../generated/p1_tables_top10)
 (../generated/p1_tables_stress) (../generated/p1_tables_faith)
 File: figures/fig_deletion.pdf Graphic file (type pdf)
 <use figures/fig_deletion.pdf>
-File: figures/fig_learning_curve.pdf Graphic file (type pdf)
-<use figures/fig_learning_curve.pdf>
- [11])
-(sections/discussion [12]) (sections/limits) (sections/conclusion
+
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [13])
-(main.bbl
+ [11]
+File: figures/fig_learning_curve.pdf Graphic file (type pdf)
+<use figures/fig_learning_curve.pdf>
+)
+(sections/discussion [12]) (sections/limits [13]) (sections/conclusion)
+(main.bbl [14]
 Underfull \hbox (badness 1389) in paragraph at lines 135--138
 []\T1/ptm/m/n/8 L. Prokhorenkova, G. Gu-sev, A. Vorobev, A. V. Doro-gush, and
  []
@@ -576,11 +572,11 @@ Underfull \hbox (badness 10000) in paragraph at lines 175--177
 []\T1/ptm/m/n/8 N. Mein-shausen and P. Buehlmann, ``Sta-bil-ity Se-lec-tion,''
  []
 
-[14]) [15
+) [15
 
 ] (main.aux)
 
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
  )
-Output written on main.xdv (15 pages, 133600 bytes).
+Output written on main.xdv (15 pages, 134812 bytes).
