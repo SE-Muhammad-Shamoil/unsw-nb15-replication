@@ -35,7 +35,7 @@ PIPER = ["/home/shamoil/ids-tools/piper/venv/bin/python", "-m", "piper", "-m",
          "/home/shamoil/ids-tools/piper/en_US-lessac-medium.onnx"]
 
 ORDER = ["s1_intro", "s2_overview", "s2_try", "s2_live", "s2_alerts", "s2_prevention", "s2_results",
-         "s2_method", "s3_stack", "s4_paper1", "s5_paper2", "s6_future"]
+         "s2_method", "s3_stack", "s3_ci", "s4_paper1", "s5_paper2", "s5_live", "s6_future"]
 LEAD, TAIL = 0.4, 0.7  # seconds of video before and after the voice in every scene
 
 
@@ -90,6 +90,17 @@ def load_facts() -> dict:
     f["p2_not"] = sum(r["verdict"] == "NOT SUPPORTED" for r in prim)
     rec = {r["ranker"]: r for r in rows(P2 / "recommender_A.csv")}
     f["ndcg_ours"], f["ndcg_static"] = float(rec["R-ours"]["ndcg3"]), float(rec["R-static"]["ndcg3"])
+    # live benign pilot (aggregate counts only)
+    agg = json.loads((ROOT / "results" / "live" / "benign5h" / "aggregate.json").read_text())
+    tot: dict = {}
+    for c in agg["hours"].values():
+        for k, v in c["verdict"].items():
+            tot[k] = tot.get(k, 0) + v
+    n = sum(tot.values())
+    f["live_flows"] = n
+    f["live_attack"], f["live_review"], f["live_normal"] = tot["attack"] / n, tot["review"] / n, tot["normal"] / n
+    f["live_unreliable"] = sum(c["low_reliability"] for c in agg["hours"].values()) / n
+    f["live_hours"] = (agg["updated_epoch"] - agg["started_epoch"]) / 3600
     return f
 
 
@@ -101,6 +112,7 @@ FORMATS = {
     "pts1": lambda v: f"{abs(float(v)) * 100:.1f}",
     "dec2": lambda v: f"{float(v):.2f}",
     "dec3": lambda v: f"{float(v):.3f}",
+    "dec1": lambda v: f"{float(v):.1f}",
 }
 
 

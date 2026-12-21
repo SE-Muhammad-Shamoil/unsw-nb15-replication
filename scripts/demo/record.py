@@ -373,7 +373,7 @@ def s3_stack(r: Rec, T: float) -> None:
     r.card(card_html(
         "How it is built and run", "A small DevOps stack around the model",
         [("Docker Compose", "web, PHP gateway and Python scoring service on one private network"),
-         ("Continuous integration", "separate workflows for the front end, the PHP backend and the ML service"),
+         ("Continuous integration", "GitHub Actions: separate workflows for the front end, the PHP backend and the ML service, and an end-to-end gate"),
          ("Cloud", "one Ubuntu server on AWS EC2, a Security Group that opens only the needed ports"),
          ("Ansible", "the same playbook run twice: the first run changes, the second changes nothing")]))
     r.begin(T)
@@ -426,6 +426,49 @@ def paper_scene(key: str):
     return scene
 
 
+CI_SHOTS = [("ci_backend-ci.png", "Backend CI: Composer, lint, PHPStan and PHPUnit pass"),
+            ("ci_frontend-ci.png", "Frontend CI: Angular lint, tests and build pass"),
+            ("ci_ml-ci.png", "ML service CI: Python tests pass"),
+            ("ci_integration-e2e.png", "Integration and end-to-end gate: Docker Compose stack passes, site deployed")]
+
+
+def s3_ci(r: Rec, T: float) -> None:
+    import shutil
+    (WORK / "assets").mkdir(parents=True, exist_ok=True)
+    for name, _c in CI_SHOTS:
+        shutil.copy(ROOT / "docs" / "evidence" / name, WORK / "assets" / name)
+    base = f"http://127.0.0.1:{PORT}/demo-assets/"
+    imgs = "".join(f"<img class=pg id=c{i} src='{base}{n}'>" for i, (n, _c) in enumerate(CI_SHOTS))
+    doc = f"""<!doctype html><meta charset=utf-8><style>
+    html,body{{margin:0;height:100%;background:#0f1720;overflow:hidden}}
+    .pg{{position:absolute;top:0;left:50%;height:680px;transform:translateX(-50%);opacity:0;transition:opacity .7s ease;box-shadow:0 8px 40px rgba(0,0,0,.55)}}
+    .cap{{position:absolute;left:0;right:0;bottom:0;padding:12px 24px;background:rgba(15,23,32,.9);color:#dbe6ee;font:600 22px system-ui,sans-serif}}
+    </style>{imgs}<div class=cap id=cap></div>"""
+    (WORK / "assets" / "scene_ci.html").write_text(doc)
+    r.c.navigate(f"http://127.0.0.1:{PORT}/demo-assets/scene_ci.html", settle=0.8)
+    if r.draft:
+        r.c.js(DRAFT_JS)
+    r.begin(T)
+    n = len(CI_SHOTS)
+    for i, (_n, cap) in enumerate(CI_SHOTS):
+        r.c.js(f"""(()=>{{document.querySelectorAll('.pg').forEach(e=>{{e.style.opacity=0}});
+           document.getElementById('c{i}').style.opacity=1;document.getElementById('cap').textContent={json.dumps(cap)};}})()""")
+        r.at((i + 1) / n)
+    r.at(1.0)
+
+
+def s5_live(r: Rec, T: float) -> None:
+    f = r.facts
+    r.card(card_html(
+        "Live capture, a limited pilot", "What happened on a real PC",
+        [("Setup", f"about {f['live_hours']:.1f} hours of ordinary use on the author's own computer; headers only, no packet contents, counts only"),
+         ("Result", f"{f['live_flows']:,} flows scored: {pct(f['live_attack'])} labelled attack, {pct(f['live_review'])} sent to review, {pct(f['live_normal'])} normal"),
+         ("Reading", f"{pct(f['live_unreliable'])} of flows were marked unreliable by the model itself; the 2015 lab model needs recalibration on local traffic"),
+         ("Status", "a negative result, reported as such; no accuracy claim is made for live traffic")]))
+    r.begin(T)
+    r.at(1.0)
+
+
 SCENES = {
     "s1_intro": s1_intro, "s2_overview": s2_overview, "s2_try": s2_try, "s2_live": s2_live,
     "s2_alerts": s2_alerts, "s2_prevention": s2_prevention, "s2_results": s2_results,
@@ -437,7 +480,7 @@ SCENES = {
 def s6_future(r: Rec, T: float) -> None:
     r.card(card_html(
         "What is left", "Future work",
-        [("Live capture", "only a limited pilot so far; a longer benign study is the next step"),
+        [("Live capture", "a 3.5-hour pilot on one PC, negative; a longer, multi-network benign study is the next step"),
          ("Real networks", "both papers test on benchmark traffic and generated streams, not on production traffic"),
          ("The analyst", "the recommender is judged against our own rubric; people have not tested it")]))
     r.begin(T)
@@ -445,6 +488,8 @@ def s6_future(r: Rec, T: float) -> None:
 
 
 SCENES["s6_future"] = s6_future
+SCENES["s3_ci"] = s3_ci
+SCENES["s5_live"] = s5_live
 
 
 def render_pdf_pages(pdf: Path, key: str, steps) -> list[tuple[str, float, float]]:
