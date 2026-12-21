@@ -1,0 +1,11 @@
+# Live benign pilot (5 hours), pre-stated protocol
+
+Written 2026-12-21 ~14:00 PKT, **before any capture**, at the owner's request. It replaces the "3 days, 2 networks" study of `docs/handoff/03_live_capture_DECISION.md` (section on the benign real set) with a **5-hour single-session pilot**; the 3-day study stays Future Work. This is a dated deviation; the shorter scope is a limitation the papers must state.
+
+**Question.** On real benign traffic from one PC, how often does the shipped `live_core` model (21 features) raise a review or an attack alert, per hour and per 1000 flows?
+**Data.** The owner's own PC (this machine), one network, one session of 5 hours, normal use (browsing, video, messaging, package updates, git). The agent runs as the owner's user with CAP_NET_RAW only, through `sudo /usr/local/lib/ids-lab/agent-run`; it starts in STANDBY and records nothing until the owner presses accept in the browser (the consent step). **Flow metadata only; no pcap is ever written; raw flows and destination addresses are not committed.** Only aggregate counts per hour and per class are saved under `results/live/benign5h/`.
+**Primary outputs.** Flows scored; share in the "needs review" band; share above the attack threshold; alerts per hour; top feature drivers of alerts (counts only, no addresses); agent drop/overflow counters; CPU and RAM of the agent. No test and no hypothesis: this is descriptive.
+**Labels.** None. Every alert is treated as a candidate false alarm only if the owner confirms nothing unusual was run in the window; any intentional scan or attack-like activity by the owner (e.g. port scan, `nmap`) must be avoided or logged with a start and end time and excluded.
+**Known confounders (reported):** the machine runs background jobs (CI polling, git, package downloads) that are part of "normal use"; the model was trained on UNSW-NB15 (a 2015 lab network), so a high alert rate on a modern network mostly reflects distribution shift; one machine, one network, one session.
+**Stop rules.** Stop early if the agent drops more than 5% of packets, or the owner revokes consent (closing the browser tab or pressing stop). Report whatever happens.
+**Not done here:** multiple networks, multiple days, labelled attacks on the real network (the lab pilot covers lab attacks), user-specific calibration.
